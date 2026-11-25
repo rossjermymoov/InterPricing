@@ -116,18 +116,20 @@ function buildCardPayload(cfg, card) {
 
 // Sanitised accessorial definitions — net customer amounts only (no list price / discount).
   const carriersShown = new Set(services.map((s) => s.carrier.toLowerCase()));
+  const shownKeys = new Set(services.map((s) => s.key));
   const includeSur = conf.includeSurcharges !== false;
   const demandInfo = surcharges.getDemandSurcharges();
   const demandRates = (demandInfo && demandInfo.rates) || {};
 
   const accessorials = !includeSur ? [] : (S.accessorials || [])
     .filter((a) => !a.applyTo || a.applyTo === 'all' || carriersShown.has(String(a.applyTo).toLowerCase()))
+    .filter((a) => !Array.isArray(a.services) || !a.services.length || a.services.some((k) => shownKeys.has(k)))
     .map((a) => {
       const o = { key: a.key, name: a.name, group: a.group || a.key, cond: a.cond, basis: a.basis,
         carrier: (a.applyTo || 'ALL').toUpperCase(), fuelable: !!a.fuelable };
       
-      // If peak demand rate applies to this accessorial and in effect
-      let baseList = (a.list != null ? Number(a.list) : 0);
+      const stdList = (a.list != null ? Number(a.list) : 0);
+      let baseList = stdList;
       if (demandInfo.active && demandRates[a.key] != null) {
         baseList = demandRates[a.key];
         o.demandAdjusted = true;
@@ -142,14 +144,17 @@ function buildCardPayload(cfg, card) {
         o.sellPct = customerPct;
         o.amount = customerMin;
       } else {
+        const stdFlat = a.sell != null && a.sell !== '' ? Number(a.sell) : Math.round(stdList * (1 - (a.disc || 0) / 100) * 100) / 100;
         const customerFlat = a.sell != null && a.sell !== '' ? Number(a.sell) : Math.round(baseList * (1 - (a.disc || 0) / 100) * 100) / 100;
         o.amount = customerFlat;
         o.sell = customerFlat;
+        o.baseAmount = stdFlat;
         o.list = baseList;
         o.disc = a.disc != null ? Number(a.disc) : 0;
       }
       if (a.region) o.region = a.region;
       if (a.countries) o.countries = a.countries;
+      if (Array.isArray(a.services) && a.services.length) o.services = a.services;
       return o;
     });
 

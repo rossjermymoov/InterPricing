@@ -3709,7 +3709,16 @@ function accGeom() {
   };
 }
 
+const ECON_EXCLUDED_KEYS = new Set(['ip', 'disbursement', 'residential', 'saturday', 'signature', 'adultSig', 'directDelivery', 'overMax']);
+
 function accApplies(a, c, actual, svcKey) {
+  const k = String(svcKey || '').toLowerCase();
+  const isEcon = (k === 'edp' || k === 'edu' || k.includes('economy'));
+  if (isEcon) {
+    if (ECON_EXCLUDED_KEYS.has(a.key) || ECON_EXCLUDED_KEYS.has(a.group)) return false;
+    if (k === 'edu' && a.key === 'addlHandling') return false;
+  }
+  if (Array.isArray(a.services) && a.services.length && svcKey && !a.services.includes(svcKey)) return false;
   const g = accGeom();
   if (a.cond === 'toggle') {
     const el = $('tg_' + (a.group || a.key));
@@ -3727,11 +3736,12 @@ function accApplies(a, c, actual, svcKey) {
   return false;
 }
 
-function accAmount(a) {
+function accAmount(a, isEcon) {
   if (a.basis === 'pctValue') {
     const customerMin = a.sellMin != null && a.sellMin !== '' ? Number(a.sellMin) : (a.sell != null && a.sell !== '' ? Number(a.sell) : (Number(a.min) || 14.35));
     return customerMin;
   }
+  if (isEcon && a.demandAdjusted && a.baseAmount != null) return Number(a.baseAmount) || 0;
   if (a.sell != null && a.sell !== '') return Number(a.sell) || 0;
   if (a.amount != null) return a.amount;
   const l = a.list != null ? Number(a.list) : 0;
@@ -3866,6 +3876,8 @@ function isDpdPeakDate(d = new Date()) {
 
 function calcSurgeFee(c, chg, svcKey, isResi) {
   if (!isSurgeDate()) return null;
+  const k = String(svcKey || '').toLowerCase();
+  if (k === 'edp' || k === 'edu' || k.includes('economy')) return null;
   const isDom = (c === 'United Kingdom' || c === 'GB' || c === 'UK');
   const isIt = (c === 'Italy' || c === 'IT');
   const applies = isResi || (isIt && isDom);
@@ -3910,14 +3922,16 @@ function staticRow(s, c, chg, applicable) {
   const r = priceOf(s, c, chg);
   if (!r.avail || r.p == null) return { s, r, total: null };
   const base = r.p, carr = s.carrier.toLowerCase();
+  const isEcon = !!(s.isEconomy || s.key === 'edp' || s.key === 'edu');
   const isDdp = !!($('tg_ddp') && $('tg_ddp').checked);
   const isUsa = (c === 'USA' || c === 'US' || c === 'United States');
   const isInternational = (c !== 'United Kingdom' && c !== 'GB' && c !== 'UK');
   const sur = applicable
     .filter(a => a.carrier.toLowerCase() === carr || a.carrier === 'ALL')
     .filter(a => a.key !== 'ddp' && a.group !== 'ddp' && a.key !== 'dpdRoad' && a.key !== 'dpdAir')
+    .filter(a => !isEcon || (!ECON_EXCLUDED_KEYS.has(a.key) && !ECON_EXCLUDED_KEYS.has(a.group) && !(s.key === 'edu' && a.key === 'addlHandling')))
     .filter(a => !a.services || !a.services.length || a.services.includes(s.key))
-    .map(a => ({ name: a.name, amt: Math.round(accAmount(a) * 100) / 100 }))
+    .map(a => ({ name: a.name, amt: Math.round(accAmount(a, isEcon) * 100) / 100 }))
     .filter(x => x.amt > 0);
   
   if (carr === 'dpd') {
@@ -3937,7 +3951,7 @@ function staticRow(s, c, chg, applicable) {
     }
   }
 
-  if (carr === 'ups') {
+  if (carr === 'ups' && !isEcon) {
     const resiEl = $('tg_residential');
     const isResi = !!(resiEl && resiEl.checked);
     const surge = calcSurgeFee(c, chg, s.key, isResi);
@@ -3958,7 +3972,9 @@ function staticRow(s, c, chg, applicable) {
 
   const surTotal = sur.reduce((t, x) => t + (Number(x.amt) || 0), 0);
   const fuelRate = (s.fuel || 0) / 100;
-  const fuel = Math.round((base + surTotal) * fuelRate * 100) / 100;
+  const fuel = isEcon
+    ? Math.round(base * fuelRate * 100) / 100
+    : Math.round((base + surTotal) * fuelRate * 100) / 100;
   return { s, r, base, fuel, sur, total: Math.round((base + fuel + surTotal) * 100) / 100, days: s.days };
 }
 
@@ -4201,7 +4217,7 @@ function calc() {
         });
       } else {
         smallPkgUps.forEach(s => {
-          const r = staticRow(s, c, chg, applicable);
+          const r = staticRow(s, c, chg, accList().filter(a => accApplies(a, c, actual, s.key)));
           if (r && r.total != null) rows.push(r);
         });
       }
@@ -4212,7 +4228,7 @@ function calc() {
     economyUps.forEach(s => {
       const econ = checkEconomyLimits(s.key, actual, L, W, H, goodsVal, c);
       if (econ.allowed) {
-        const r = staticRow(s, c, econ.billableWeight, applicable.filter(a => a.group !== 'residential'));
+        const r = staticRow(s, c, econ.billableWeight, accList().filter(a => accApplies(a, c, actual, s.key)));
         if (r && r.total != null) rows.push(r);
       } else if (econ.reason) {
         econReasons.push(econ.reason);

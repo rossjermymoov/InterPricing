@@ -3888,8 +3888,10 @@ const DEMAND_SURCHARGE_RATES = {
   overMax: 439.90,
 };
 
-function calcSurgeFee(c, chg, isResi) {
+function calcSurgeFee(c, chg, isResi, svcKey) {
   if (!isSurgeDate()) return null;
+  const k = String(svcKey || '').toLowerCase();
+  if (k === 'edp' || k === 'edu' || k.includes('economy')) return null;
   const isDom = (c === 'United Kingdom' || c === 'GB' || c === 'UK');
   const isIt = (c === 'Italy' || c === 'IT');
   const applies = isResi || (isIt && isDom);
@@ -4027,6 +4029,8 @@ function build(raw, svc, countryOverride){
   const isEu=(region(c)==='eu');
   const euCfg=(P.settings&&P.settings.euCustomsDuty)||{};
 
+  const isEcon = !!(svc && (svc.isEconomy || svc.key === 'edp' || svc.key === 'edu'));
+
   ACTIVE.forEach(a=>{
     const v=accVal(a);
     const cv=accCost(a);
@@ -4039,7 +4043,9 @@ function build(raw, svc, countryOverride){
       return;
     }
     if(a.key === 'ddp' || a.group === 'ddp' || a.key === 'dpdRoad' || a.key === 'dpdAir') return;
-    if(a.carrier&&a.carrier!==svc.carrier&&a.carrier!=='ALL')return;
+    if(isEcon) return;
+    const appCarrier = String(a.carrier || a.applyTo || 'all').toLowerCase();
+    if(appCarrier !== 'all' && appCarrier !== String((svc && svc.carrier) || '').toLowerCase()) return;
     if(a.services && a.services.length && !a.services.includes(svc.key))return;
     flatExtras.push([a.name,v]);
     sumSellExtra+=v;
@@ -4073,10 +4079,10 @@ function build(raw, svc, countryOverride){
     }
   }
 
-  if (svc && svc.carrier === 'ups') {
+  if (svc && svc.carrier === 'ups' && !isEcon) {
     const resiEl = $('acc_residential');
     const isResi = !!(resiEl && resiEl.checked);
-    const surge = calcSurgeFee(c, num('wt'), isResi);
+    const surge = calcSurgeFee(c, num('wt'), isResi, svc.key);
     if (surge) {
       flatExtras.push([surge.name, surge.amt]);
       sumSellExtra += surge.amt;
@@ -4100,8 +4106,12 @@ function build(raw, svc, countryOverride){
     }
   }
 
-  const costFuel=Math.round((raw+sumCostExtra)*fc/100*100)/100;
-  const sellFuel=Math.round((raw+markupAmt+sumSellExtra)*fs/100*100)/100;
+  const costFuel = isEcon
+    ? Math.round(raw * fc / 100 * 100) / 100
+    : Math.round((raw + sumCostExtra) * fc / 100 * 100) / 100;
+  const sellFuel = isEcon
+    ? Math.round((raw + markupAmt) * fs / 100 * 100) / 100
+    : Math.round((raw + markupAmt + sumSellExtra) * fs / 100 * 100) / 100;
   const cost=Math.round((raw+costFuel+sumCostExtra)*100)/100;
   const sell=Math.round((raw+markupAmt+sellFuel+sumSellExtra)*100)/100;
   return{raw,fc,fs,costFuel,sellFuel,totalCost:cost,mk,markupAmt,sell,cost,fuelExtras:[],flatExtras};
@@ -4459,8 +4469,9 @@ function calc(){
     const airIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-1.7l-7.5-4.6V4.1c0-.9-.7-1.6-1.5-1.6s-1.5.7-1.5 1.6v5.1L3 13.8v1.7l7.5-2.2v4.4l-2 1.4v1.4L12 19.6l3.5.9v-1.4l-2-1.4v-4.4z"/></svg>';
     const icon = isRoadSvc ? roadIcon : airIcon;
     const clsType = isRoadSvc ? 'road' : 'air';
+    const isEconSvc = !!(svc.isEconomy || svc.key === 'edp' || svc.key === 'edu');
     const transitDaysText = (days != null && days > 0) ? (days + ' business day' + (days === 1 ? '' : 's')) : 'Transit estimate on request';
-    const transitSub = isRoadSvc ? 'Road freight' : 'Air express';
+    const transitSub = isRoadSvc ? 'Road freight' : (isEconSvc ? 'Tracked economy' : 'Air express');
 
     let breakdownHtml='<div class="ds-card-breakdown">' +
       '<div class="ds-card-row"><span>Base rate</span><span class="mv-num">'+money(built.raw)+'</span></div>' +
@@ -4540,6 +4551,7 @@ function drawChart(){
   SERVICES.forEach(svc=>{
     const data=[];
     wts.forEach(w=>{
+      if(svc.key==='edu' && w>20){data.push(null);return;}
       const b=baseRate(svc,c,w);
       if(!b.avail||b.price==null){data.push(null);return;}
       const built=build(b.price,svc,c);

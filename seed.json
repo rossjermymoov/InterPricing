@@ -24874,6 +24874,7 @@
         "cond": "toggle",
         "fuelable": true,
         "applyTo": "ups",
+        "services": ["ux", "us"],
         "basis": "flat",
         "group": "residential"
       },
@@ -24886,6 +24887,7 @@
         "cond": "toggle",
         "fuelable": true,
         "applyTo": "ups",
+        "services": ["ux", "us"],
         "basis": "flat",
         "group": "saturday"
       },
@@ -24898,6 +24900,7 @@
         "cond": "toggle",
         "fuelable": false,
         "applyTo": "ups",
+        "services": ["ux", "us"],
         "basis": "flat",
         "group": "signature"
       },
@@ -24910,6 +24913,7 @@
         "cond": "toggle",
         "fuelable": false,
         "applyTo": "ups",
+        "services": ["ux", "us"],
         "basis": "flat",
         "group": "adultSig"
       },
@@ -24922,6 +24926,7 @@
         "cond": "toggle",
         "fuelable": false,
         "applyTo": "ups",
+        "services": ["ux", "us"],
         "basis": "flat",
         "group": "directDelivery"
       },
@@ -24934,6 +24939,7 @@
         "cond": "auto",
         "fuelable": true,
         "applyTo": "ups",
+        "services": ["ux", "us", "edp"],
         "basis": "flat"
       },
       {
@@ -24945,6 +24951,7 @@
         "cond": "auto",
         "fuelable": true,
         "applyTo": "ups",
+        "services": ["ux", "us", "edp", "edu"],
         "basis": "flat"
       },
       {
@@ -24956,6 +24963,7 @@
         "cond": "auto",
         "fuelable": true,
         "applyTo": "ups",
+        "services": ["ux", "us"],
         "basis": "flat"
       },
       {
@@ -24979,6 +24987,7 @@
         "cond": "always",
         "fuelable": false,
         "applyTo": "ups",
+        "services": ["ux", "us"],
         "basis": "flat",
         "group": "ip"
       },
@@ -24995,6 +25004,7 @@
         "sell": 8,
         "cond": "always",
         "applyTo": "ups",
+        "services": ["ux", "us"],
         "fuelable": false
       },
       {

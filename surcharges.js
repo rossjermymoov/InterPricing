@@ -190,6 +190,7 @@ function calculateSurgeEmergencyFee({ country, isDomestic = false, isResidential
   const numWeight = Math.max(1, Number(weight) || 1);
   const numQty = Math.max(1, Number(qty) || 1);
   const svc = String(serviceKey || '').toLowerCase();
+  if (svc === 'edp' || svc === 'edu' || svc.includes('economy')) return null;
 
   // Italy exception: applies to residential AND commercial
   const isItDomestic = (iso === 'IT' && isDomestic);
@@ -246,6 +247,7 @@ function calculateDpdPeakFee({ serviceKey = '', serviceName = '', country = '', 
   if (!isDpdPeakPeriod(date)) return null;
   const numQty = Math.max(1, Number(qty) || 1);
   const svc = String(serviceKey || '').toLowerCase();
+  if (svc === 'edp' || svc === 'edu' || svc.includes('economy')) return null;
   const name = String(serviceName || '').toLowerCase();
   const c = String(country || '').trim();
   const isDom = (c === 'United Kingdom' || c === 'GB' || c === 'UK');
