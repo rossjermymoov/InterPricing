@@ -4381,36 +4381,47 @@ function exceedsLimits(carrier, actual, L, W, H, isEp, svcKey, val, country) {
 }
 
 function calc() {
-  const c = curCountry, actual = num('wt'), L = num('L'), W = num('W'), H = num('H');
+  const c = curCountry;
   if (!c) return;
   const isEu = region(c) === 'eu';
   const isUsa = (c === 'USA' || c === 'US' || c === 'United States');
   const isInternational = (c !== 'United Kingdom' && c !== 'GB');
   const isDdp = !!($('tg_ddp') && $('tg_ddp').checked);
 
-  const vl = $('vlab'); if (vl) vl.textContent = isEu ? 'Value (€)' : 'Value (£)';
-  const vol = (L && W && H) ? (L * W * H) / RC.divisor : 0, chg = Math.max(actual, vol);
+  const vl = $('vlabText'); if (vl) vl.textContent = isEu ? 'Value (€)' : 'Value (£)';
+  const pkgInfo = getRcParcels(RC.divisor || 5000);
+  const parcels = pkgInfo.parcels;
+  const totalParcels = pkgInfo.totalParcels;
+  const actual = pkgInfo.totalActual;
+  const vol = pkgInfo.totalVol;
+  const chg = pkgInfo.totalChg;
+
   $('volw').textContent = vol ? vol.toFixed(2) + ' kg' : '—';
-  $('chgw').textContent = chg ? chg.toFixed(2) + ' kg' : '—';
-  $('driver').textContent = !chg ? '—' : (vol > actual ? 'Volumetric weight' : 'Actual weight');
+  $('chgw').textContent = chg ? (chg.toFixed(2) + ' kg' + (totalParcels > 1 ? ' (' + totalParcels + ' pcs)' : '')) : '—';
+  $('driver').textContent = !chg ? '—' : (pkgInfo.anyVol ? 'Volumetric weight' : 'Actual weight');
 
   const dn = $('dimNote');
-  if (vol > actual + 1e-9 && chg > 0) {
+  if (pkgInfo.anyVol && chg > actual + 1e-9 && chg > 0) {
     dn.style.display = 'block';
     dn.innerHTML = '<span class="big"><span class="ic">!</span>Priced on volumetric (dimensional) weight</span>'
-      + 'This shipment is charged on its <b>size</b>, not its actual weight. Volumetric weight = (L × W × H) ÷ ' + RC.divisor + ' = <b>' + vol.toFixed(2) + ' kg</b>, which is greater than actual ' + actual.toFixed(2) + ' kg — so all rates are based on <b>' + chg.toFixed(2) + ' kg</b>.';
+      + 'This shipment is charged on its <b>size</b>, not its actual weight alone. Total volumetric/chargeable weight across ' + totalParcels + ' parcel' + (totalParcels === 1 ? '' : 's') + ' (divisor ' + (RC.divisor || 5000) + ') = <b>' + chg.toFixed(2) + ' kg</b> (actual weight: ' + actual.toFixed(2) + ' kg).';
   } else {
     dn.style.display = 'none';
   }
 
-  const applicable = accList().filter(a => accApplies(a, c, actual));
   const cd = euCustoms(c);
   const cdLine = (cd && !cd.over) ? cd : null;
   const epCap = (RC.caps && RC.caps.ep) || 3;
-  const svcList = RC.services.filter(s => !(s.key === 'ep' && region(c) === 'eu' && chg > epCap));
+  const epBlocked = parcels.some(p => p.weight > 3 || (region(c) === 'eu' && p.chg > epCap));
+  const svcList = RC.services.filter(s => !(s.key === 'ep' && epBlocked));
 
-  const dpdLimit = exceedsLimits('dpd', actual, L, W, H);
-  const upsLimit = exceedsLimits('ups', actual, L, W, H);
+  let dpdLimit = { exceeded: false }, upsLimit = { exceeded: false };
+  for (const p of parcels) {
+    const dl = exceedsLimits('dpd', p.weight, p.l, p.w, p.h);
+    if (dl.exceeded && !dpdLimit.exceeded) dpdLimit = dl;
+    const ul = exceedsLimits('ups', p.weight, p.l, p.w, p.h);
+    if (ul.exceeded && !upsLimit.exceeded) upsLimit = ul;
+  }
 
   const key = upsLaneKey();
   const hasUps = svcList.some(s => s.carrier.toLowerCase() === 'ups');
@@ -4421,10 +4432,9 @@ function calc() {
   let rows = [];
   const econReasons = [];
   if (!dpdLimit.exceeded) {
-    const dpdServices = svcList.filter(s => s.carrier.toLowerCase() !== 'ups' && !(s.key === 'ep' && actual > 3));
+    const dpdServices = svcList.filter(s => s.carrier.toLowerCase() !== 'ups' && !(s.key === 'ep' && epBlocked));
     dpdServices.forEach(s => {
-      const svcSurcharges = accList().filter(a => accApplies(a, c, actual, s.key));
-      const r = staticRow(s, c, chg, svcSurcharges);
+      const r = staticRow(s, c, chg, pkgInfo);
       if (r && r.total != null) rows.push(r);
     });
   }
@@ -4451,10 +4461,15 @@ function calc() {
         (upsReady.services || []).filter(isAllowedByCard).forEach(live => {
           const liveSur = (live.accessorials || []).map(a => ({ name: a.name, code: a.code, amt: a.amt, remote: a.remote }));
           const coveredKeys = new Set(liveSur.map(a => LIVE_CODE_TO_KEY[String(a.code)]).filter(Boolean));
-          const upsCustom = applicable.filter(a => a.carrier.toLowerCase() === 'ups').filter(a => {
-            const k = a.key || a.group;
-            return !coveredKeys.has(k);
-          }).map(a => ({ name: a.name, amt: Math.round(accAmount(a) * 100) / 100 })).filter(x => x.amt > 0);
+          const upsCustom = accList()
+            .filter(a => a.carrier.toLowerCase() === 'ups')
+            .filter(a => !coveredKeys.has(a.key || a.group))
+            .map(a => {
+              const cnt = accHitCount(a, c, pkgInfo, live.key);
+              if (cnt <= 0) return null;
+              return { name: a.name + (cnt > 1 ? ' (× ' + cnt + ')' : ''), amt: Math.round(accAmount(a) * cnt * 100) / 100 };
+            })
+            .filter(x => x && x.amt > 0);
           const mergedSur = [...liveSur, ...upsCustom];
 
           if (isInternational) {
@@ -4486,23 +4501,31 @@ function calc() {
         });
       } else {
         smallPkgUps.forEach(s => {
-          const r = staticRow(s, c, chg, accList().filter(a => accApplies(a, c, actual, s.key)));
+          const r = staticRow(s, c, chg, pkgInfo);
           if (r && r.total != null) rows.push(r);
         });
       }
     }
 
-    // Economy DDP / DDU (Postal / Non-API static matrices)
-    const goodsVal = num('V');
-    economyUps.forEach(s => {
-      const econ = checkEconomyLimits(s.key, actual, L, W, H, goodsVal, c);
-      if (econ.allowed) {
-        const r = staticRow(s, c, econ.billableWeight, accList().filter(a => accApplies(a, c, actual, s.key)));
-        if (r && r.total != null) rows.push(r);
-      } else if (econ.reason) {
-        econReasons.push(econ.reason);
+    // Economy DDP / DDU (Postal / Non-API static matrices — single-parcel shipments only)
+    if (totalParcels > 1) {
+      if (economyUps.length > 0) {
+        econReasons.push('UPS Worldwide Economy supports single-parcel shipments only (' + totalParcels + ' parcels selected)');
       }
-    });
+    } else {
+      const p0 = parcels[0] || { weight: actual, l: 0, w: 0, h: 0, longest: 0, second: 0, girth: 0 };
+      const goodsVal = num('V');
+      economyUps.forEach(s => {
+        const econ = checkEconomyLimits(s.key, p0.weight, p0.l, p0.w, p0.h, goodsVal, c);
+        if (econ.allowed) {
+          const singlePkgInfo = { parcels: [{ ...p0, qty: 1, chg: econ.billableWeight }], totalParcels: 1, totalChg: econ.billableWeight };
+          const r = staticRow(s, c, econ.billableWeight, singlePkgInfo);
+          if (r && r.total != null) rows.push(r);
+        } else if (econ.reason) {
+          econReasons.push(econ.reason);
+        }
+      });
+    }
   }
 
   rows = rows.filter(x => x.loading || (x.total != null && x.total > 0));
@@ -4641,7 +4664,7 @@ function calc() {
     d.innerHTML = badge + head
       + '<div class="qeta ' + clsType + '"><span class="veh">' + icon + '</span><span><span class="days">' + transitDaysText + '</span><br><span class="dsub">' + transitSub + '</span></span></div>'
       + '<div class="price-row"><div class="price">' + money(total) + '</div>'
-      + '<div class="unit">total incl. fuel' + ((sur && sur.length) ? ' &amp; surcharges' : '') + '</div></div>'
+      + '<div class="unit">' + (totalParcels > 1 ? (totalParcels + ' parcels · ') : '') + 'total incl. fuel' + ((sur && sur.length) ? ' &amp; surcharges' : '') + '</div></div>'
       + '<div class="brk">'
       + '<div class="row"><span>' + (live ? 'UPS base rate' : ('Base rate' + (bt ? ' (' + bt + ')' : ''))) + '</span><span>' + money(base) + '</span></div>'
       + '<div class="row"><span>Fuel</span><span>' + money(fuel) + '</span></div>'
@@ -4667,7 +4690,7 @@ function calc() {
     });
   });
 
-  let note = chg ? (totals.length ? ('Showing ' + totals.length + ' service' + (totals.length > 1 ? 's' : '') + ' to ' + c + ' at ' + chg.toFixed(2) + ' kg chargeable. Every price is a full quote including fuel, duties and any options selected.') : (upsLoading ? 'Fetching live UPS prices…' : ('No services available to ' + c + ' at this weight.'))) : 'Enter a weight to see prices.';
+  let note = chg ? (totals.length ? ('Showing ' + totals.length + ' service' + (totals.length > 1 ? 's' : '') + ' to ' + c + ' across ' + totalParcels + ' parcel' + (totalParcels === 1 ? '' : 's') + ' (' + chg.toFixed(2) + ' kg chargeable). Every price is a full quote including fuel, duties and any options selected.') : (upsLoading ? 'Fetching live UPS prices…' : ('No services available to ' + c + ' at this weight.'))) : 'Enter a weight to see prices.';
   if (!totals.length && chg > 0) {
     if (dpdLimit.exceeded && upsLimit.exceeded) note = 'Shipment exceeds carrier limits (DPD: ' + dpdLimit.reason + '; UPS: ' + upsLimit.reason + '). No parcel services available.';
     else if (dpdLimit.exceeded) note = 'Shipment exceeds DPD limits: ' + dpdLimit.reason + '. No other services available to ' + c + '.';
@@ -9294,7 +9317,8 @@ async function boot() {
     $('surgeBanner').style.display = isSurge ? 'block' : 'none';
   }
 
-  ['wt', 'L', 'W', 'H', 'V', 'SK', 'pc'].forEach(id => $(id) && $(id).addEventListener('input', calc));
+  ['qty', 'wt', 'L', 'W', 'H', 'V', 'SK', 'pc'].forEach(id => $(id) && $(id).addEventListener('input', calc));
+  if ($('btnAddRcParcel')) $('btnAddRcParcel').addEventListener('click', addRcParcel);
 
   $('notesBox').textContent = RC.notes || '';
   $('foot').textContent = 'Prices indicative and subject to final confirmation. Excludes VAT. Volumetric divisor ' + (RC.divisor || 5000) + '.';
