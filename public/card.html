@@ -393,10 +393,125 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 .comboEmpty { padding: 12px 14px; font-size: 13px; color: var(--mv-ink-55); }
 
 .calc-grid input[type=number]::-webkit-inner-spin-button,
-.calc-grid input[type=number]::-webkit-outer-spin-button {
+.calc-grid input[type=number]::-webkit-outer-spin-button,
+.rc-parcel-row input[type=number]::-webkit-inner-spin-button,
+.rc-parcel-row input[type=number]::-webkit-outer-spin-button {
   -webkit-appearance: none; margin: 0;
 }
-.calc-grid input[type=number] { -moz-appearance: textfield; }
+.calc-grid input[type=number],
+.rc-parcel-row input[type=number] { -moz-appearance: textfield; }
+
+.rc-parcels-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--mv-hairline-2);
+}
+.rc-parcels-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.rc-parcels-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--mv-ink-75);
+}
+.rc-parcels-summary {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--moov-navy);
+  background: rgba(29, 251, 157, 0.16);
+  border: 1px solid rgba(4, 165, 98, 0.3);
+  padding: 2px 9px;
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.rc-parcels-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rc-parcel-row {
+  display: grid;
+  grid-template-columns: auto minmax(76px, 0.7fr) minmax(105px, 1fr) minmax(95px, 1fr) minmax(95px, 1fr) minmax(95px, 1fr) auto;
+  gap: 12px 14px;
+  align-items: end;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.rc-parcel-row .f input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.rc-parcel-badge {
+  align-self: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  background: var(--moov-navy);
+  color: var(--moov-green);
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  margin-top: 16px;
+}
+.rc-parcel-rm {
+  height: 36px;
+  width: 34px;
+  border: 1px solid #fecaca;
+  background: #fff;
+  color: #dc2626;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .12s ease;
+}
+.rc-parcel-rm:hover {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+.btn-rc-add-parcel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px dashed #64748b;
+  color: var(--moov-navy);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all .12s ease;
+}
+.btn-rc-add-parcel:hover {
+  background: rgba(29, 251, 157, 0.12);
+  border-color: var(--moov-green-hover);
+}
+@media(max-width: 1020px) {
+  .rc-parcel-row { grid-template-columns: repeat(3, 1fr); }
+  .rc-parcel-badge { margin-top: 0; justify-self: start; }
+}
+@media(max-width: 640px) {
+  .rc-parcel-row { grid-template-columns: repeat(2, 1fr); }
+}
 
 /* Moov OS Stat Figures Bar */
 .meta-chips {
@@ -2525,24 +2640,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               <input id="pc" type="text" autocomplete="off" placeholder="exact UPS surcharges"/>
             </div>
             <div class="f small">
-              <label>Weight (kg)</label>
-              <input id="wt" type="number" min="0" step="0.1" value="5"/>
-            </div>
-            <div class="f small">
-              <label>Length (cm)</label>
-              <input id="L" type="number" min="0" step="1" placeholder="L"/>
-            </div>
-            <div class="f small">
-              <label>Width (cm)</label>
-              <input id="W" type="number" min="0" step="1" placeholder="W"/>
-            </div>
-            <div class="f small">
-              <label>Height (cm)</label>
-              <input id="H" type="number" min="0" step="1" placeholder="H"/>
-            </div>
-            <div class="f small">
               <label id="vlab">
-                Value (£)
+                <span id="vlabText">Value (£)</span>
                 <span class="tip-wrap" tabindex="0">
                   <span class="tip-icon">?</span>
                   <span class="tip-bubble">The goods value is used across all international destinations to calculate applicable duties, taxes, customs clearance fees, and disbursement surcharges. Maximum package value for UPS Worldwide Economy (DDP &amp; DDU) is $400 USD (or local currency equivalent: £300 / €360).</span>
@@ -2559,6 +2658,42 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 </span>
               </label>
               <input id="SK" type="number" min="1" step="1" value="1"/>
+            </div>
+          </div>
+
+          <div class="rc-parcels-box">
+            <div class="rc-parcels-head">
+              <div class="rc-parcels-title">
+                <span>📦 Parcels</span>
+                <span class="rc-parcels-summary" id="rcParcelSummary">1 parcel · 5.0 kg actual</span>
+              </div>
+              <button type="button" class="btn-rc-add-parcel" id="btnAddRcParcel">＋ Add another parcel</button>
+            </div>
+            <div class="rc-parcels-list" id="rcParcelsList">
+              <div class="rc-parcel-row" data-pidx="0">
+                <span class="rc-parcel-badge">Parcel 1</span>
+                <div class="f">
+                  <label>Qty</label>
+                  <input id="qty" type="number" min="1" step="1" value="1" class="rp-qty"/>
+                </div>
+                <div class="f">
+                  <label>Weight (kg)</label>
+                  <input id="wt" type="number" min="0" step="0.1" value="5" class="rp-wt"/>
+                </div>
+                <div class="f">
+                  <label>Length (cm)</label>
+                  <input id="L" type="number" min="0" step="1" placeholder="L" class="rp-l"/>
+                </div>
+                <div class="f">
+                  <label>Width (cm)</label>
+                  <input id="W" type="number" min="0" step="1" placeholder="W" class="rp-w"/>
+                </div>
+                <div class="f">
+                  <label>Height (cm)</label>
+                  <input id="H" type="number" min="0" step="1" placeholder="H" class="rp-h"/>
+                </div>
+                <div style="width:34px"></div>
+              </div>
             </div>
           </div>
 

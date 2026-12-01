@@ -1528,9 +1528,52 @@ const CODE2KEY = {
   '96': 'uf', // Worldwide Express Freight
 };
 
+function normalizeExportPackages(body, defaultDims = false) {
+  const rawList = Array.isArray(body && body.packages) && body.packages.length
+    ? body.packages
+    : (Array.isArray(body && body.parcels) && body.parcels.length
+        ? body.parcels
+        : [{
+            qty: 1,
+            weight: Number(body && body.weight) || (defaultDims ? 5 : 0),
+            l: Number(body && body.l) || (defaultDims ? 30 : 0),
+            w: Number(body && body.w) || (defaultDims ? 20 : 0),
+            h: Number(body && body.h) || (defaultDims ? 15 : 0),
+          }]);
+
+  let maxExceeded = false;
+  let totalQty = 0;
+  let totalChargeableWeight = 0;
+  const packages = rawList.map((pk) => {
+    const qty = Math.max(1, Math.floor(Number(pk && pk.qty) || 1));
+    const weight = Math.max(0, Number(pk && pk.weight) || 0);
+    const l = Math.max(0, Number(pk && pk.l) || 0);
+    const w = Math.max(0, Number(pk && pk.w) || 0);
+    const h = Math.max(0, Number(pk && pk.h) || 0);
+    const sides = [l, w, h].filter((x) => x > 0).sort((a, b) => b - a);
+    const longest = sides[0] || 0, second = sides[1] || 0, third = sides[2] || 0;
+    const girth = (l > 0 && w > 0 && h > 0) ? (longest + 2 * second + 2 * third) : 0;
+    if (weight > 70 || longest > 274 || girth > 400) {
+      maxExceeded = true;
+    }
+    const vol = (l > 0 && w > 0 && h > 0) ? (l * w * h) / 5000 : 0;
+    const chg = Math.max(weight, vol);
+    totalQty += qty;
+    totalChargeableWeight += qty * (chg || 1);
+    return { qty, weight: weight || 1, l, w, h };
+  });
+
+  return {
+    packages,
+    maxExceeded,
+    totalQty: Math.max(1, totalQty),
+    totalChargeableWeight: Math.max(1, Math.round(totalChargeableWeight * 100) / 100),
+  };
+}
+
 app.post('/api/card-rate', async (req, res) => {
   try {
-    const { token, country, postcode, weight, l, w, h, residential, value } = req.body || {};
+    const { token, country, postcode, residential, value } = req.body || {};
     if (!country) return res.json({ enabled: false, services: [] });
     let card = null;
     if (token && db.hasDb) {
@@ -1544,11 +1587,8 @@ app.post('/api/card-rate', async (req, res) => {
     const iso = nameToIso(country);
     if (!iso) return res.json({ enabled: false, services: [] }); // unknown country name → card uses static
 
-    const numWeight = Number(weight) || 0;
-    const sides = [l, w, h].map(Number).filter(x => x > 0).sort((a, b) => b - a);
-    const longest = sides[0] || 0, second = sides[1] || 0, third = sides[2] || 0;
-    const girth = (l && w && h) ? (longest + 2 * second + 2 * third) : 0;
-    if (numWeight > 70 || longest > 274 || girth > 400) {
+    const pkgInfo = normalizeExportPackages(req.body, false);
+    if (pkgInfo.maxExceeded) {
       return res.json({ enabled: true, services: [], maxExceeded: true });
     }
 
@@ -1583,7 +1623,7 @@ app.post('/api/card-rate', async (req, res) => {
     const r = await ups.quoteRates({
       mode: 'export', sender: MOOV_ORIGIN,
       receiver: { country: iso, postcode: postcode || '', residential: !!residential },
-      packages: [{ qty: 1, weight: numWeight || 1, l, w, h }], value: goodsVal, currency: 'GBP',
+      packages: pkgInfo.packages, value: goodsVal, currency: 'GBP',
     });
     if (!r || !r.enabled) return res.json({ enabled: false, services: [] });
 
@@ -1603,7 +1643,13 @@ app.post('/api/card-rate', async (req, res) => {
 
       const hasRemoteInLive = accessorials.some((a) => a.remote || ['190', '195', '197', '199', '400', '401', '376'].includes(String(a.code)));
       if (!hasRemoteInLive && postcode) {
-        const eas = surcharges.lookupSurcharge({ country: iso || country, postcode, city: req.body && req.body.city, weight: numWeight || 1, qty: 1 });
+        const eas = surcharges.lookupSurcharge({
+          country: iso || country,
+          postcode,
+          city: req.body && req.body.city,
+          weight: pkgInfo.totalChargeableWeight,
+          qty: pkgInfo.totalQty,
+        });
         if (eas) accessorials.push(eas);
       }
 
@@ -1615,8 +1661,8 @@ app.post('/api/card-rate', async (req, res) => {
           country: iso || country,
           isDomestic,
           isResidential: !!residential,
-          weight: numWeight || 1,
-          qty: 1,
+          weight: pkgInfo.totalChargeableWeight,
+          qty: pkgInfo.totalQty,
           serviceKey: key,
           date: new Date(),
         });
@@ -1634,23 +1680,20 @@ app.post('/api/card-rate', async (req, res) => {
         remote: accessorials.some((a) => a.remote),
       });
     });
-    res.json({ enabled: true, postcodeUsed: !!(postcode && String(postcode).trim()), residentialUsed: !!residential, services, surgeInfo: surcharges.getDemandSurcharges() });
+    res.json({ enabled: true, postcodeUsed: !!(postcode && String(postcode).trim()), residentialUsed: !!residential, parcelsCount: pkgInfo.totalQty, services, surgeInfo: surcharges.getDemandSurcharges() });
   } catch (e) { res.json({ enabled: false, error: e.message, services: [] }); }
 });
 
 // PUBLIC/ADMIN: live quote endpoint for the main calculator (returns UPS Standard & Express Saver).
 app.post('/api/calc-rate', async (req, res) => {
   try {
-    const { country, postcode, weight, l, w, h, residential, markup, value } = req.body || {};
+    const { country, postcode, residential, markup, value } = req.body || {};
     if (!country) return res.status(400).json({ error: 'Country is required' });
     const iso = nameToIso(country);
     if (!iso) return res.status(400).json({ error: 'Could not map country name to ISO code' });
 
-    const numWeight = Number(weight) || 0;
-    const sides = [l, w, h].map(Number).filter(x => x > 0).sort((a, b) => b - a);
-    const longest = sides[0] || 0, second = sides[1] || 0, third = sides[2] || 0;
-    const girth = (l && w && h) ? (longest + 2 * second + 2 * third) : 0;
-    if (numWeight > 70 || longest > 274 || girth > 400) {
+    const pkgInfo = normalizeExportPackages(req.body, false);
+    if (pkgInfo.maxExceeded) {
       return res.json({ enabled: true, services: [], maxExceeded: true });
     }
 
@@ -1683,7 +1726,7 @@ app.post('/api/calc-rate', async (req, res) => {
     const r = await ups.quoteRates({
       mode: 'export', sender: MOOV_ORIGIN,
       receiver: { country: iso, postcode: postcode || '', residential: !!residential },
-      packages: [{ qty: 1, weight: numWeight || 1, l, w, h }], value: goodsVal, currency: 'GBP',
+      packages: pkgInfo.packages, value: goodsVal, currency: 'GBP',
     });
     if (!r || !r.enabled) {
       return res.json({
@@ -1716,7 +1759,13 @@ app.post('/api/calc-rate', async (req, res) => {
 
       const hasRemoteInLive = accessorials.some((a) => a.remote || ['190', '195', '197', '199', '400', '401', '376'].includes(String(a.code)));
       if (!hasRemoteInLive && postcode) {
-        const eas = surcharges.lookupSurcharge({ country: iso || country, postcode, city: req.body && req.body.city, weight: numWeight || 1, qty: 1 });
+        const eas = surcharges.lookupSurcharge({
+          country: iso || country,
+          postcode,
+          city: req.body && req.body.city,
+          weight: pkgInfo.totalChargeableWeight,
+          qty: pkgInfo.totalQty,
+        });
         if (eas) {
           accessorials.push({
             code: eas.code,
@@ -1736,8 +1785,8 @@ app.post('/api/calc-rate', async (req, res) => {
           country: iso || country,
           isDomestic,
           isResidential: !!residential,
-          weight: numWeight || 1,
-          qty: 1,
+          weight: pkgInfo.totalChargeableWeight,
+          qty: pkgInfo.totalQty,
           serviceKey: key,
           date: new Date(),
         });
@@ -1756,20 +1805,22 @@ app.post('/api/calc-rate', async (req, res) => {
       const surTotal = accessorials.reduce((t, x) => t + x.amt, 0);
       const fuelRate = (costBase > 0 && costFuel > 0) ? (costFuel / costBase) : 0;
       const fuelRatePct = Math.round(fuelRate * 1000) / 10;
+      const costFuelCalc = Math.round((costBase + surTotal) * fuelRate * 100) / 100;
       const sellFuel = Math.round((sellBase + surTotal) * fuelRate * 100) / 100;
 
       services.push({
         key, code: s.code, name: s.name, days: s.days,
-        costPrice: Math.round((costBase + costFuel + surTotal) * 100) / 100,
+        costPrice: Math.round((costBase + costFuelCalc + surTotal) * 100) / 100,
         costBase,
-        costFuel,
+        costFuel: costFuelCalc,
+        costFuelRate: fuelRate,
         fuelRatePct,
         sellPrice: Math.round((sellBase + sellFuel + surTotal) * 100) / 100,
         sellBase,
         sellFuel,
-        sellFuelRate,
+        sellFuelRate: fuelRate,
         markupPct: mk,
-        markupAmt: Math.round(((sellBase + sellFuel) - (costBase + costFuelTotal)) * 100) / 100,
+        markupAmt: Math.round(((sellBase + sellFuel) - (costBase + costFuelCalc)) * 100) / 100,
         accessorials,
         remote: accessorials.some((a) => a.remote),
       });
@@ -1778,6 +1829,7 @@ app.post('/api/calc-rate', async (req, res) => {
       enabled: true,
       postcodeUsed: !!(postcode && String(postcode).trim()),
       residentialUsed: !!residential,
+      parcelsCount: pkgInfo.totalQty,
       status: r.status,
       raw: r.raw,
       request: r.request,
@@ -1792,15 +1844,15 @@ app.post('/api/calc-rate', async (req, res) => {
 // PUBLIC/ADMIN: Live UPS Call Inspector (returns exact request JSON, endpoint URL, headers, and raw response)
 app.post('/api/ups-inspect-rate', async (req, res) => {
   try {
-    const { country, postcode, weight, l, w, h, residential, value } = req.body || {};
+    const { country, postcode, residential, value } = req.body || {};
     const iso = nameToIso(country) || country || 'US';
-    const numWeight = Number(weight) || 5;
+    const pkgInfo = normalizeExportPackages(req.body, true);
     const goodsVal = Number(value) || 100;
     const out = await ups.quoteRatesRaw({
       mode: 'export',
       sender: MOOV_ORIGIN,
       receiver: { country: iso, postcode: postcode || '', residential: !!residential },
-      packages: [{ qty: 1, weight: numWeight, l: l || 30, w: w || 20, h: h || 15 }],
+      packages: pkgInfo.packages,
       value: goodsVal,
       currency: 'GBP',
     });

@@ -725,11 +725,122 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
   align-items: end;
   width: 100%;
 }
+.ds-grid-calc-lane {
+  display: grid;
+  grid-template-columns: minmax(200px, 2.2fr) minmax(140px, 1.3fr) minmax(150px, 1.3fr) minmax(100px, 0.9fr);
+  gap: 16px 20px;
+  align-items: end;
+  width: 100%;
+}
+.calc-parcels-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--mv-hairline-2);
+}
+.calc-parcels-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.calc-parcels-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--mv-ink-75);
+}
+.calc-parcels-summary {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--moov-navy);
+  background: rgba(29, 251, 157, 0.16);
+  border: 1px solid rgba(4, 165, 98, 0.3);
+  padding: 2px 9px;
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.calc-parcels-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.calc-parcel-row {
+  display: grid;
+  grid-template-columns: auto minmax(76px, 0.7fr) minmax(105px, 1fr) minmax(95px, 1fr) minmax(95px, 1fr) minmax(95px, 1fr) auto;
+  gap: 12px 14px;
+  align-items: end;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.calc-parcel-badge {
+  align-self: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  background: var(--moov-navy);
+  color: var(--moov-green);
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  margin-top: 16px;
+}
+.calc-parcel-rm {
+  height: 36px;
+  width: 34px;
+  border: 1px solid #fecaca;
+  background: #fff;
+  color: #dc2626;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .12s ease;
+}
+.calc-parcel-rm:hover {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+.btn-add-parcel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px dashed #64748b;
+  color: var(--moov-navy);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all .12s ease;
+}
+.btn-add-parcel:hover {
+  background: rgba(29, 251, 157, 0.12);
+  border-color: var(--moov-green-hover);
+}
 @media(max-width: 1180px) {
   .ds-grid-calc { grid-template-columns: repeat(4, 1fr); }
+  .ds-grid-calc-lane { grid-template-columns: repeat(2, 1fr); }
+  .calc-parcel-row { grid-template-columns: repeat(3, 1fr); }
+  .calc-parcel-badge { margin-top: 0; justify-self: start; }
 }
 @media(max-width: 680px) {
-  .ds-grid-calc { grid-template-columns: repeat(2, 1fr); }
+  .ds-grid-calc, .ds-grid-calc-lane { grid-template-columns: repeat(2, 1fr); }
+  .calc-parcel-row { grid-template-columns: repeat(2, 1fr); }
   .ds-grid-2, .ds-grid-3, .ds-grid-4 { grid-template-columns: 1fr; }
 }
 
@@ -2703,7 +2814,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 
       <div class="ds-section">
         <div class="ds-section-title">Shipment Parameters</div>
-        <div class="ds-grid-calc">
+        <div class="ds-grid-calc-lane">
           <div class="ds-field-wrap">
             <label class="ds-label">Destination</label>
             <select id="country" class="ds-select"></select>
@@ -2717,22 +2828,6 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               </span>
             </label>
             <input id="postcode" type="text" class="ds-input" placeholder="e.g. 90210"/>
-          </div>
-          <div class="ds-field-wrap">
-            <label class="ds-label">Weight (kg)</label>
-            <input id="wt" type="number" min="0" step="0.1" value="5" class="ds-input num"/>
-          </div>
-          <div class="ds-field-wrap">
-            <label class="ds-label">Length (cm)</label>
-            <input id="L" type="number" min="0" step="1" class="ds-input num"/>
-          </div>
-          <div class="ds-field-wrap">
-            <label class="ds-label">Width (cm)</label>
-            <input id="W" type="number" min="0" step="1" class="ds-input num"/>
-          </div>
-          <div class="ds-field-wrap">
-            <label class="ds-label">Height (cm)</label>
-            <input id="H" type="number" min="0" step="1" class="ds-input num"/>
           </div>
           <div class="ds-field-wrap">
             <label class="ds-label" id="gvlab">
@@ -2753,6 +2848,42 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               </span>
             </label>
             <input id="SK" type="number" min="1" step="1" value="1" class="ds-input num"/>
+          </div>
+        </div>
+
+        <div class="calc-parcels-box">
+          <div class="calc-parcels-head">
+            <div class="calc-parcels-title">
+              <span>📦 Parcels</span>
+              <span class="calc-parcels-summary" id="calcParcelSummary">1 parcel · 5.0 kg actual</span>
+            </div>
+            <button type="button" class="btn-add-parcel" id="btnAddCalcParcel">＋ Add another parcel</button>
+          </div>
+          <div class="calc-parcels-list" id="calcParcelsList">
+            <div class="calc-parcel-row" data-pidx="0">
+              <span class="calc-parcel-badge">Parcel 1</span>
+              <div class="ds-field-wrap">
+                <label class="ds-label">Qty</label>
+                <input id="qty" type="number" min="1" step="1" value="1" class="ds-input num cp-qty"/>
+              </div>
+              <div class="ds-field-wrap">
+                <label class="ds-label">Weight (kg)</label>
+                <input id="wt" type="number" min="0" step="0.1" value="5" class="ds-input num cp-wt"/>
+              </div>
+              <div class="ds-field-wrap">
+                <label class="ds-label">Length (cm)</label>
+                <input id="L" type="number" min="0" step="1" placeholder="L" class="ds-input num cp-l"/>
+              </div>
+              <div class="ds-field-wrap">
+                <label class="ds-label">Width (cm)</label>
+                <input id="W" type="number" min="0" step="1" placeholder="W" class="ds-input num cp-w"/>
+              </div>
+              <div class="ds-field-wrap">
+                <label class="ds-label">Height (cm)</label>
+                <input id="H" type="number" min="0" step="1" placeholder="H" class="ds-input num cp-h"/>
+              </div>
+              <div style="width:34px"></div>
+            </div>
           </div>
         </div>
 
@@ -3801,13 +3932,105 @@ function editCardMarkupObj() {
   return obj;
 }
 
+function isResiChecked(){
+  if ($('acc_residential')) return !!$('acc_residential').checked;
+  if ($('acc_resi')) return !!$('acc_resi').checked;
+  return false;
+}
+
+let calcParcelSeq = 1;
+function renumberCalcParcels(){
+  const rows = [...document.querySelectorAll('#calcParcelsList .calc-parcel-row')];
+  rows.forEach((el, idx) => {
+    const b = el.querySelector('.calc-parcel-badge');
+    if (b) b.textContent = 'Parcel ' + (idx + 1);
+  });
+}
+
+function addCalcParcel(){
+  const list = $('calcParcelsList');
+  if (!list) return;
+  const idx = calcParcelSeq++;
+  const wrap = document.createElement('div');
+  wrap.className = 'calc-parcel-row';
+  wrap.dataset.pidx = String(idx);
+  wrap.innerHTML =
+    '<span class="calc-parcel-badge">Parcel ' + (list.children.length + 1) + '</span>' +
+    '<div class="ds-field-wrap"><label class="ds-label">Qty</label><input type="number" min="1" step="1" value="1" class="ds-input num cp-qty"/></div>' +
+    '<div class="ds-field-wrap"><label class="ds-label">Weight (kg)</label><input type="number" min="0" step="0.1" value="5" class="ds-input num cp-wt"/></div>' +
+    '<div class="ds-field-wrap"><label class="ds-label">Length (cm)</label><input type="number" min="0" step="1" placeholder="L" class="ds-input num cp-l"/></div>' +
+    '<div class="ds-field-wrap"><label class="ds-label">Width (cm)</label><input type="number" min="0" step="1" placeholder="W" class="ds-input num cp-w"/></div>' +
+    '<div class="ds-field-wrap"><label class="ds-label">Height (cm)</label><input type="number" min="0" step="1" placeholder="H" class="ds-input num cp-h"/></div>' +
+    '<button type="button" class="calc-parcel-rm" title="Remove parcel">×</button>';
+  list.appendChild(wrap);
+  wrap.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calc));
+  const rm = wrap.querySelector('.calc-parcel-rm');
+  if (rm) rm.addEventListener('click', () => {
+    wrap.remove();
+    renumberCalcParcels();
+    calc();
+  });
+  renumberCalcParcels();
+  calc();
+}
+
+function getCalcParcels(divisor = 5000){
+  const rows = [...document.querySelectorAll('#calcParcelsList .calc-parcel-row')];
+  if (!rows.length) {
+    const w = num('wt'), l = num('L'), wd = num('W'), h = num('H');
+    const vol = (l > 0 && wd > 0 && h > 0) ? (l * wd * h / divisor) : 0;
+    const chg = Math.max(w, vol);
+    const sides = [l, wd, h].filter(x => x > 0).sort((a, b) => b - a);
+    const girth = (l > 0 && wd > 0 && h > 0) ? (sides[0] + 2 * sides[1] + 2 * sides[2]) : 0;
+    return {
+      parcels: [{ qty: 1, weight: w, l, w: wd, h, vol, chg, longest: sides[0] || 0, second: sides[1] || 0, girth }],
+      packagesPayload: [{ qty: 1, weight: w, l, w: wd, h }],
+      totalParcels: 1,
+      totalActual: w,
+      totalVol: vol,
+      totalChg: chg,
+      anyVol: vol > w + 1e-9,
+    };
+  }
+  let totalParcels = 0, totalActual = 0, totalVol = 0, totalChg = 0, anyVol = false;
+  const parcels = [];
+  const packagesPayload = [];
+  rows.forEach((el) => {
+    const gv = (sel) => { const x = el.querySelector(sel); return x ? (parseFloat(x.value) || 0) : 0; };
+    const qty = Math.max(1, Math.floor(gv('.cp-qty') || 1));
+    const weight = Math.max(0, gv('.cp-wt'));
+    const l = Math.max(0, gv('.cp-l'));
+    const w = Math.max(0, gv('.cp-w'));
+    const h = Math.max(0, gv('.cp-h'));
+    const vol = (l > 0 && w > 0 && h > 0) ? (l * w * h / divisor) : 0;
+    const chg = Math.max(weight, vol);
+    if (vol > weight + 1e-9) anyVol = true;
+    const sides = [l, w, h].filter(x => x > 0).sort((a, b) => b - a);
+    const girth = (l > 0 && w > 0 && h > 0) ? (sides[0] + 2 * sides[1] + 2 * sides[2]) : 0;
+    totalParcels += qty;
+    totalActual += qty * weight;
+    totalVol += qty * vol;
+    totalChg += qty * chg;
+    parcels.push({ qty, weight, l, w, h, vol, chg, longest: sides[0] || 0, second: sides[1] || 0, girth });
+    packagesPayload.push({ qty, weight, l, w, h });
+  });
+  const sumEl = $('calcParcelSummary');
+  if (sumEl) {
+    const actTxt = (Math.round(totalActual * 10) / 10).toFixed(1) + ' kg actual';
+    const chgTxt = (totalChg > totalActual + 0.05) ? (' · ' + (Math.round(totalChg * 10) / 10).toFixed(1) + ' kg chargeable') : '';
+    sumEl.textContent = totalParcels + ' parcel' + (totalParcels === 1 ? '' : 's') + ' · ' + actTxt + chgTxt;
+  }
+  return { parcels, packagesPayload, totalParcels, totalActual, totalVol, totalChg, anyVol };
+}
+
 function upsLaneKey(){
   const c=$('country')?$('country').value:'';
   const pc=$('postcode')?$('postcode').value.trim():'';
-  const w=num('wt'), l=num('L'), w2=num('W'), h=num('H'), gv=num('goodsValue');
-  const isResi=$('acc_resi')?$('acc_resi').checked:false;
+  const gv=num('goodsValue');
+  const isResi=isResiChecked();
   const mk=JSON.stringify(activeMarkupObj());
-  return [c,pc,w,l,w2,h,gv,isResi?'resi':'comm',mk].join('|');
+  const pkgs=JSON.stringify(getCalcParcels(5000).packagesPayload);
+  return [c,pc,pkgs,gv,isResi?'resi':'comm',mk].join('|');
 }
 
 let upsKey=null, upsData=null, upsTimer=null, upsAbortCtrl=null, lastUpsError=null;
@@ -3820,12 +4043,14 @@ function scheduleUpsFetch(key, c){
 
 function fetchUpsQuote(key, c){
   const pc=$('postcode')?$('postcode').value.trim():'';
-  const isResi=$('acc_resi')?$('acc_resi').checked:false;
+  const isResi=isResiChecked();
+  const pkgInfo=getCalcParcels(5000);
   upsAbortCtrl=new AbortController();
 
   const body={
     country:c, postcode:pc,
-    weight:num('wt'), l:num('L'), w:num('W'), h:num('H'),
+    weight:pkgInfo.totalActual,
+    packages:pkgInfo.packagesPayload,
     value:num('goodsValue'), residential:isResi, markup:activeMarkupObj(),
   };
   const timeoutId=setTimeout(()=>{if(upsAbortCtrl)upsAbortCtrl.abort();},5500);
@@ -3888,7 +4113,7 @@ const DEMAND_SURCHARGE_RATES = {
   overMax: 439.90,
 };
 
-function calcSurgeFee(c, chg, isResi, svcKey) {
+function calcSurgeFee(c, chg, isResi, svcKey, qty = 1) {
   if (!isSurgeDate()) return null;
   const k = String(svcKey || '').toLowerCase();
   if (k === 'edp' || k === 'edu' || k.includes('economy')) return null;
@@ -3896,39 +4121,43 @@ function calcSurgeFee(c, chg, isResi, svcKey) {
   const isIt = (c === 'Italy' || c === 'IT');
   const applies = isResi || (isIt && isDom);
   if (!applies) return null;
+  const nQty = Math.max(1, Math.floor(Number(qty) || 1));
 
   if (isDom || (isIt && isDom)) {
-    return { name: 'Surge Emergency Fee (Domestic)', amt: 0.48 };
+    const domAmt = Math.round(0.48 * nQty * 100) / 100;
+    return { name: 'Surge Emergency Fee (Domestic' + (nQty > 1 ? ' × ' + nQty : '') + ')', amt: domAmt };
   }
   const fee = Math.round(0.13 * (chg || 1) * 100) / 100;
   return fee > 0 ? { name: 'Surge Emergency Fee (£0.13/kg)', amt: fee } : null;
 }
 
-function calcDpdPeakFee(svc, c) {
+function calcDpdPeakFee(svc, c, qty = 1) {
   if (!isDpdPeakDate()) return null;
   const isDom = (c === 'United Kingdom' || c === 'GB' || c === 'UK');
   const isRoi = (c === 'Ireland' || c === 'IE' || c === 'Republic of Ireland');
   const svcKey = String((svc && svc.key) || '').toLowerCase();
   const svcName = String((svc && svc.name) || '').toLowerCase();
+  const nQty = Math.max(1, Math.floor(Number(qty) || 1));
 
-  let amt = 0.75;
+  let rate = 0.75;
   let label = 'DPD Peak Season Surcharge (Classic & ROI)';
 
   if (isDom) {
-    amt = 0.30;
+    rate = 0.30;
     label = 'DPD Peak Season Surcharge (Domestic)';
   } else if (svcKey === 'ep' || svcName.includes('expresspak') || svcName.includes('lite')) {
-    amt = 0.20;
+    rate = 0.20;
     label = 'DPD Peak Season Surcharge (DPD Lite)';
   } else if (svcKey === 'ae' || svcKey === 'ca' || svcName.includes('air') || svcName.includes('express')) {
-    amt = 1.50;
+    rate = 1.50;
     label = 'DPD Peak Season Surcharge (Air Service)';
   } else if (svcKey === 'cp' || isRoi || svcName.includes('classic') || svcName.includes('parcel')) {
-    amt = 0.75;
+    rate = 0.75;
     label = 'DPD Peak Season Surcharge (Classic & ROI)';
   }
 
-  return { name: label, amt, peak: true };
+  const amt = Math.round(rate * nQty * 100) / 100;
+  return { name: label + (nQty > 1 ? ' (× ' + nQty + ')' : ''), amt, peak: true };
 }
 
 function accCost(a){
@@ -4001,7 +4230,9 @@ function baseRate(svc, c, w){
         if(wt >= w - 1e-9) return {avail:true, price:pr};
       }
     }
-    return {avail:true, price:bArr[bArr.length - 1][1]};
+    const maxPr = bArr[bArr.length - 1][1];
+    const perKg = maxB > 0 ? (maxPr / maxB) : 0;
+    return {avail:true, price: Math.round((maxPr + (w - maxB) * perKg) * 100) / 100};
   }
 
   const bList = bands || (P && P.bands) || [];
@@ -4016,7 +4247,7 @@ function baseRate(svc, c, w){
   return {avail:true, price:base+(w-maxB)*per};
 }
 
-function build(raw, svc, countryOverride){
+function build(raw, svc, countryOverride, parcelCtx){
   if(raw==null)return null;
   const fbs=(P.settings&&P.settings.fuelByService&&P.settings.fuelByService[svc.key])||{cost:0,sell:0};
   const fc=fbs.cost||0, fs=fbs.sell||0;
@@ -4028,12 +4259,16 @@ function build(raw, svc, countryOverride){
   const val=num('goodsValue'), skus=Math.max(1,Math.floor(num('SK'))||1);
   const isEu=(region(c)==='eu');
   const euCfg=(P.settings&&P.settings.euCustomsDuty)||{};
+  const totalParcels = Math.max(1, (parcelCtx && parcelCtx.totalParcels) || 1);
+  const totalChg = (parcelCtx && parcelCtx.totalChg != null) ? parcelCtx.totalChg : num('wt');
 
   const isEcon = !!(svc && (svc.isEconomy || svc.key === 'edp' || svc.key === 'edu'));
 
   ACTIVE.forEach(a=>{
-    const v=accVal(a);
-    const cv=accCost(a);
+    const perParcelAcc = (a.key === 'residential' || a.group === 'residential');
+    const mult = perParcelAcc ? totalParcels : 1;
+    const v=Math.round(accVal(a) * mult * 100) / 100;
+    const cv=Math.round(accCost(a) * mult * 100) / 100;
     if(a.taxType==='euSkuDuty'){
       if(!euCfg.enabled)return;
       const rate=Number(euCfg.eurPerGbp)||0, perSku=Number(euCfg.perSku)||0, threshEur=Number(euCfg.thresholdEur)||150;
@@ -4047,10 +4282,29 @@ function build(raw, svc, countryOverride){
     const appCarrier = String(a.carrier || a.applyTo || 'all').toLowerCase();
     if(appCarrier !== 'all' && appCarrier !== String((svc && svc.carrier) || '').toLowerCase()) return;
     if(a.services && a.services.length && !a.services.includes(svc.key))return;
-    flatExtras.push([a.name,v]);
+    flatExtras.push([a.name + (mult > 1 ? ' (× ' + mult + ')' : ''), v]);
     sumSellExtra+=v;
     sumCostExtra+=cv;
   });
+
+  // Auto-triggered per-parcel handling surcharges on static UPS fallback
+  if (parcelCtx && Array.isArray(parcelCtx.parcels) && svc && svc.carrier === 'ups' && !isEcon) {
+    accList().filter(a => a.cond === 'auto' && (!a.services || !a.services.length || a.services.includes(svc.key))).forEach(a => {
+      let hitCount = 0;
+      parcelCtx.parcels.forEach(p => {
+        if (a.key === 'addlHandling' && (p.weight > 25 || p.longest > 100 || p.second > 76)) hitCount += p.qty;
+        else if (a.key === 'largePackage' && p.girth > 300) hitCount += p.qty;
+        else if (a.key === 'overMax' && (p.weight > 70 || p.longest > 274 || p.girth > 400)) hitCount += p.qty;
+      });
+      if (hitCount > 0) {
+        const v = Math.round(accVal(a) * hitCount * 100) / 100;
+        const cv = Math.round(accCost(a) * hitCount * 100) / 100;
+        flatExtras.push([a.name + (hitCount > 1 ? ' (× ' + hitCount + ')' : ''), v]);
+        sumSellExtra += v;
+        sumCostExtra += cv;
+      }
+    });
+  }
 
   const isDdp = !!($('acc_ddp') && $('acc_ddp').checked);
   const isUsa = (c === 'USA' || c === 'US' || c === 'United States');
@@ -4065,13 +4319,14 @@ function build(raw, svc, countryOverride){
         sumSellExtra += 2.50;
         sumCostExtra += 2.50;
       } else if (isAir) {
-        flatExtras.push(['DPD Air DDP Admin Fee', 5.00]);
-        sumSellExtra += 5.00;
-        sumCostExtra += 5.00;
+        const airAdmin = Math.round(5.00 * totalParcels * 100) / 100;
+        flatExtras.push(['DPD Air DDP Admin Fee' + (totalParcels > 1 ? ' (× ' + totalParcels + ')' : ''), airAdmin]);
+        sumSellExtra += airAdmin;
+        sumCostExtra += airAdmin;
       }
       flatExtras.push(['DDP Duty Forwarding Fee (' + (isUsa ? '1.0% USA' : '2.5% ROW') + ')', 0, { forwardingPct: true }]);
     }
-    const dpdPeak = calcDpdPeakFee(svc, c);
+    const dpdPeak = calcDpdPeakFee(svc, c, totalParcels);
     if (dpdPeak && !flatExtras.some(([n]) => n.toLowerCase().includes('peak'))) {
       flatExtras.push([dpdPeak.name, dpdPeak.amt]);
       sumSellExtra += dpdPeak.amt;
@@ -4080,9 +4335,8 @@ function build(raw, svc, countryOverride){
   }
 
   if (svc && svc.carrier === 'ups' && !isEcon) {
-    const resiEl = $('acc_residential');
-    const isResi = !!(resiEl && resiEl.checked);
-    const surge = calcSurgeFee(c, num('wt'), isResi, svc.key);
+    const isResi = isResiChecked();
+    const surge = calcSurgeFee(c, totalChg, isResi, svc.key, totalParcels);
     if (surge) {
       flatExtras.push([surge.name, surge.amt]);
       sumSellExtra += surge.amt;
@@ -4291,20 +4545,30 @@ function renderToggles(){
 }
 
 function calc(){
-  const c=$('country').value, actual=num('wt'), L=num('L'), W=num('W'), H=num('H');
+  const c=$('country').value;
   const isUsa = (c === 'USA' || c === 'US' || c === 'United States');
   const isInternational = (c !== 'United Kingdom' && c !== 'GB');
   const isDdp = !!($('acc_ddp') && $('acc_ddp').checked);
 
   const divisor=(P.divisor&&P.divisor['dpd_air'])||5000;
-  const vol=(L&&W&&H)?(L*W*H/divisor):0;
-  const chg=Math.max(actual,vol);
-  $('volw').textContent=vol?vol.toFixed(2)+' kg':'—';
-  $('chgw').textContent=chg?chg.toFixed(2)+' kg':'—';
-  $('driver').textContent=!chg?'—':(vol>actual?'Volumetric ('+vol.toFixed(1)+'kg)':'Actual weight');
+  const pkgInfo=getCalcParcels(divisor);
+  const parcels=pkgInfo.parcels;
+  const totalParcels=pkgInfo.totalParcels;
+  const actual=pkgInfo.totalActual;
+  const vol=pkgInfo.totalVol;
+  const chg=pkgInfo.totalChg;
 
-  const dpdLimit=exceedsLimits('dpd',actual,L,W,H);
-  const upsLimit=exceedsLimits('ups',actual,L,W,H);
+  $('volw').textContent=vol?vol.toFixed(2)+' kg':'—';
+  $('chgw').textContent=chg?(chg.toFixed(2)+' kg'+(totalParcels>1?' ('+totalParcels+' pcs)':'')):'—';
+  $('driver').textContent=!chg?'—':(pkgInfo.anyVol?'Volumetric ('+chg.toFixed(1)+'kg)':'Actual weight');
+
+  let dpdLimit={exceeded:false}, upsLimit={exceeded:false};
+  for(const p of parcels){
+    const dl=exceedsLimits('dpd',p.weight,p.l,p.w,p.h);
+    if(dl.exceeded&&!dpdLimit.exceeded) dpdLimit=dl;
+    const ul=exceedsLimits('ups',p.weight,p.l,p.w,p.h);
+    if(ul.exceeded&&!upsLimit.exceeded) upsLimit=ul;
+  }
 
   const key=upsLaneKey();
   const upsReady=(upsKey===key)?upsData:null;
@@ -4319,11 +4583,18 @@ function calc(){
   let rows=[];
   const econReasons=[];
   if(!dpdLimit.exceeded){
-    SERVICES.filter(svc=>svc.carrier==='dpd'&&!(svc.key==='ep'&&(actual>3||(region(c)==='eu'&&chg>CAPS.ep)))).forEach(svc=>{
-      const b=baseRate(svc,c,chg);
-      if(b.avail&&b.price!=null){
-        const built=build(b.price,svc);
-        if(built&&built.sell!=null) rows.push({svc,b,built,days:svc.days});
+    const epBlocked = parcels.some(p => p.weight > 3 || (region(c) === 'eu' && p.chg > CAPS.ep));
+    SERVICES.filter(svc=>svc.carrier==='dpd'&&!(svc.key==='ep'&&epBlocked)).forEach(svc=>{
+      let sumPrice=0, allAvail=true;
+      for(const p of parcels){
+        const bp=baseRate(svc,c,p.chg);
+        if(!bp.avail||bp.price==null){allAvail=false;break;}
+        sumPrice+=p.qty*bp.price;
+      }
+      if(allAvail&&sumPrice>0){
+        const rawSum=Math.round(sumPrice*100)/100;
+        const built=build(rawSum,svc,c,pkgInfo);
+        if(built&&built.sell!=null) rows.push({svc,b:{avail:true,price:rawSum},built,days:svc.days});
       }
     });
   }
@@ -4381,27 +4652,34 @@ function calc(){
         smallPkgUps.forEach(svc=>{
           const b=baseRate(svc,c,chg);
           if(b.avail&&b.price!=null){
-            const built=build(b.price,svc);
+            const built=build(b.price,svc,c,pkgInfo);
             if(built&&built.sell!=null) rows.push({svc,b,built,days:svc.days});
           }
         });
       }
     }
 
-    // Economy DDP / DDU (Postal / Non-API static matrices)
-    const goodsVal = num('goodsValue');
-    economyUps.forEach(svc => {
-      const econ = checkEconomyLimits(svc.key, actual, L, W, H, goodsVal, c);
-      if (econ.allowed) {
-        const b = baseRate(svc, c, econ.billableWeight);
-        if (b.avail && b.price != null) {
-          const built = build(b.price, svc);
-          if (built && built.sell != null) rows.push({ svc, b, built, days: svc.days });
-        }
-      } else if (econ.reason) {
-        econReasons.push(econ.reason);
+    // Economy DDP / DDU (Postal / Non-API static matrices — single-parcel shipments only)
+    if (totalParcels > 1) {
+      if (economyUps.length > 0) {
+        econReasons.push('UPS Worldwide Economy supports single-parcel shipments only (' + totalParcels + ' parcels selected)');
       }
-    });
+    } else {
+      const p0 = parcels[0] || { weight: actual, l: 0, w: 0, h: 0 };
+      const goodsVal = num('goodsValue');
+      economyUps.forEach(svc => {
+        const econ = checkEconomyLimits(svc.key, p0.weight, p0.l, p0.w, p0.h, goodsVal, c);
+        if (econ.allowed) {
+          const b = baseRate(svc, c, econ.billableWeight);
+          if (b.avail && b.price != null) {
+            const built = build(b.price, svc, c, { totalParcels: 1, totalChg: econ.billableWeight });
+            if (built && built.sell != null) rows.push({ svc, b, built, days: svc.days });
+          }
+        } else if (econ.reason) {
+          econReasons.push(econ.reason);
+        }
+      });
+    }
   }
 
   rows=rows.filter(x=>x.loading||(x.built&&x.built.sell!=null&&x.built.sell>0));
@@ -4533,7 +4811,7 @@ function calc(){
       '</div>' +
       '<div class="qeta ' + clsType + '"><span class="veh">' + icon + '</span><span><span class="days">' + transitDaysText + '</span><br><span class="dsub">' + transitSub + '</span></span></div>' +
       '<div class="ds-card-price">'+money(built.sell)+'</div>' +
-      '<div class="ds-card-sub">'+(live?'Live rate with account discount':'Standard rate card')+'</div>' +
+      '<div class="ds-card-sub">'+(totalParcels>1?(totalParcels+' parcels · '):'')+(live?'Live rate with account discount':'Standard rate card')+'</div>' +
       breakdownHtml +
       dpdInfoBoxHtml;
     R.appendChild(d);
@@ -4554,7 +4832,7 @@ function drawChart(){
       if(svc.key==='edu' && w>20){data.push(null);return;}
       const b=baseRate(svc,c,w);
       if(!b.avail||b.price==null){data.push(null);return;}
-      const built=build(b.price,svc,c);
+      const built=build(b.price,svc,c,{totalParcels:1,totalChg:w});
       data.push(built?(metric==='sell'?built.sell:built.cost):null);
     });
     if(data.some(v=>v!=null)){
@@ -4594,7 +4872,8 @@ function bootCalc(){
     }
     cList.forEach(c=>csel.appendChild(new Option(c,c)));
     csel.value=cList.includes('USA')?'USA':cList[0];
-    ['country','postcode','wt','L','W','H','goodsValue','SK','metric'].forEach(id=>$(id).addEventListener('input',calc));
+    ['country','postcode','qty','wt','L','W','H','goodsValue','SK','metric'].forEach(id=>{if($(id))$(id).addEventListener('input',calc);});
+    if ($('btnAddCalcParcel')) $('btnAddCalcParcel').addEventListener('click', addCalcParcel);
     $('country').addEventListener('change', () => {
       if ($('postcode')) {
         $('postcode').placeholder = ($('country').value === 'United Kingdom') ? 'e.g. SW1A 1AA' : 'e.g. 90210';
@@ -5997,15 +6276,14 @@ if ($('inspBtn')) {
     $('inspReq').textContent = 'Sending request…';
     $('inspRes').textContent = 'Waiting for UPS response…';
 
+    const pkgInfo = getCalcParcels(5000);
     const body = {
       country: $('country').value,
       postcode: $('postcode').value.trim(),
-      weight: num('wt'),
-      l: num('L'),
-      w: num('W'),
-      h: num('H'),
+      weight: pkgInfo.totalActual,
+      packages: pkgInfo.packagesPayload,
       value: num('goodsValue'),
-      residential: $('acc_resi') ? $('acc_resi').checked : false,
+      residential: isResiChecked(),
     };
 
     try {
