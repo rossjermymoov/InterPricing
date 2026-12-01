@@ -3834,6 +3834,91 @@ function euCustoms(c) {
   return { sku, perSku: Number(e.perSku), eur: eurVal };
 }
 
+let rcParcelSeq = 1;
+function renumberRcParcels() {
+  [...document.querySelectorAll('#rcParcelsList .rc-parcel-row')].forEach((el, idx) => {
+    const b = el.querySelector('.rc-parcel-badge');
+    if (b) b.textContent = 'Parcel ' + (idx + 1);
+  });
+}
+
+function addRcParcel() {
+  const list = $('rcParcelsList');
+  if (!list) return;
+  const idx = rcParcelSeq++;
+  const wrap = document.createElement('div');
+  wrap.className = 'rc-parcel-row';
+  wrap.dataset.pidx = String(idx);
+  wrap.innerHTML =
+    '<span class="rc-parcel-badge">Parcel ' + (list.children.length + 1) + '</span>'
+    + '<div class="f"><label>Qty</label><input type="number" min="1" step="1" value="1" class="rp-qty"/></div>'
+    + '<div class="f"><label>Weight (kg)</label><input type="number" min="0" step="0.1" value="5" class="rp-wt"/></div>'
+    + '<div class="f"><label>Length (cm)</label><input type="number" min="0" step="1" placeholder="L" class="rp-l"/></div>'
+    + '<div class="f"><label>Width (cm)</label><input type="number" min="0" step="1" placeholder="W" class="rp-w"/></div>'
+    + '<div class="f"><label>Height (cm)</label><input type="number" min="0" step="1" placeholder="H" class="rp-h"/></div>'
+    + '<button type="button" class="rc-parcel-rm" title="Remove parcel">×</button>';
+  list.appendChild(wrap);
+  wrap.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calc));
+  const rm = wrap.querySelector('.rc-parcel-rm');
+  if (rm) rm.addEventListener('click', () => {
+    wrap.remove();
+    renumberRcParcels();
+    calc();
+  });
+  renumberRcParcels();
+  calc();
+}
+
+function getRcParcels(divisor) {
+  const div = Number(divisor) || (RC && RC.divisor) || 5000;
+  const rows = [...document.querySelectorAll('#rcParcelsList .rc-parcel-row')];
+  if (!rows.length) {
+    const w = num('wt'), l = num('L'), wd = num('W'), h = num('H');
+    const vol = (l > 0 && wd > 0 && h > 0) ? (l * wd * h / div) : 0;
+    const chg = Math.max(w, vol);
+    const sides = [l, wd, h].filter(x => x > 0).sort((a, b) => b - a);
+    const girth = (l > 0 && wd > 0 && h > 0) ? (sides[0] + 2 * (sides[1] || 0) + 2 * (sides[2] || 0)) : 0;
+    return {
+      parcels: [{ qty: 1, weight: w, l, w: wd, h, vol, chg, longest: sides[0] || 0, second: sides[1] || 0, girth }],
+      packagesPayload: [{ qty: 1, weight: w, l, w: wd, h }],
+      totalParcels: 1,
+      totalActual: w,
+      totalVol: vol,
+      totalChg: chg,
+      anyVol: vol > w + 1e-9,
+    };
+  }
+  let totalParcels = 0, totalActual = 0, totalVol = 0, totalChg = 0, anyVol = false;
+  const parcels = [];
+  const packagesPayload = [];
+  rows.forEach((el) => {
+    const gv = (sel) => { const x = el.querySelector(sel); return x ? (parseFloat(x.value) || 0) : 0; };
+    const qty = Math.max(1, Math.floor(gv('.rp-qty') || 1));
+    const weight = Math.max(0, gv('.rp-wt'));
+    const l = Math.max(0, gv('.rp-l'));
+    const w = Math.max(0, gv('.rp-w'));
+    const h = Math.max(0, gv('.rp-h'));
+    const vol = (l > 0 && w > 0 && h > 0) ? (l * w * h / div) : 0;
+    const chg = Math.max(weight, vol);
+    if (vol > weight + 1e-9) anyVol = true;
+    const sides = [l, w, h].filter(x => x > 0).sort((a, b) => b - a);
+    const girth = (l > 0 && w > 0 && h > 0) ? (sides[0] + 2 * (sides[1] || 0) + 2 * (sides[2] || 0)) : 0;
+    totalParcels += qty;
+    totalActual += qty * weight;
+    totalVol += qty * vol;
+    totalChg += qty * chg;
+    parcels.push({ qty, weight, l, w, h, vol, chg, longest: sides[0] || 0, second: sides[1] || 0, girth });
+    packagesPayload.push({ qty, weight, l, w, h });
+  });
+  const sumEl = $('rcParcelSummary');
+  if (sumEl) {
+    const actTxt = (Math.round(totalActual * 10) / 10).toFixed(1) + ' kg actual';
+    const chgTxt = (totalChg > totalActual + 0.05) ? (' · ' + (Math.round(totalChg * 10) / 10).toFixed(1) + ' kg chargeable') : '';
+    sumEl.textContent = totalParcels + ' parcel' + (totalParcels === 1 ? '' : 's') + ' · ' + actTxt + chgTxt;
+  }
+  return { parcels, packagesPayload, totalParcels, totalActual, totalVol, totalChg, anyVol };
+}
+
 function accGeom() {
   const L = num('L'), W = num('W'), H = num('H');
   const s = [L, W, H].filter(x => x > 0).sort((a, b) => b - a);
@@ -3846,29 +3931,42 @@ function accGeom() {
 
 const ECON_EXCLUDED_KEYS = new Set(['ip', 'disbursement', 'residential', 'saturday', 'signature', 'adultSig', 'directDelivery', 'overMax']);
 
-function accApplies(a, c, actual, svcKey) {
+function accHitCount(a, c, pkgInfo, svcKey) {
   const k = String(svcKey || '').toLowerCase();
   const isEcon = (k === 'edp' || k === 'edu' || k.includes('economy'));
   if (isEcon) {
-    if (ECON_EXCLUDED_KEYS.has(a.key) || ECON_EXCLUDED_KEYS.has(a.group)) return false;
-    if (k === 'edu' && a.key === 'addlHandling') return false;
+    if (ECON_EXCLUDED_KEYS.has(a.key) || ECON_EXCLUDED_KEYS.has(a.group)) return 0;
+    if (k === 'edu' && a.key === 'addlHandling') return 0;
   }
-  if (Array.isArray(a.services) && a.services.length && svcKey && !a.services.includes(svcKey)) return false;
-  const g = accGeom();
+  if (Array.isArray(a.services) && a.services.length && svcKey && !a.services.includes(svcKey)) return 0;
+  const parcels = (pkgInfo && Array.isArray(pkgInfo.parcels) && pkgInfo.parcels.length)
+    ? pkgInfo.parcels
+    : [{ qty: 1, weight: num('wt'), ...accGeom() }];
+  const totalParcels = Math.max(1, (pkgInfo && pkgInfo.totalParcels) || 1);
+
   if (a.cond === 'toggle') {
     const el = $('tg_' + (a.group || a.key));
-    return !!(el && el.checked);
+    if (!(el && el.checked)) return 0;
+    return (a.key === 'residential' || a.group === 'residential') ? totalParcels : 1;
   }
-  if (a.cond === 'always') return true;
-  if (a.cond === 'countryIn') return (a.countries || []).includes(c);
-  if (a.cond === 'region') return region(c) === a.region;
-  if (a.cond === 'service') return (a.services || []).includes(svcKey);
+  if (a.cond === 'always') return 1;
+  if (a.cond === 'countryIn') return (a.countries || []).includes(c) ? 1 : 0;
+  if (a.cond === 'region') return region(c) === a.region ? 1 : 0;
+  if (a.cond === 'service') return (a.services || []).includes(svcKey) ? 1 : 0;
   if (a.cond === 'auto') {
-    if (a.key === 'addlHandling') return actual > 25 || g.longest > 100 || g.second > 76;
-    if (a.key === 'largePackage') return g.girth > 300;
-    if (a.key === 'overMax') return actual > 70 || g.longest > 274 || g.girth > 400;
+    let hits = 0;
+    parcels.forEach(p => {
+      if (a.key === 'addlHandling' && (p.weight > 25 || p.longest > 100 || p.second > 76)) hits += p.qty;
+      else if (a.key === 'largePackage' && p.girth > 300) hits += p.qty;
+      else if (a.key === 'overMax' && (p.weight > 70 || p.longest > 274 || p.girth > 400)) hits += p.qty;
+    });
+    return hits;
   }
-  return false;
+  return 0;
+}
+
+function accApplies(a, c, actual, svcKey, pkgInfo) {
+  return accHitCount(a, c, pkgInfo || { parcels: [{ qty: 1, weight: actual, ...accGeom() }], totalParcels: 1 }, svcKey) > 0;
 }
 
 function accAmount(a, isEcon) {
@@ -3914,7 +4012,9 @@ function priceOf(s, c, chg) {
         if (w >= chg - 1e-9) return { p: pr, avail: true, band: w };
       }
     }
-    return { p: last[1], avail: true, band: '>' + mB + 'kg' };
+    const perKg = mB > 0 ? (last[1] / mB) : 0;
+    const extPrice = Math.round((last[1] + (chg - mB) * perKg) * 100) / 100;
+    return { p: extPrice, avail: true, band: Math.round(chg * 10) / 10 + ' kg' };
   }
   return { p: null, avail: false };
 }
@@ -3960,7 +4060,10 @@ const LIVE_CODE_TO_KEY = {
 };
 
 function upsLaneKey() {
-  return [curCountry, ival('pc'), num('wt'), num('L'), num('W'), num('H'), num('V')].join('|');
+  const resiEl = $('tg_residential');
+  const isResi = !!(resiEl && resiEl.checked);
+  const pkgs = JSON.stringify(getRcParcels(RC && RC.divisor).packagesPayload);
+  return [curCountry, ival('pc'), pkgs, num('V'), isResi ? 'resi' : 'comm'].join('|');
 }
 
 function scheduleUpsFetch(key, c) {
@@ -3973,9 +4076,11 @@ function doUpsFetch(key, c) {
   upsAbortCtrl = new AbortController();
   const resiEl = $('tg_residential');
   const isResi = !!(resiEl && resiEl.checked);
+  const pkgInfo = getRcParcels(RC && RC.divisor);
   const body = {
     token: curToken, country: c, postcode: ival('pc'),
-    weight: num('wt'), l: num('L'), w: num('W'), h: num('H'),
+    weight: pkgInfo.totalActual,
+    packages: pkgInfo.packagesPayload,
     value: num('V'), residential: isResi
   };
   const timeoutId = setTimeout(() => { if (upsAbortCtrl) upsAbortCtrl.abort(); }, 5500);
@@ -4009,7 +4114,7 @@ function isDpdPeakDate(d = new Date()) {
   return dt >= start && dt <= end;
 }
 
-function calcSurgeFee(c, chg, svcKey, isResi) {
+function calcSurgeFee(c, chg, svcKey, isResi, qty = 1) {
   if (!isSurgeDate()) return null;
   const k = String(svcKey || '').toLowerCase();
   if (k === 'edp' || k === 'edu' || k.includes('economy')) return null;
@@ -4017,57 +4122,85 @@ function calcSurgeFee(c, chg, svcKey, isResi) {
   const isIt = (c === 'Italy' || c === 'IT');
   const applies = isResi || (isIt && isDom);
   if (!applies) return null;
+  const nQty = Math.max(1, Math.floor(Number(qty) || 1));
 
   if (isDom || (isIt && isDom)) {
-    return { name: 'Surge Emergency Fee (Domestic)', amt: 0.48 };
+    const domAmt = Math.round(0.48 * nQty * 100) / 100;
+    return { name: 'Surge Emergency Fee (Domestic' + (nQty > 1 ? ' × ' + nQty : '') + ')', amt: domAmt };
   }
   // International Standard / Air: £0.13 / kg
   const fee = Math.round(0.13 * (chg || 1) * 100) / 100;
   return fee > 0 ? { name: 'Surge Emergency Fee (£0.13/kg)', amt: fee } : null;
 }
 
-function calcDpdPeakFee(s, c) {
+function calcDpdPeakFee(s, c, qty = 1) {
   if (!isDpdPeakDate()) return null;
   const isDom = (c === 'United Kingdom' || c === 'GB' || c === 'UK');
   const isRoi = (c === 'Ireland' || c === 'IE' || c === 'Republic of Ireland');
   const svcKey = String((s && s.key) || '').toLowerCase();
   const svcName = String((s && s.name) || '').toLowerCase();
+  const nQty = Math.max(1, Math.floor(Number(qty) || 1));
 
-  let amt = 0.75;
+  let rate = 0.75;
   let label = 'DPD Peak Season Surcharge (Classic & ROI)';
 
   if (isDom) {
-    amt = 0.30;
+    rate = 0.30;
     label = 'DPD Peak Season Surcharge (Domestic)';
   } else if (svcKey === 'ep' || svcName.includes('expresspak') || svcName.includes('lite')) {
-    amt = 0.20;
+    rate = 0.20;
     label = 'DPD Peak Season Surcharge (DPD Lite)';
   } else if (svcKey === 'ae' || svcKey === 'ca' || svcName.includes('air') || svcName.includes('express')) {
-    amt = 1.50;
+    rate = 1.50;
     label = 'DPD Peak Season Surcharge (Air Service)';
   } else if (svcKey === 'cp' || isRoi || svcName.includes('classic') || svcName.includes('parcel')) {
-    amt = 0.75;
+    rate = 0.75;
     label = 'DPD Peak Season Surcharge (Classic & ROI)';
   }
 
-  return { name: label, amt, peak: true };
+  const amt = Math.round(rate * nQty * 100) / 100;
+  return { name: label + (nQty > 1 ? ' (× ' + nQty + ')' : ''), amt, peak: true };
 }
 
-function staticRow(s, c, chg, applicable) {
-  const r = priceOf(s, c, chg);
-  if (!r.avail || r.p == null) return { s, r, total: null };
-  const base = r.p, carr = s.carrier.toLowerCase();
+function staticRow(s, c, chg, pkgInfo) {
+  const carr = s.carrier.toLowerCase();
+  const totalParcels = Math.max(1, (pkgInfo && pkgInfo.totalParcels) || 1);
+  let r = null, base = 0;
+
+  if (carr === 'dpd' && pkgInfo && Array.isArray(pkgInfo.parcels) && pkgInfo.parcels.length) {
+    let sumP = 0, firstBand = null;
+    for (const p of pkgInfo.parcels) {
+      const pr = priceOf(s, c, p.chg);
+      if (!pr.avail || pr.p == null) return { s, r: pr, total: null };
+      if (firstBand == null) firstBand = pr.band;
+      sumP += p.qty * pr.p;
+    }
+    base = Math.round(sumP * 100) / 100;
+    r = { p: base, avail: true, band: totalParcels > 1 ? (totalParcels + ' parcels') : firstBand };
+  } else {
+    r = priceOf(s, c, chg);
+    if (!r.avail || r.p == null) return { s, r, total: null };
+    base = r.p;
+  }
+
   const isEcon = !!(s.isEconomy || s.key === 'edp' || s.key === 'edu');
   const isDdp = !!($('tg_ddp') && $('tg_ddp').checked);
   const isUsa = (c === 'USA' || c === 'US' || c === 'United States');
   const isInternational = (c !== 'United Kingdom' && c !== 'GB' && c !== 'UK');
-  const sur = applicable
+  const sur = accList()
     .filter(a => a.carrier.toLowerCase() === carr || a.carrier === 'ALL')
     .filter(a => a.key !== 'ddp' && a.group !== 'ddp' && a.key !== 'dpdRoad' && a.key !== 'dpdAir')
     .filter(a => !isEcon || (!ECON_EXCLUDED_KEYS.has(a.key) && !ECON_EXCLUDED_KEYS.has(a.group) && !(s.key === 'edu' && a.key === 'addlHandling')))
     .filter(a => !a.services || !a.services.length || a.services.includes(s.key))
-    .map(a => ({ name: a.name, amt: Math.round(accAmount(a, isEcon) * 100) / 100 }))
-    .filter(x => x.amt > 0);
+    .map(a => {
+      const cnt = accHitCount(a, c, pkgInfo, s.key);
+      if (cnt <= 0) return null;
+      return {
+        name: a.name + (cnt > 1 ? ' (× ' + cnt + ')' : ''),
+        amt: Math.round(accAmount(a, isEcon) * cnt * 100) / 100
+      };
+    })
+    .filter(x => x && x.amt > 0);
   
   if (carr === 'dpd') {
     const isRoad = ['cp', 'ep'].includes(s.key);
@@ -4076,11 +4209,12 @@ function staticRow(s, c, chg, applicable) {
       if (isRoad) {
         sur.push({ name: 'DPD Road Admin Fee', amt: 2.50 });
       } else if (isAir) {
-        sur.push({ name: 'DPD Air DDP Admin Fee', amt: 5.00 });
+        const airAdmin = Math.round(5.00 * totalParcels * 100) / 100;
+        sur.push({ name: 'DPD Air DDP Admin Fee' + (totalParcels > 1 ? ' (× ' + totalParcels + ')' : ''), amt: airAdmin });
       }
       sur.push({ name: 'DDP Duty Forwarding Fee (' + (isUsa ? '1.0% USA' : '2.5% ROW') + ')', amt: 0, forwardingPct: true });
     }
-    const dpdPeak = calcDpdPeakFee(s, c);
+    const dpdPeak = calcDpdPeakFee(s, c, totalParcels);
     if (dpdPeak && !sur.some(x => x.name.toLowerCase().includes('peak'))) {
       sur.push(dpdPeak);
     }
@@ -4089,7 +4223,7 @@ function staticRow(s, c, chg, applicable) {
   if (carr === 'ups' && !isEcon) {
     const resiEl = $('tg_residential');
     const isResi = !!(resiEl && resiEl.checked);
-    const surge = calcSurgeFee(c, chg, s.key, isResi);
+    const surge = calcSurgeFee(c, chg, s.key, isResi, totalParcels);
     if (surge) sur.push(surge);
 
     if (isInternational) {
