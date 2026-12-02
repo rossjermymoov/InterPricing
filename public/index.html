@@ -4238,6 +4238,12 @@ function baseRate(svc, c, w){
   const bList = bands || (P && P.bands) || [];
   if(!bList.length) return {avail:false};
   const maxB = bList[bList.length-1];
+  if (Array.isArray(tbl)) {
+    if (w > maxB + 1e-9) return {avail:false};
+    const idx = bList.findIndex(x => x >= w - 1e-9);
+    if (idx < 0 || tbl[idx] == null) return {avail:false};
+    return {avail:true, price:tbl[idx]};
+  }
   if(w<=maxB){
     let b=bList.find(x=>w<=x);
     return {avail:tbl[b]!=null, price:tbl[b]};
