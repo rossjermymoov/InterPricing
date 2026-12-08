@@ -914,6 +914,17 @@ function buildShipmentRequest(p) {
   const isUkDestination = destCountryCode === 'GB';
   const isCrossBorderLane = originCountryCode !== destCountryCode;
 
+  const isReturn = !!(p.isReturn || p.mode === 'return' || p.mode === 'intl_return');
+  const isCrossBorderOrigin = originCountryCode !== 'GB';
+  // For commercial imports originating outside GB (e.g. SE -> GB), default to UPS ImportControl (Code 05 Print Label)
+  // rather than ReturnService Code 9, because ImportControl supports multi-piece shipments and DAP (omitted Type 02).
+  // Falls back cleanly to ImportControlIndicator+LabelMethod or ReturnService Code 9 if needed by account contract.
+  const importMechanism = (!isReturn && isCrossBorderOrigin)
+    ? (p.importMechanism || 'import_control_obj')
+    : 'return_service';
+  const allowVendorInfo = usePva && isUkDestination && !p.skipVendorInfo
+    && importMechanism !== 'return_service_9' && !isReturn
+    && /^(GB|XI)\d{12}/.test(ukEoriNumber);
   // Strict EORI Enforcement: Customer (Importer) EORI is mandatory for clearance into the UK
   if (isUkDestination && (isImport || isCrossBorderLane)) {
     if (!ukEoriNumber || ukEoriNumber.length < 5) {
@@ -1019,7 +1030,7 @@ function buildShipmentRequest(p) {
       Name: S(sender.company || sender.name || 'Sender').slice(0, 35),
       AttentionName: S(sender.name || sender.company || 'Sender').slice(0, 35),
       ...(senderTaxId ? { TaxIdentificationNumber: senderTaxId } : {}),
-      ...(usePva && isUkDestination && !p.skipVendorInfo && /^(GB|XI)\d{12}/.test(ukEoriNumber) ? {
+      ...(allowVendorInfo ? {
         VendorInfo: {
           ConsigneeType: '01', // 01 = Business
           VendorCollectIDTypeCode: '0359', // 0359 = Official UPS UK Postponed VAT Accounting (PVA) code
@@ -1040,37 +1051,53 @@ function buildShipmentRequest(p) {
     RatingMethodRequestedIndicator: '',
   };
 
-  const isReturn = !!(p.isReturn || p.mode === 'return' || p.mode === 'intl_return');
   const retServiceType = p.returnServiceType || p.returnService;
   const isCrossBorder = (originCountry || '').toUpperCase() !== ((receiverAddr.Address && receiverAddr.Address.CountryCode) || 'GB').toUpperCase();
 
-  let retCode = p.returnServiceCode;
-  if (!retCode) {
-    if (retServiceType === 'electronic_label' || retServiceType === 'erl' || retServiceType === '8') {
-      retCode = '8'; // UPS Electronic Return Label (ERL - email link)
-    } else if (retServiceType === 'driver_brings_label' || retServiceType === '1_attempt' || retServiceType === '3') {
-      retCode = '3'; // UPS Return Service 1-Attempt (domestic/EU only)
-    } else if (retServiceType === '3_attempts' || retServiceType === '5') {
-      retCode = '5'; // UPS Return Service 3-Attempt (domestic/EU only)
-    } else if (isCrossBorder || isReturn) {
-      // For cross-border returns (e.g. US -> GB billed to UK account), UPS requires Code 9 (Print Return Label)
-      // to permit ShipFrom country (US) to differ from Shipper account country (GB).
-      retCode = '9';
+  let serviceOptionsExtra = {};
+  if (!isReturn && isCrossBorderOrigin && importMechanism === 'import_control_obj') {
+    serviceOptionsExtra = {
+      ImportControl: {
+        Code: '05',
+        Description: 'ImportControl Print Label',
+      },
+    };
+  } else if (!isReturn && isCrossBorderOrigin && importMechanism === 'import_control_label_method') {
+    serviceOptionsExtra = {
+      ImportControlIndicator: '',
+      LabelMethod: {
+        Code: '05',
+        Description: 'ImportControl Print Label',
+      },
+    };
+  } else {
+    let retCode = p.returnServiceCode;
+    if (!retCode) {
+      if (retServiceType === 'electronic_label' || retServiceType === 'erl' || retServiceType === '8') {
+        retCode = '8'; // UPS Electronic Return Label (ERL - email link)
+      } else if (retServiceType === 'driver_brings_label' || retServiceType === '1_attempt' || retServiceType === '3') {
+        retCode = '3'; // UPS Return Service 1-Attempt (domestic/EU only)
+      } else if (retServiceType === '3_attempts' || retServiceType === '5') {
+        retCode = '5'; // UPS Return Service 3-Attempt (domestic/EU only)
+      } else if (isCrossBorder || isReturn || isCrossBorderOrigin) {
+        // Fallback / cross-border return: Code 9 (Print Return Label) permits ShipFrom country != Shipper country (GB)
+        retCode = '9';
+      }
     }
-  }
 
-  if (retCode && retCode !== 'NONE') {
-    const descMap = {
-      '2': 'UPS Print and Mail',
-      '3': 'UPS Return Service 1-Attempt (Driver Brings Label)',
-      '5': 'UPS Return Service 3-Attempt',
-      '8': 'UPS Electronic Return Label',
-      '9': 'UPS Print Return Label',
-    };
-    shipmentObj.ReturnService = {
-      Code: String(retCode),
-      Description: descMap[String(retCode)] || 'UPS Return Service',
-    };
+    if (retCode && retCode !== 'NONE') {
+      const descMap = {
+        '2': 'UPS Print and Mail',
+        '3': 'UPS Return Service 1-Attempt (Driver Brings Label)',
+        '5': 'UPS Return Service 3-Attempt',
+        '8': 'UPS Electronic Return Label',
+        '9': 'UPS Print Return Label',
+      };
+      shipmentObj.ReturnService = {
+        Code: String(retCode),
+        Description: descMap[String(retCode)] || 'UPS Return Service',
+      };
+    }
   }
 
   const reasonForExport = String(p.reasonForExport || (isReturn ? 'RETURN' : 'SALE')).toUpperCase();
@@ -1162,6 +1189,7 @@ function buildShipmentRequest(p) {
       intlForms.Product = productList;
     }
     shipmentObj.ShipmentServiceOptions = {
+      ...serviceOptionsExtra,
       InternationalForms: intlForms,
     };
   } else if (isImport || isReturn || ((senderAddr.Address.CountryCode || '').toUpperCase() !== (receiverAddr.Address.CountryCode || '').toUpperCase())) {
@@ -1190,7 +1218,12 @@ function buildShipmentRequest(p) {
       intlForms.Product = productList;
     }
     shipmentObj.ShipmentServiceOptions = {
+      ...serviceOptionsExtra,
       InternationalForms: intlForms,
+    };
+  } else if (Object.keys(serviceOptionsExtra).length > 0) {
+    shipmentObj.ShipmentServiceOptions = {
+      ...serviceOptionsExtra,
     };
   }
 
@@ -1337,40 +1370,150 @@ async function bookShipment(payload, retryCount = 0) {
 
   if (!res.ok) {
     let errMsg = 'UPS Shipment Booking ' + res.status;
+    let errCodes = [];
     if (json && json.response && json.response.errors && json.response.errors.length) {
-      errMsg = json.response.errors.map((e) => e.message || e.code).join('; ');
+      errCodes = json.response.errors.map((e) => String(e.code || '')).filter(Boolean);
+      errMsg = json.response.errors.map((e) => (e.code ? `[${e.code}] ` : '') + (e.message || e.code)).join('; ');
     } else if (json && json.Error && json.Error.Description) {
-      errMsg = json.Error.Description;
+      if (json.Error.ErrorCode) errCodes.push(String(json.Error.ErrorCode));
+      errMsg = (json.Error.ErrorCode ? `[${json.Error.ErrorCode}] ` : '') + json.Error.Description;
     } else if (text) {
       errMsg += ': ' + text.slice(0, 350);
     }
 
-    // Auto-retry with inverted measurement system if UPS rejected units
-    if (retryCount === 0 && (errMsg.toLowerCase().includes('measurement system') || errMsg.toLowerCase().includes('unit of measurement'))) {
+    const isReturnFlow = !!(enrichedPayload.isReturn || enrichedPayload.mode === 'return' || enrichedPayload.mode === 'intl_return');
+    const senderCountryCheck = String(
+      (reqBody && reqBody.ShipmentRequest && reqBody.ShipmentRequest.Shipment && reqBody.ShipmentRequest.Shipment.ShipFrom && reqBody.ShipmentRequest.Shipment.ShipFrom.Address && reqBody.ShipmentRequest.Shipment.ShipFrom.Address.CountryCode) || 'GB'
+    ).toUpperCase();
+    const isCrossBorderOriginFlow = senderCountryCheck !== 'GB';
+    const currentMechanism = (!isReturnFlow && isCrossBorderOriginFlow)
+      ? (enrichedPayload.importMechanism || 'import_control_obj')
+      : 'return_service';
+
+    const attemptHistory = [
+      ...(Array.isArray(enrichedPayload._attemptHistory) ? enrichedPayload._attemptHistory : []),
+      {
+        attempt: retryCount + 1,
+        mechanism: currentMechanism,
+        skipVendorInfo: !!enrichedPayload.skipVendorInfo,
+        codes: errCodes,
+        error: errMsg,
+      },
+    ];
+    const nextPayloadBase = { ...enrichedPayload, _attemptHistory: attemptHistory };
+    const lowErr = errMsg.toLowerCase();
+
+    // 1. Auto-retry with inverted measurement system if UPS rejected units
+    if (!enrichedPayload._toggledUnits && (lowErr.includes('measurement system') || lowErr.includes('unit of measurement'))) {
       console.warn('[bookShipment] Retrying booking with toggled measurement system...');
-      return bookShipment({ ...enrichedPayload, forceImperial: !enrichedPayload.forceImperial }, 1);
+      return bookShipment({ ...nextPayloadBase, forceImperial: !enrichedPayload.forceImperial, _toggledUnits: true }, retryCount + 1);
     }
 
-    // Auto-retry without UserCreatedForm if UPS rejected offline paperless DocumentID (falls back to FormType 01 electronic EDI invoice)
-    if (!enrichedPayload.skipUserCreatedForm && enrichedPayload.paperlessDocIds && enrichedPayload.paperlessDocIds.length && (errMsg.toLowerCase().includes('usercreatedform') || errMsg.toLowerCase().includes('documentid') || errMsg.toLowerCase().includes('formtype'))) {
+    // 2. Auto-retry without UserCreatedForm if UPS rejected offline paperless DocumentID (falls back to FormType 01 electronic EDI invoice)
+    if (!enrichedPayload.skipUserCreatedForm && enrichedPayload.paperlessDocIds && enrichedPayload.paperlessDocIds.length && (lowErr.includes('usercreatedform') || lowErr.includes('documentid') || lowErr.includes('formtype'))) {
       console.warn('[bookShipment] Retrying booking with FormType 01 electronic invoice only...');
-      return bookShipment({ ...enrichedPayload, skipUserCreatedForm: true }, retryCount + 1);
+      return bookShipment({ ...nextPayloadBase, skipUserCreatedForm: true }, retryCount + 1);
     }
 
-    // Auto-retry without VendorInfo if specific origin lane rejects VendorCollectID container (never changes duty billing)
-    if (!enrichedPayload.skipVendorInfo && (errMsg.toLowerCase().includes('vendorinfo') || errMsg.toLowerCase().includes('vendorcollect'))) {
+    // 3. Auto-retry without VendorInfo if specific lane/service rejects Vendor Collect ID (matches 'vendor collect' with space too!)
+    if (!enrichedPayload.skipVendorInfo && (lowErr.includes('vendorinfo') || lowErr.includes('vendorcollect') || lowErr.includes('vendor collect') || lowErr.includes('vcid') || lowErr.includes('0359'))) {
       console.warn('[bookShipment] Retrying PVA booking without VendorInfo container...');
-      return bookShipment({ ...enrichedPayload, skipVendorInfo: true }, retryCount + 1);
+      return bookShipment({ ...nextPayloadBase, skipVendorInfo: true }, retryCount + 1);
     }
 
-    // Auto-retry without ReturnService container if accessory option was rejected
-    if (retryCount < 2 && (errMsg.toLowerCase().includes('accessory option') || errMsg.toLowerCase().includes('returnservice') || errMsg.toLowerCase().includes('return service'))) {
+    // 4. Cross-border Commercial Import mechanism progression (e.g. Sweden SE -> UK GB):
+    //    import_control_obj -> import_control_label_method -> return_service_9
+    //    NEVER strips to 'NONE' when ShipFrom !== GB (which previously caused bogus 120317 "ShipFrom country must be the same as Shipper country")!
+    if (!isReturnFlow && isCrossBorderOriginFlow && retryCount < 6) {
+      // Do not waste retries on clear address/postcode/EORI formatting errors unless it's a service/option/schema/payer conflict
+      const isHardAddressTypo = lowErr.includes('postal code') || lowErr.includes('postcode') || lowErr.includes('city is required');
+      if (!isHardAddressTypo) {
+        if (currentMechanism === 'import_control_obj') {
+          console.warn('[bookShipment] ImportControl object rejected (' + errMsg + '); retrying with ImportControlIndicator + LabelMethod 05...');
+          return bookShipment({ ...nextPayloadBase, importMechanism: 'import_control_label_method' }, retryCount + 1);
+        }
+        if (currentMechanism === 'import_control_label_method') {
+          console.warn('[bookShipment] ImportControlIndicator rejected (' + errMsg + '); falling back to ReturnService Code 9...');
+          return bookShipment({ ...nextPayloadBase, importMechanism: 'return_service_9', skipVendorInfo: true }, retryCount + 1);
+        }
+      }
+
+      // 5. Multi-piece ReturnService Code 9 auto-split fallback:
+      //    If account doesn't have ImportControl enabled and ReturnService Code 9 rejects multi-piece (>1 parcel),
+      //    book each parcel as an individual 1-piece ReturnService Code 9 consignment and bundle all labels together.
+      const totalPiecesCount = (reqBody && reqBody.ShipmentRequest && reqBody.ShipmentRequest.Shipment && Array.isArray(reqBody.ShipmentRequest.Shipment.Package))
+        ? reqBody.ShipmentRequest.Shipment.Package.length
+        : 1;
+      if (
+        currentMechanism === 'return_service_9' &&
+        !enrichedPayload._isSplitChild &&
+        totalPiecesCount > 1 &&
+        (lowErr.includes('multiple') || lowErr.includes('multi') || lowErr.includes('package') || lowErr.includes('return service') || lowErr.includes('returnservice') || lowErr.includes('accessory'))
+      ) {
+        console.warn(`[bookShipment] ReturnService Code 9 rejected multi-piece (${totalPiecesCount} parcels); splitting into ${totalPiecesCount} single-piece consignments...`);
+        const expandedSinglePkgs = [];
+        (Array.isArray(enrichedPayload.packages) ? enrichedPayload.packages : []).forEach((pkg) => {
+          const q = Math.max(1, parseInt(pkg.qty, 10) || 1);
+          for (let i = 0; i < q; i++) {
+            expandedSinglePkgs.push({ ...pkg, qty: 1 });
+          }
+        });
+        const perPieceValue = Math.max(1, Number(((Number(enrichedPayload.goodsValue || 50)) / expandedSinglePkgs.length).toFixed(2)));
+        const childResults = [];
+        for (let idx = 0; idx < expandedSinglePkgs.length; idx++) {
+          const childRes = await bookShipment({
+            ...enrichedPayload,
+            packages: [expandedSinglePkgs[idx]],
+            goodsValue: perPieceValue,
+            importMechanism: 'return_service_9',
+            skipVendorInfo: true,
+            _isSplitChild: true,
+          }, 0);
+          if (!childRes.ok) {
+            // Void any already-created sibling pieces if a subsequent piece failed
+            for (const prev of childResults) {
+              if (prev.shipmentId || prev.trackingNumber) {
+                try { await voidShipment({ shipmentId: prev.shipmentId, trackingNumber: prev.trackingNumber }); } catch (_) {}
+              }
+            }
+            return childRes;
+          }
+          childResults.push(childRes);
+        }
+        const combinedPackages = childResults.flatMap(r => r.packages || []);
+        const combinedCost = childResults.reduce((s, r) => s + (Number(r.totalCost) || 0), 0) || null;
+        return {
+          ok: true,
+          shipmentId: childResults[0].shipmentId,
+          trackingNumber: (combinedPackages[0] && combinedPackages[0].trackingNumber) || childResults[0].trackingNumber,
+          packages: combinedPackages,
+          totalCost: combinedCost,
+          status: 200,
+          raw: childResults[0].raw,
+          json: childResults[0].json,
+          request: childResults[0].request,
+          paperlessUploads,
+          splitConsignments: childResults.map(r => r.trackingNumber),
+        };
+      }
+    }
+
+    // 6. ONLY strip ReturnService to 'NONE' on UK-origin shipments (NEVER when ShipFrom !== GB!)
+    if (!isCrossBorderOriginFlow && retryCount < 2 && (lowErr.includes('accessory option') || lowErr.includes('returnservice') || lowErr.includes('return service'))) {
       const nextCode = 'NONE';
-      console.warn('[bookShipment] Retrying booking with returnServiceCode:', nextCode);
-      return bookShipment({ ...enrichedPayload, returnServiceCode: nextCode }, retryCount + 1);
+      console.warn('[bookShipment] Retrying UK-origin booking with returnServiceCode:', nextCode);
+      return bookShipment({ ...nextPayloadBase, returnServiceCode: nextCode }, retryCount + 1);
     }
 
-    return { ok: false, status: res.status, error: errMsg, raw: text, json, request: reqBody, paperlessUploads };
+    // Surface clear guidance if UPS account rejected Receiver-billed duties (111571) on a PVA shipment without a 3rd-party customer UPS account
+    let finalError = errMsg;
+    if (errCodes.includes('111571') || (lowErr.includes('bill receiver') && lowErr.includes('invalid payer'))) {
+      finalError = `${errMsg} — Your UPS account requires a UPS Account Number on Duties/Taxes for overseas-origin labels when ImportControl is not enabled. Enter the customer's own 6-digit UPS account number in "Customer's Own UPS Account" inside the green PVA box (so MOOV's account is NOT billed), or ask UPS to enable ImportControl on account ${acct}.`;
+    } else if (attemptHistory.length > 1) {
+      finalError = attemptHistory.map(a => `${a.mechanism}: ${a.error}`).join(' | ');
+    }
+
+    return { ok: false, status: res.status, error: finalError, attemptHistory, raw: text, json, request: reqBody, paperlessUploads };
   }
 
   const sResults = (json && json.ShipmentResponse && json.ShipmentResponse.ShipmentResults) || {};
