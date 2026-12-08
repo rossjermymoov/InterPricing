@@ -2818,18 +2818,20 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               <div class="f"><label>Postcode</label><input id="ir_postcode"/></div>
               <div class="f"><label>Phone</label><input id="ir_phone"/></div>
               <div class="f span2"><label>Email</label><input id="ir_email"/></div>
+              <div class="f"><label>UK EORI Number <span style="color:#b91c1c;font-weight:800">*</span></label><input id="ir_eori" placeholder="e.g. GB123456789000" maxlength="18" style="font-family:monospace;font-weight:700"/></div>
+              <div class="f"><label>UK VAT Number <span style="font-size:10px;color:#059669;font-weight:800">(PVA)</span></label><input id="ir_vat" placeholder="e.g. GB123456789" maxlength="15" style="font-family:monospace;font-weight:700"/></div>
             </div>
           </div>
         </div>
       </div>
       <div class="panel">
-        <div class="phead"><span class="pn">2</span><h3>Packages</h3><span class="sub">Add each parcel size — set how many of each.</span></div>
+        <div class="phead"><span class="pn">2</span><h3>Packages &amp; UK Customs (PVA)</h3><span class="sub">Add each parcel size, declared customs value, and VAT deferral preference.</span></div>
         <div id="iparcels"></div>
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:14px">
           <button type="button" class="addP" id="iaddParcel">＋ Add another package</button>
           <div class="isum" id="isummary" style="margin:0;font-size:13px;font-weight:700"></div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:16px 24px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--mv-hairline-2);align-items:flex-end">
+        <div style="display:flex;flex-wrap:wrap;gap:16px 24px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--mv-hairline-2);align-items:flex-start">
           <div class="f" style="flex:1 1 220px;max-width:300px">
             <label>
               Goods value for customs (£) <span style="color:#b91c1c;font-weight:800">*</span>
@@ -2841,7 +2843,21 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <input id="igoods" type="number" min="0.01" step="any" placeholder="e.g. 250.00 (Customs value)"/>
             <span class="fhint" style="font-size:10px;color:var(--mv-ink-55);margin-top:3px">Required for customs clearance &amp; invoice (not insurance)</span>
           </div>
-          <div class="f" style="flex:1 1 200px;max-width:280px"><label>HS / tariff lines</label><input id="ihslines" type="number" min="0" step="1" value="5" placeholder="e.g. 5"/><span class="fhint" style="font-size:10px;color:var(--mv-ink-55);margin-top:3px">First 5 free, £2.95 each after</span></div>
+          <div class="f" style="flex:1 1 180px;max-width:230px"><label>HS / tariff lines</label><input id="ihslines" type="number" min="0" step="1" value="5" placeholder="e.g. 5"/><span class="fhint" style="font-size:10px;color:var(--mv-ink-55);margin-top:3px">First 5 free, £2.95 each after</span></div>
+          <div style="flex:2 1 320px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:11px 14px">
+            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:0">
+              <input type="checkbox" id="iq_use_pva" style="width:17px;height:17px;margin-top:2px;accent-color:#059669;flex-shrink:0"/>
+              <div>
+                <div style="font-size:12.5px;font-weight:800;color:#065f46;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span>🇬🇧 Defer Import VAT to Customer's PVA Account</span>
+                  <span style="font-size:10.5px;background:#d1fae5;color:#065f46;padding:1px 6px;border-radius:4px;border:1px solid #6ee7b7">DAP · HMRC CDS Code G</span>
+                </div>
+                <div style="font-size:11.5px;color:#047857;margin-top:3px;line-height:1.4">
+                  Postpones 20% UK Import VAT onto the customer's monthly HMRC PVA statement (£0 VAT billed upfront). Uses the UK Company Name, EORI &amp; VAT entered under <b>Receiver</b> above when booking.
+                </div>
+              </div>
+            </label>
+          </div>
         </div>
       </div>
       <div class="iactions">
@@ -6348,8 +6364,15 @@ function icollect() {
   });
   const sender = g('is_');
   sender.country = senderIso;
+  const receiver = g('ir_');
+  const qEori = ival('ir_eori').replace(/\s+/g, '').toUpperCase();
+  let qVat = ival('ir_vat').replace(/\s+/g, '').toUpperCase();
+  if (/^\d{9}$/.test(qVat)) qVat = 'GB' + qVat;
+  if (qEori) receiver.eoriNumber = qEori;
+  if (qVat) receiver.vatNumber = qVat;
   return {
-    mode: 'import', token: curToken, sender, receiver: g('ir_'),
+    mode: 'import', token: curToken, sender, receiver,
+    usePva: Boolean($('iq_use_pva') && $('iq_use_pva').checked),
     packages: parcels, value: parseFloat(ival('igoods')) || 0,
     currency: 'GBP', hsLines: parseInt(ival('ihslines'), 10) || 0
   };
@@ -6479,6 +6502,12 @@ function prefillReceiver() {
     set('ir_postcode', rc.postcode || rc.postalCode);
     set('ir_phone', rc.phone || rc.telephone);
     set('ir_email', rc.email);
+    const preEori = String(rc.eoriNumber || rc.eori || (RC && (RC.eoriNumber || RC.eori)) || '').replace(/\s+/g, '').toUpperCase();
+    let preVat = String(rc.vatNumber || rc.vat || (RC && (RC.vatNumber || RC.vat)) || '').replace(/\s+/g, '').toUpperCase();
+    if (/^\d{9}$/.test(preVat)) preVat = 'GB' + preVat;
+    if (!preVat && /^(GB|XI)\d{9}000$/.test(preEori)) preVat = preEori.slice(0, 11);
+    set('ir_eori', preEori);
+    set('ir_vat', preVat);
     const country = rc.country || rc.countryCode || 'GB';
     if ($('ir_country') && [...$('ir_country').options].some(o => o.value === country)) $('ir_country').value = country;
   } else if (company) {
@@ -6637,18 +6666,21 @@ function openImportBookingModal(code, name, price) {
   const currentVal = parseFloat(ival('igoods'));
   if ($('ibGoodsValue')) $('ibGoodsValue').value = (currentVal && !isNaN(currentVal) && currentVal > 0) ? currentVal : '';
 
-  // Prefill UK Importer legal company name, EORI, and VAT from form or rate card config
+  // Sync PVA checkbox & UK Importer legal company name, EORI, and VAT from quoting page or rate card config
+  if ($('iq_use_pva') && $('iq_use_pva').checked && $('ibDutyPva')) {
+    $('ibDutyPva').checked = true;
+  }
   const rcRec = (RC && (RC.receiver || RC.deliveryAddress)) || {};
   const defaultCompany = ival('ir_company') || rcRec.company || (RC && RC.customer) || '';
-  if ($('ibImporterCompany') && !$('ibImporterCompany').value.trim()) {
+  if ($('ibImporterCompany') && (ival('ir_company') || !$('ibImporterCompany').value.trim())) {
     $('ibImporterCompany').value = defaultCompany;
   }
-  const cardEori = String(rcRec.eoriNumber || rcRec.eori || (RC && (RC.eoriNumber || RC.eori)) || '').replace(/\s+/g, '').toUpperCase();
-  const cardVat = String(rcRec.vatNumber || rcRec.vat || (RC && (RC.vatNumber || RC.vat)) || '').replace(/\s+/g, '').toUpperCase();
-  if ($('ibUkEori') && !$('ibUkEori').value.trim() && cardEori) {
+  const cardEori = String(ival('ir_eori') || rcRec.eoriNumber || rcRec.eori || (RC && (RC.eoriNumber || RC.eori)) || '').replace(/\s+/g, '').toUpperCase();
+  const cardVat = String(ival('ir_vat') || rcRec.vatNumber || rcRec.vat || (RC && (RC.vatNumber || RC.vat)) || '').replace(/\s+/g, '').toUpperCase();
+  if ($('ibUkEori') && (ival('ir_eori') || !$('ibUkEori').value.trim()) && cardEori) {
     $('ibUkEori').value = cardEori;
   }
-  if ($('ibUkVat') && !$('ibUkVat').value.trim()) {
+  if ($('ibUkVat') && (ival('ir_vat') || !$('ibUkVat').value.trim())) {
     if (cardVat) {
       $('ibUkVat').value = /^\d{9}$/.test(cardVat) ? ('GB' + cardVat) : cardVat;
     } else if (/^(GB|XI)\d{9}000$/.test(cardEori)) {
@@ -6717,24 +6749,36 @@ function initImportBooking() {
     r.addEventListener('change', syncIbDutyBillingUi);
   });
 
-  // Smart EORI <-> VAT helper: UK EORI is typically GB + 9-digit VAT + 000
-  if ($('ibUkEori')) {
-    $('ibUkEori').addEventListener('blur', () => {
-      const eori = $('ibUkEori').value.replace(/\s+/g, '').toUpperCase();
-      $('ibUkEori').value = eori;
-      if ($('ibUkVat') && !$('ibUkVat').value.trim() && /^(GB|XI)\d{9}000$/.test(eori)) {
-        $('ibUkVat').value = eori.slice(0, 11);
-      }
-    });
-  }
-  if ($('ibUkVat')) {
-    $('ibUkVat').addEventListener('blur', () => {
-      let vat = $('ibUkVat').value.replace(/\s+/g, '').toUpperCase();
-      if (/^\d{9}$/.test(vat)) vat = 'GB' + vat;
-      $('ibUkVat').value = vat;
-      if ($('ibUkEori') && !$('ibUkEori').value.trim() && /^(GB|XI)\d{9}$/.test(vat)) {
-        $('ibUkEori').value = vat + '000';
-      }
+  // Smart EORI <-> VAT helper on both Import Quoting page (ir_eori/ir_vat) and Booking Modal (ibUkEori/ibUkVat)
+  [
+    ['ibUkEori', 'ibUkVat'],
+    ['ir_eori', 'ir_vat'],
+  ].forEach(([eId, vId]) => {
+    if ($(eId)) {
+      $(eId).addEventListener('blur', () => {
+        const eori = $(eId).value.replace(/\s+/g, '').toUpperCase();
+        $(eId).value = eori;
+        if ($(vId) && !$(vId).value.trim() && /^(GB|XI)\d{9}000$/.test(eori)) {
+          $(vId).value = eori.slice(0, 11);
+        }
+      });
+    }
+    if ($(vId)) {
+      $(vId).addEventListener('blur', () => {
+        let vat = $(vId).value.replace(/\s+/g, '').toUpperCase();
+        if (/^\d{9}$/.test(vat)) vat = 'GB' + vat;
+        $(vId).value = vat;
+        if ($(eId) && !$(eId).value.trim() && /^(GB|XI)\d{9}$/.test(vat)) {
+          $(eId).value = vat + '000';
+        }
+      });
+    }
+  });
+  if ($('iq_use_pva')) {
+    $('iq_use_pva').addEventListener('change', () => {
+      if ($('iq_use_pva').checked && $('ibDutyPva')) $('ibDutyPva').checked = true;
+      else if (!$('iq_use_pva').checked && $('ibDutyShipper')) $('ibDutyShipper').checked = true;
+      syncIbDutyBillingUi();
     });
   }
 
@@ -6839,6 +6883,9 @@ async function submitImportBooking() {
   }
   if ($('igoods')) $('igoods').value = rawVal;
   if (importerLegalName && $('ir_company')) $('ir_company').value = importerLegalName;
+  if (customerEori && $('ir_eori')) $('ir_eori').value = customerEori;
+  if (customerVat && $('ir_vat')) $('ir_vat').value = customerVat;
+  if ($('iq_use_pva')) $('iq_use_pva').checked = isPva;
 
   const enrichedReceiver = {
     ...payload.receiver,
