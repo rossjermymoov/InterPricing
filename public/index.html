@@ -7238,10 +7238,10 @@ function renderShipments(list) {
           '</div>' +
           '<div style="background:#fff;border:1px solid var(--mv-hairline-2);padding:12px">' +
             '<div class="ds-label" style="margin-bottom:4px">Manifest &amp; Customs</div>' +
-            '<div style="font-size:12px;margin-bottom:4px">Incoterms: <b>DDP (Door-to-Door)</b></div>' +
-            '<div style="font-size:12px;margin-bottom:4px">Duty Billing: <b>' + (x.response && x.response.billing && x.response.billing.dutyPaymentType === 'thirdParty' ? ('3rd Party (' + (x.response.billing.dutyAccountNumber || 'Account') + ')') : 'Account (Billed to us)') + '</b></div>' +
+            '<div style="font-size:12px;margin-bottom:4px">Incoterms: <b>' + ((docs.usePva || (x.response && x.response.billing && x.response.billing.usePva)) ? '<span style="color:#065f46">DAP · Postponed VAT (CDS Code G)</span>' : ((x.response && x.response.billing && x.response.billing.incoterms === 'DAP') ? 'DAP' : 'DDP (Door-to-Door)')) + '</b></div>' +
+            '<div style="font-size:12px;margin-bottom:4px">Duty / VAT Billing: <b>' + ((docs.usePva || (x.response && x.response.billing && x.response.billing.usePva)) ? ('Customer PVA (' + qesc(docs.ukEori || (x.response && x.response.billing && x.response.billing.ukEori) || r.eoriNumber || 'EORI') + ((docs.ukVat || (x.response && x.response.billing && x.response.billing.ukVat) || r.vatNumber) ? (' / ' + qesc(docs.ukVat || (x.response && x.response.billing && x.response.billing.ukVat) || r.vatNumber)) : '') + ')') : (x.response && x.response.billing && x.response.billing.dutyPaymentType === 'thirdParty' ? ('3rd Party (' + qesc(x.response.billing.dutyAccountNumber || 'Account') + ')') : 'Account (Billed to us)')) + '</b></div>' +
             '<div style="font-size:12px;margin-bottom:4px">Declared Value: <b>' + (x.goods_value ? ('£' + Number(x.goods_value).toFixed(2)) : '—') + '</b></div>' +
-            '<div style="font-size:12px;margin-bottom:4px">Commercial Invoice: <b>' + (docs.invoice ? '✓ Electronic attached' : 'Paper required') + '</b></div>' +
+            '<div style="font-size:12px;margin-bottom:4px">Commercial Invoice: <b>' + (docs.invoice ? '✓ Electronic attached' : 'Paper / Generated') + '</b>' + (x.tracking_number ? (' · <a href="/api/invoice/' + encodeURIComponent(x.tracking_number) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--mv-purple);font-weight:800;text-decoration:none">Open PDF ↗</a>') : '') + '</div>' +
             '<div style="font-size:12px">Packing Slip: <b>' + (docs.packingSlip ? '✓ Electronic attached' : 'None') + '</b></div>' +
           '</div>' +
         '</div>' +

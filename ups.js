@@ -904,7 +904,10 @@ function buildShipmentRequest(p) {
 
   // Shipper is always the account owner (MOOV Parcel in the UK) with your ShipperNumber.
   // For cross-border imports originating overseas (e.g. NL -> GB), UPS requires the ReturnService
-  const ukEoriNumber = S(p.ukEori || p.importerEori || (receiver && (receiver.eoriNumber || receiver.eori)) || '').slice(0, 18);
+  const ukEoriNumber = S(p.ukEori || p.importerEori || (receiver && (receiver.eoriNumber || receiver.eori)) || '').replace(/\s+/g, '').toUpperCase().slice(0, 18);
+  const ukVatNumber = S(p.ukVat || p.importerVat || (receiver && (receiver.vatNumber || receiver.vat)) || '').replace(/\s+/g, '').toUpperCase().slice(0, 18);
+  const usePva = !!(p.usePva || p.pva || p.dutyPaymentType === 'pva' || p.dutyPaymentType === 'receiver_pva');
+  const importerLegalName = S(p.importerLegalName || receiver.company || receiver.name || 'Importer');
   const senderTaxId = S(p.senderTaxId || p.senderVat || (sender && (sender.taxId || sender.vatNumber)) || '').slice(0, 18);
   const destCountryCode = ((receiverAddr.Address && receiverAddr.Address.CountryCode) || (receiver && receiver.country) || 'GB').toUpperCase();
   const originCountryCode = ((senderAddr.Address && senderAddr.Address.CountryCode) || (sender && sender.country) || 'GB').toUpperCase();
@@ -915,6 +918,9 @@ function buildShipmentRequest(p) {
   if (isUkDestination && (isImport || isCrossBorderLane)) {
     if (!ukEoriNumber || ukEoriNumber.length < 5) {
       throw new Error('Customer Importer EORI number is mandatory for customs clearance into the United Kingdom. Consignment cannot be booked without customer EORI (e.g. GB471791369000). Never use MOOV Logistics EORI.');
+    }
+    if (usePva && (!ukVatNumber || ukVatNumber.length < 9)) {
+      throw new Error('Customer UK VAT number (e.g. GB123456789) is mandatory when deferring Import VAT to the customer\'s Postponed VAT Accounting (PVA) account.');
     }
   }
 
@@ -944,7 +950,34 @@ function buildShipmentRequest(p) {
   const dutyPostal = String(p.dutyPostalCode || p.thirdPartyPostalCode || '').trim();
   const dutyCountry = String(p.dutyCountryCode || p.thirdPartyCountryCode || 'GB').trim().toUpperCase();
 
-  if ((p.dutyPaymentType === 'thirdParty' || p.dutyPaymentType === 'tp') && dutyAcct) {
+  const incoTerms = String(
+    usePva
+      ? ((p.incoterms && String(p.incoterms).trim().toUpperCase() !== 'DDP') ? p.incoterms : 'DAP')
+      : (p.incoterms || p.termsOfSale || 'DDP')
+  ).trim().toUpperCase();
+
+  if (usePva && dutyAcct && dutyAcct.toUpperCase() !== String(acct || '').toUpperCase()) {
+    // Customer PVA + Customer's own 3rd-party UPS account for any non-VAT Customs Duty:
+    // Import VAT is still postponed via HMRC CDS Code G (DAP + VendorCollectID 0359),
+    // while any applicable non-VAT Customs Duty / disbursement is billed directly to the
+    // customer's own UPS account so MOOV's account has 0% fallback exposure.
+    const btp = {
+      AccountNumber: dutyAcct,
+    };
+    if (dutyPostal || dutyCountry) {
+      btp.Address = {};
+      if (dutyPostal) btp.Address.PostalCode = dutyPostal;
+      if (dutyCountry) btp.Address.CountryCode = dutyCountry;
+    }
+    shipmentCharges.push({
+      Type: '02', // Duties and Taxes (Customer's UPS account, never MOOV)
+      BillThirdParty: btp,
+    });
+  } else if (usePva || p.dutyPaymentType === 'receiver' || incoTerms === 'DAP' || incoTerms === 'DDU') {
+    // Postponed VAT Accounting (PVA) / DAP without a customer UPS account:
+    // Transportation (Type 01) is paid by MOOV's UPS account, while omitting Type 02 assigns
+    // Importer of Record responsibility to the UK Consignee (ShipTo/SoldTo) instead of MOOV.
+  } else if ((p.dutyPaymentType === 'thirdParty' || p.dutyPaymentType === 'tp') && dutyAcct) {
     const btp = {
       AccountNumber: dutyAcct,
     };
@@ -971,14 +1004,12 @@ function buildShipmentRequest(p) {
     ShipmentCharge: shipmentCharges,
   };
 
-  const incoTerms = String(p.incoterms || p.termsOfSale || 'DDP').trim().toUpperCase();
-
   const shipmentObj = {
     Description: S(p.description || 'Commercial Goods / International Express').slice(0, 50),
     Shipper: shipperObj,
     ShipTo: {
-      Name: S(receiver.company || receiver.name || 'Recipient').slice(0, 35),
-      AttentionName: S(receiver.name || receiver.company || 'Recipient').slice(0, 35),
+      Name: importerLegalName.slice(0, 35),
+      AttentionName: S(receiver.name || importerLegalName || 'Recipient').slice(0, 35),
       TaxIdentificationNumber: ukEoriNumber,
       Phone: { Number: S(receiver.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 15) },
       EMailAddress: S(receiver.email || '').slice(0, 50),
@@ -988,6 +1019,13 @@ function buildShipmentRequest(p) {
       Name: S(sender.company || sender.name || 'Sender').slice(0, 35),
       AttentionName: S(sender.name || sender.company || 'Sender').slice(0, 35),
       ...(senderTaxId ? { TaxIdentificationNumber: senderTaxId } : {}),
+      ...(usePva && isUkDestination && !p.skipVendorInfo && /^(GB|XI)\d{12}/.test(ukEoriNumber) ? {
+        VendorInfo: {
+          ConsigneeType: '01', // 01 = Business
+          VendorCollectIDTypeCode: '0359', // 0359 = Official UPS UK Postponed VAT Accounting (PVA) code
+          VendorCollectIDNumber: ukEoriNumber.slice(0, 14), // GB/XI + 12 digits
+        },
+      } : {}),
       Phone: { Number: S(sender.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 15) },
       EMailAddress: S(sender.email || '').slice(0, 50),
       Address: senderAddr.Address,
@@ -1037,26 +1075,8 @@ function buildShipmentRequest(p) {
 
   const reasonForExport = String(p.reasonForExport || (isReturn ? 'RETURN' : 'SALE')).toUpperCase();
 
-  // Attach Paperless Documents (Commercial Invoice / Packing Slip) via Base64 UserCreatedForm
-  const forms = [];
-  if (p.invoiceBase64) {
-    const rawB64 = String(p.invoiceBase64).replace(/^data:[^;]+;base64,/, '');
-    const fmt = (p.invoiceFormat || 'PDF').toUpperCase();
-    forms.push({
-      DocumentType: '002', // Commercial Invoice
-      DocumentFormat: fmt,
-      DocumentContent: rawB64,
-    });
-  }
-  if (p.packingSlipBase64) {
-    const rawB64 = String(p.packingSlipBase64).replace(/^data:[^;]+;base64,/, '');
-    const fmt = (p.packingSlipFormat || 'PDF').toUpperCase();
-    forms.push({
-      DocumentType: '004', // Packing List
-      DocumentFormat: fmt,
-      DocumentContent: rawB64,
-    });
-  }
+  // Paperless Document IDs pre-uploaded via /api/paperlessdocuments/v2/upload (if user attached PDF/image files)
+  const paperlessDocIds = Array.isArray(p.paperlessDocIds) ? p.paperlessDocIds.filter(Boolean) : [];
   const defaultOrigin = toIso(p.originCountry || p.origin || (isReturn ? 'PL' : ((senderAddr.Address && senderAddr.Address.CountryCode) || (sender && sender.country) || 'GB')));
   const rawItems = Array.isArray(p.lineItems) && p.lineItems.length ? p.lineItems : (Array.isArray(p.items) && p.items.length ? p.items : []);
   const fallbackDesc = isReturn ? 'Returned Merchandise' : (p.description || 'Commercial Merchandise');
@@ -1105,22 +1125,33 @@ function buildShipmentRequest(p) {
     ? 'RETURNED GOODS RELIEF CLAIMED UNDER CPC 61 23 F01 - UK GOODS RETURNED UNALTERED'
     : 'CUSTOMER RETURN - GOODS RETURNED UNALTERED FOR REFUND';
 
-  if (forms.length > 0) {
+  const pvaDeclaration = `POSTPONED VAT ACCOUNTING (PVA) REQUESTED: Clear UK Import VAT via HMRC CDS Method of Payment Code G against Importer of Record ${importerLegalName} (UK EORI: ${ukEoriNumber}${ukVatNumber ? ', UK VAT: ' + ukVatNumber : ''}). Do not collect or disburse Import VAT upfront. I hereby declare that the information in this invoice is true and correct.`.slice(0, 540);
+  const pvaComments = `PVA REQUESTED - CLEAR HMRC CDS CODE G. EORI: ${ukEoriNumber}${ukVatNumber ? ' VAT: ' + ukVatNumber : ''}. DO NOT CHARGE VAT UPFRONT.`.slice(0, 148);
+  const effectiveDeclaration = isReturn
+    ? rgrDeclaration
+    : (usePva ? pvaDeclaration : (p.declarationStatement || 'I hereby declare that the information in this invoice is true and correct.'));
+  const effectiveComments = isReturn
+    ? rgrComments
+    : (usePva ? pvaComments : 'Commercial Invoices provided for customs clearance');
+
+  if (paperlessDocIds.length > 0 && !p.skipUserCreatedForm) {
     const intlForms = {
-      FormType: ['01'],
-      UserCreatedForm: forms,
+      FormType: ['01', '07'], // 01 = Electronic Invoice (EDI), 07 = Customer Supplied Paperless Forms
+      UserCreatedForm: {
+        DocumentID: paperlessDocIds,
+      },
       ReasonForExport: isReturn ? 'RETURN' : reasonForExport,
       TermsOfSale: incoTerms,
       InvoiceNumber: invoiceNumber,
       InvoiceDate: new Date().toISOString().slice(0, 10).replace(/-/g, ''),
       PurchaseOrderNumber: purchaseOrderNumber,
       CurrencyCode: p.currency || 'GBP',
-      DeclarationStatement: isReturn ? rgrDeclaration : (p.declarationStatement || 'I hereby declare that the information in this invoice is true and correct.'),
-      Comments: isReturn ? rgrComments : 'Commercial Invoices provided for customs clearance',
+      DeclarationStatement: effectiveDeclaration,
+      Comments: effectiveComments,
       Contacts: {
         SoldTo: {
-          Name: S(receiver.company || receiver.name || 'Importer').slice(0, 35),
-          AttentionName: S(receiver.name || receiver.company || 'Importer').slice(0, 35),
+          Name: importerLegalName.slice(0, 35),
+          AttentionName: S(receiver.name || importerLegalName || 'Importer').slice(0, 35),
           TaxIdentificationNumber: ukEoriNumber,
           Phone: { Number: S(receiver.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 15) },
           Address: receiverAddr.Address,
@@ -1143,12 +1174,12 @@ function buildShipmentRequest(p) {
       InvoiceDate: new Date().toISOString().slice(0, 10).replace(/-/g, ''),
       PurchaseOrderNumber: purchaseOrderNumber,
       CurrencyCode: p.currency || 'GBP',
-      DeclarationStatement: isReturn ? rgrDeclaration : (p.declarationStatement || 'I hereby declare that the information in this invoice is true and correct.'),
-      Comments: isReturn ? rgrComments : 'Commercial Invoices provided for customs clearance',
+      DeclarationStatement: effectiveDeclaration,
+      Comments: effectiveComments,
       Contacts: {
         SoldTo: {
-          Name: S(receiver.company || receiver.name || 'Importer').slice(0, 35),
-          AttentionName: S(receiver.name || receiver.company || 'Importer').slice(0, 35),
+          Name: importerLegalName.slice(0, 35),
+          AttentionName: S(receiver.name || importerLegalName || 'Importer').slice(0, 35),
           TaxIdentificationNumber: ukEoriNumber,
           Phone: { Number: S(receiver.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 15) },
           Address: receiverAddr.Address,
@@ -1186,11 +1217,89 @@ function buildShipmentRequest(p) {
   };
 }
 
+async function preUploadPaperlessFile({ tk, base64Content, format, documentType, fileName }) {
+  const acct = process.env.UPS_ACCOUNT_NUMBER || '';
+  const rawB64 = String(base64Content || '').replace(/^data:[^;]+;base64,/, '');
+  if (!rawB64) return { ok: false, error: 'Empty base64 document' };
+  const fmt = String(format || 'pdf').toLowerCase();
+  const docType = String(documentType || '002'); // 002 = Commercial Invoice, 010/004 = Packing List
+  const cleanName = String(fileName || (docType === '002' ? 'CommercialInvoice' : 'PackingSlip')).replace(/[^A-Za-z0-9_.-]/g, '');
+
+  const reqBody = {
+    UploadRequest: {
+      Request: {
+        TransactionReference: { CustomerContext: 'MOOV-PreUpload-' + Date.now() },
+      },
+      UserCreatedForm: {
+        UserCreatedFormFileName: cleanName,
+        UserCreatedFormFileFormat: fmt === 'jpeg' ? 'jpg' : fmt,
+        UserCreatedFormDocumentType: docType,
+        UserCreatedFormFile: rawB64,
+      },
+    },
+  };
+
+  try {
+    const res = await fetch(base() + '/api/paperlessdocuments/v2/upload', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + tk,
+        'Content-Type': 'application/json',
+        'ShipperNumber': acct,
+        'transId': 'moov_pdoc_' + Date.now(),
+        'transactionSrc': 'MOOV-InterPricing',
+      },
+      body: JSON.stringify(reqBody),
+      signal: AbortSignal.timeout(12000),
+    });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (_) {}
+    const docIdRaw = json && json.UploadResponse && json.UploadResponse.FormsHistoryDocumentID && json.UploadResponse.FormsHistoryDocumentID.DocumentID;
+    const docId = Array.isArray(docIdRaw) ? docIdRaw[0] : docIdRaw;
+    if (!res.ok || !docId) {
+      return { ok: false, status: res.status, error: text.slice(0, 250), json };
+    }
+    return { ok: true, documentId: String(docId), documentType: docType, format: fmt };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
 async function bookShipment(payload, retryCount = 0) {
   const tk = await token();
   if (!tk) return { ok: false, error: 'UPS credentials not configured' };
 
-  const reqBody = buildShipmentRequest(payload);
+  let enrichedPayload = payload;
+  const paperlessUploads = Array.isArray(payload._paperlessUploads) ? payload._paperlessUploads : [];
+  if (retryCount === 0 && !payload.paperlessDocIds && (payload.invoiceBase64 || payload.packingSlipBase64)) {
+    const docIds = [];
+    if (payload.invoiceBase64) {
+      const r = await preUploadPaperlessFile({
+        tk,
+        base64Content: payload.invoiceBase64,
+        format: payload.invoiceFormat || 'pdf',
+        documentType: '002',
+        fileName: 'Commercial_Invoice',
+      });
+      paperlessUploads.push({ role: 'invoice', ...r });
+      if (r.ok && r.documentId) docIds.push(r.documentId);
+    }
+    if (payload.packingSlipBase64) {
+      const r = await preUploadPaperlessFile({
+        tk,
+        base64Content: payload.packingSlipBase64,
+        format: payload.packingSlipFormat || 'pdf',
+        documentType: '010',
+        fileName: 'Packing_List',
+      });
+      paperlessUploads.push({ role: 'packingSlip', ...r });
+      if (r.ok && r.documentId) docIds.push(r.documentId);
+    }
+    enrichedPayload = { ...payload, paperlessDocIds: docIds, _paperlessUploads: paperlessUploads };
+  }
+
+  const reqBody = buildShipmentRequest(enrichedPayload);
   const headers = {
     'Authorization': 'Bearer ' + tk,
     'Content-Type': 'application/json',
@@ -1225,17 +1334,29 @@ async function bookShipment(payload, retryCount = 0) {
     // Auto-retry with inverted measurement system if UPS rejected units
     if (retryCount === 0 && (errMsg.toLowerCase().includes('measurement system') || errMsg.toLowerCase().includes('unit of measurement'))) {
       console.warn('[bookShipment] Retrying booking with toggled measurement system...');
-      return bookShipment({ ...payload, forceImperial: !payload.forceImperial }, 1);
+      return bookShipment({ ...enrichedPayload, forceImperial: !enrichedPayload.forceImperial }, 1);
+    }
+
+    // Auto-retry without UserCreatedForm if UPS rejected offline paperless DocumentID (falls back to FormType 01 electronic EDI invoice)
+    if (!enrichedPayload.skipUserCreatedForm && enrichedPayload.paperlessDocIds && enrichedPayload.paperlessDocIds.length && (errMsg.toLowerCase().includes('usercreatedform') || errMsg.toLowerCase().includes('documentid') || errMsg.toLowerCase().includes('formtype'))) {
+      console.warn('[bookShipment] Retrying booking with FormType 01 electronic invoice only...');
+      return bookShipment({ ...enrichedPayload, skipUserCreatedForm: true }, retryCount + 1);
+    }
+
+    // Auto-retry without VendorInfo if specific origin lane rejects VendorCollectID container (never changes duty billing)
+    if (!enrichedPayload.skipVendorInfo && (errMsg.toLowerCase().includes('vendorinfo') || errMsg.toLowerCase().includes('vendorcollect'))) {
+      console.warn('[bookShipment] Retrying PVA booking without VendorInfo container...');
+      return bookShipment({ ...enrichedPayload, skipVendorInfo: true }, retryCount + 1);
     }
 
     // Auto-retry without ReturnService container if accessory option was rejected
     if (retryCount < 2 && (errMsg.toLowerCase().includes('accessory option') || errMsg.toLowerCase().includes('returnservice') || errMsg.toLowerCase().includes('return service'))) {
       const nextCode = 'NONE';
       console.warn('[bookShipment] Retrying booking with returnServiceCode:', nextCode);
-      return bookShipment({ ...payload, returnServiceCode: nextCode }, retryCount + 1);
+      return bookShipment({ ...enrichedPayload, returnServiceCode: nextCode }, retryCount + 1);
     }
 
-    return { ok: false, status: res.status, error: errMsg, raw: text, request: reqBody };
+    return { ok: false, status: res.status, error: errMsg, raw: text, json, request: reqBody, paperlessUploads };
   }
 
   const sResults = (json && json.ShipmentResponse && json.ShipmentResponse.ShipmentResults) || {};
@@ -1260,6 +1381,7 @@ async function bookShipment(payload, retryCount = 0) {
     raw: text,
     json,
     request: reqBody,
+    paperlessUploads,
   };
 }
 

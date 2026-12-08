@@ -3444,37 +3444,81 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+          <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-top:12px">
             <div class="f">
               <label style="font-size:11px">Description of Goods (Optional)</label>
-              <input type="text" id="ibDescription" placeholder="e.g. Electrical parts, Apparel, Homeware" maxlength="35"/>
+              <input type="text" id="ibDescription" placeholder="e.g. Apparel, Electrical parts" maxlength="35"/>
             </div>
             <div class="f">
-              <label style="font-size:11px">Supplier Invoice Number (Optional)</label>
-              <input type="text" id="ibInvoiceNumber" placeholder="e.g. INV-2024-001" maxlength="35"/>
+              <label style="font-size:11px">HS / Tariff Code (Optional)</label>
+              <input type="text" id="ibHsCode" placeholder="e.g. 62046200" maxlength="12"/>
+            </div>
+            <div class="f">
+              <label style="font-size:11px">Supplier Invoice No. (Optional)</label>
+              <input type="text" id="ibInvoiceNumber" placeholder="e.g. INV-2026-001" maxlength="35"/>
             </div>
           </div>
         </div>
 
-        <!-- Section 2: Incoterms & Customs Duty Billing -->
+        <!-- Section 2: Incoterms, VAT Deferral (PVA) & Customs Duty Billing -->
         <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:18px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-            <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink)">2. Incoterms &amp; Duty Billing</div>
-            <span style="font-size:11px;font-weight:800;background:#ecfdf5;color:#065f46;padding:3px 8px;border-radius:4px;border:1px solid #a7f3d0">Standard: DDP Door-to-Door</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+            <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink)">2. Incoterms, Import VAT (PVA) &amp; Customs IDs</div>
+            <span id="ibIncotermsBadge" style="font-size:11px;font-weight:800;background:#ecfdf5;color:#065f46;padding:3px 8px;border-radius:4px;border:1px solid #a7f3d0">Standard: DDP Door-to-Door</span>
           </div>
           <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.4">
-            Imports are billed <b>door-to-door (DDP)</b> with all customs duties and taxes charged to our account as standard, or you can specify a 3rd party UPS account number.
+            Choose whether to <b>defer Import VAT onto the customer's own UK PVA statement (DAP · CDS Code G)</b> so no VAT is paid upfront at the border, or bill duties &amp; VAT immediately under DDP.
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px">
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer">
-              <input type="radio" name="ibDutyBilling" id="ibDutyShipper" value="shipper" checked style="accent-color:var(--green-dark);width:16px;height:16px"/>
-              <span>Bill duties &amp; taxes to account (DDP Door-to-Door standard)</span>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+            <label style="display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;padding:10px 12px;border:1.5px solid #a7f3d0;background:#f0fdf4;border-radius:8px">
+              <input type="radio" name="ibDutyBilling" id="ibDutyPva" value="pva" style="accent-color:var(--green-dark);width:16px;height:16px;margin-top:2px;flex-shrink:0"/>
+              <div>
+                <div>Defer Import VAT to Customer's PVA Account <span style="font-size:11px;font-weight:800;color:#065f46;background:#d1fae5;padding:1px 6px;border-radius:4px;margin-left:4px">DAP · HMRC CDS Code G</span></div>
+                <div style="font-size:11.5px;font-weight:500;color:#047857;margin-top:2px">MOOV still pays UPS shipping/collection. Customer is Importer of Record so 20% Import VAT goes onto her monthly HMRC PVA statement (£0 VAT paid upfront).</div>
+              </div>
             </label>
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;padding:4px 2px">
+              <input type="radio" name="ibDutyBilling" id="ibDutyShipper" value="shipper" checked style="accent-color:var(--green-dark);width:16px;height:16px"/>
+              <span>Bill duties &amp; VAT to our UPS account (DDP Door-to-Door — pays VAT upfront)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;padding:4px 2px">
               <input type="radio" name="ibDutyBilling" id="ibDutyThirdParty" value="thirdParty" style="accent-color:var(--green-dark);width:16px;height:16px"/>
               <span>Bill duties &amp; taxes to a 3rd party UPS account</span>
             </label>
+          </div>
+
+          <!-- Importer UK EORI, UK VAT & Legal Company Name -->
+          <div id="ibImporterCustomsFields" style="background:#f8fafc;border:1px solid var(--line-strong);border-radius:8px;padding:13px 14px;margin-top:8px">
+            <div style="font-size:11.5px;font-weight:800;color:var(--ink);margin-bottom:8px">🇬🇧 UK Importer of Record Details (Must match HMRC VAT / CDS registration)</div>
+            <div class="f" style="margin-bottom:10px">
+              <label style="font-size:11px">VAT-Registered Legal Company Name <span style="color:#b91c1c;font-weight:800">*</span></label>
+              <input type="text" id="ibImporterCompany" placeholder="Exact legal company name on UK VAT certificate" maxlength="60"/>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="f">
+                <label style="font-size:11px">Customer UK EORI Number <span style="color:#b91c1c;font-weight:800">*</span></label>
+                <input type="text" id="ibUkEori" placeholder="e.g. GB123456789000" maxlength="18" style="font-family:monospace;font-weight:700"/>
+              </div>
+              <div class="f">
+                <label style="font-size:11px">Customer UK VAT Number <span id="ibVatReqStar" style="color:#b91c1c;font-weight:800;display:none">*</span></label>
+                <input type="text" id="ibUkVat" placeholder="e.g. GB123456789" maxlength="15" style="font-family:monospace;font-weight:700"/>
+              </div>
+            </div>
+            <div id="ibPvaInfoBox" style="display:none;margin-top:10px;padding:10px 12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:6px;font-size:11.5px;color:#065f46;line-height:1.45">
+              <b>✓ PVA Protection Active:</b> Sends UPS PLD code <b>0359 (UK PVA)</b> + <b>DAP / HMRC CDS Code G</b> on both the electronic manifest &amp; Commercial Invoice.
+              <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #6ee7b7;display:grid;grid-template-columns:1.3fr 1fr;gap:10px">
+                <div class="f">
+                  <label style="font-size:10.5px;color:#065f46">Customer's Own UPS Account (Optional)</label>
+                  <input type="text" id="ibPvaCustUpsAcct" placeholder="Optional 6-digit UPS acct" maxlength="10" style="background:#fff;height:30px;font-size:12px"/>
+                </div>
+                <div class="f">
+                  <label style="font-size:10.5px;color:#065f46">Customer Postcode (if acct entered)</label>
+                  <input type="text" id="ibPvaCustUpsPostcode" placeholder="e.g. SW1A 1AA" maxlength="12" style="background:#fff;height:30px;font-size:12px"/>
+                </div>
+              </div>
+              <div style="margin-top:4px;font-size:11px;color:#047857">If she has her own UPS account number, entering it above routes any non-VAT Customs Duty straight to her UPS account too (leave blank for standard Receiver/DAP).</div>
+            </div>
           </div>
 
           <div id="ibThirdPartyFields" style="display:none;background:#f9fafb;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:10px">
@@ -3556,6 +3600,22 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           </div>
         </div>
 
+        <!-- PVA UPS UK Brokerage Pre-Alert Helper (Shown when booked with PVA) -->
+        <div id="ibPvaPreAlertBox" style="display:none;background:#ecfdf5;border:1.5px solid #34d399;border-radius:10px;padding:14px 16px;text-align:left;margin-bottom:18px">
+          <div style="font-weight:800;font-size:13px;color:#065f46;margin-bottom:4px">🇬🇧 PVA Active (HMRC CDS Code G) — Recommended 30-Second UPS UK Pre-Alert</div>
+          <div style="font-size:12px;color:#047857;line-height:1.45;margin-bottom:10px">
+            Send the PVA Commercial Invoice PDF &amp; tracking number to <b>pva@ups.com</b> before the parcel lands in the UK so UPS UK Brokerage logs her Standing PVA Authority on file:
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <a id="ibPvaMailtoBtn" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;font-size:12px;font-weight:800;background:#059669;color:#fff;border-radius:6px">
+              📧 Open pva@ups.com Email
+            </a>
+            <button type="button" id="ibPvaCopyBtn" style="padding:8px 12px;font-size:12px;font-weight:800;background:#fff;color:#065f46;border:1px solid #6ee7b7;border-radius:6px;cursor:pointer">
+              📋 Copy Pre-Alert Text
+            </button>
+          </div>
+        </div>
+
         <!-- Label & Sharing Actions -->
         <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
           <button type="button" class="btn primary" id="ibEmailLabelsBtn" style="width:100%;padding:12px 18px;font-size:13.5px;font-weight:700;background:var(--mv-purple);color:#fff;border-color:var(--mv-purple);box-shadow:0 2px 8px rgba(112,0,222,0.25);border-radius:8px">
@@ -3569,6 +3629,12 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               📄 Print Labels (A4 Paper)
             </button>
           </div>
+          <button type="button" class="btn ghost" id="ibOpenInvoiceBtn" style="width:100%;padding:10px 14px;font-weight:800;font-size:12.5px;background:#f8fafc;border:1px solid #94a3b8;color:var(--ink);border-radius:8px">
+            🧾 Open / Save Commercial Invoice PDF (Customs &amp; PVA Copy)
+          </button>
+          <button type="button" class="btn ghost" id="ibInspectAuditBtn" style="width:100%;padding:8px 14px;font-weight:700;font-size:12px;background:#fff;border:1px dashed #94a3b8;color:#334155;border-radius:8px">
+            🔍 Inspect Raw UPS Payload &amp; PVA / EDI Audit JSON
+          </button>
         </div>
 
         <!-- Management / Secondary Actions -->
@@ -6518,6 +6584,33 @@ let currentBookingService = null;
 let uploadedInvoiceBase64 = null, uploadedInvoiceFormat = 'PDF';
 let uploadedPackingSlipBase64 = null, uploadedPackingSlipFormat = 'PDF';
 
+function syncIbDutyBillingUi() {
+  const isTp = $('ibDutyThirdParty') && $('ibDutyThirdParty').checked;
+  const isPva = $('ibDutyPva') && $('ibDutyPva').checked;
+  if ($('ibThirdPartyFields')) $('ibThirdPartyFields').style.display = isTp ? 'block' : 'none';
+  if ($('ibPvaInfoBox')) $('ibPvaInfoBox').style.display = isPva ? 'block' : 'none';
+  if ($('ibVatReqStar')) $('ibVatReqStar').style.display = isPva ? 'inline' : 'none';
+  const badge = $('ibIncotermsBadge');
+  if (badge) {
+    if (isPva) {
+      badge.textContent = 'PVA Mode: DAP · HMRC CDS Code G';
+      badge.style.background = '#d1fae5';
+      badge.style.color = '#065f46';
+      badge.style.borderColor = '#34d399';
+    } else if (isTp) {
+      badge.textContent = '3rd Party Duty Account (DDP)';
+      badge.style.background = '#eff6ff';
+      badge.style.color = '#1e40af';
+      badge.style.borderColor = '#bfdbfe';
+    } else {
+      badge.textContent = 'Standard: DDP Door-to-Door';
+      badge.style.background = '#ecfdf5';
+      badge.style.color = '#065f46';
+      badge.style.borderColor = '#a7f3d0';
+    }
+  }
+}
+
 function openImportBookingModal(code, name, price) {
   if (RC && RC.importBookingEnabled === false) {
     alert('Online booking is disabled for this rate card (quotations only). Please contact your account manager to book this shipment.');
@@ -6529,6 +6622,7 @@ function openImportBookingModal(code, name, price) {
   $('ibFormView').style.display = 'block';
   $('ibSuccessView').style.display = 'none';
   $('ibErrorMsg').style.display = 'none';
+  if ($('ibPvaPreAlertBox')) $('ibPvaPreAlertBox').style.display = 'none';
   $('ibSubmitBtn').disabled = false;
   $('ibSubmitBtn').textContent = 'Confirm & Book Shipment';
 
@@ -6542,6 +6636,26 @@ function openImportBookingModal(code, name, price) {
   // Sync customs goods value from main quoting form
   const currentVal = parseFloat(ival('igoods'));
   if ($('ibGoodsValue')) $('ibGoodsValue').value = (currentVal && !isNaN(currentVal) && currentVal > 0) ? currentVal : '';
+
+  // Prefill UK Importer legal company name, EORI, and VAT from form or rate card config
+  const rcRec = (RC && (RC.receiver || RC.deliveryAddress)) || {};
+  const defaultCompany = ival('ir_company') || rcRec.company || (RC && RC.customer) || '';
+  if ($('ibImporterCompany') && !$('ibImporterCompany').value.trim()) {
+    $('ibImporterCompany').value = defaultCompany;
+  }
+  const cardEori = String(rcRec.eoriNumber || rcRec.eori || (RC && (RC.eoriNumber || RC.eori)) || '').replace(/\s+/g, '').toUpperCase();
+  const cardVat = String(rcRec.vatNumber || rcRec.vat || (RC && (RC.vatNumber || RC.vat)) || '').replace(/\s+/g, '').toUpperCase();
+  if ($('ibUkEori') && !$('ibUkEori').value.trim() && cardEori) {
+    $('ibUkEori').value = cardEori;
+  }
+  if ($('ibUkVat') && !$('ibUkVat').value.trim()) {
+    if (cardVat) {
+      $('ibUkVat').value = /^\d{9}$/.test(cardVat) ? ('GB' + cardVat) : cardVat;
+    } else if (/^(GB|XI)\d{9}000$/.test(cardEori)) {
+      $('ibUkVat').value = cardEori.slice(0, 11);
+    }
+  }
+  syncIbDutyBillingUi();
 
   $('importBookModal').style.display = 'flex';
 }
@@ -6600,11 +6714,29 @@ function initImportBooking() {
   });
 
   document.querySelectorAll('input[name="ibDutyBilling"]').forEach(r => {
-    r.addEventListener('change', () => {
-      const isTp = $('ibDutyThirdParty') && $('ibDutyThirdParty').checked;
-      if ($('ibThirdPartyFields')) $('ibThirdPartyFields').style.display = isTp ? 'block' : 'none';
-    });
+    r.addEventListener('change', syncIbDutyBillingUi);
   });
+
+  // Smart EORI <-> VAT helper: UK EORI is typically GB + 9-digit VAT + 000
+  if ($('ibUkEori')) {
+    $('ibUkEori').addEventListener('blur', () => {
+      const eori = $('ibUkEori').value.replace(/\s+/g, '').toUpperCase();
+      $('ibUkEori').value = eori;
+      if ($('ibUkVat') && !$('ibUkVat').value.trim() && /^(GB|XI)\d{9}000$/.test(eori)) {
+        $('ibUkVat').value = eori.slice(0, 11);
+      }
+    });
+  }
+  if ($('ibUkVat')) {
+    $('ibUkVat').addEventListener('blur', () => {
+      let vat = $('ibUkVat').value.replace(/\s+/g, '').toUpperCase();
+      if (/^\d{9}$/.test(vat)) vat = 'GB' + vat;
+      $('ibUkVat').value = vat;
+      if ($('ibUkEori') && !$('ibUkEori').value.trim() && /^(GB|XI)\d{9}$/.test(vat)) {
+        $('ibUkEori').value = vat + '000';
+      }
+    });
+  }
 
   $('ibSubmitBtn').addEventListener('click', submitImportBooking);
 
@@ -6649,12 +6781,53 @@ async function submitImportBooking() {
   const payload = icollect();
   const svcCode = currentBookingService ? currentBookingService.code : '65';
 
-  const dutyPaymentType = ($('ibDutyThirdParty') && $('ibDutyThirdParty').checked) ? 'thirdParty' : 'shipper';
+  const isPva = Boolean($('ibDutyPva') && $('ibDutyPva').checked);
+  const dutyPaymentType = isPva
+    ? 'pva'
+    : (($('ibDutyThirdParty') && $('ibDutyThirdParty').checked) ? 'thirdParty' : 'shipper');
   const thirdPartyAcct = ival('ibThirdPartyAcct');
   if (dutyPaymentType === 'thirdParty' && !thirdPartyAcct) {
     errBox.textContent = 'Please enter the 3rd party UPS account number for duty billing.';
     errBox.style.display = 'block';
     return;
+  }
+
+  const importerLegalName = ival('ibImporterCompany') || payload.receiver.company || '';
+  const customerEori = ival('ibUkEori').replace(/\s+/g, '').toUpperCase();
+  let customerVat = ival('ibUkVat').replace(/\s+/g, '').toUpperCase();
+  if (/^\d{9}$/.test(customerVat)) customerVat = 'GB' + customerVat;
+  if ($('ibUkEori')) $('ibUkEori').value = customerEori;
+  if ($('ibUkVat')) $('ibUkVat').value = customerVat;
+
+  const destIso = String(payload.receiver.country || 'GB').toUpperCase();
+  const origIso = String(payload.sender.country || '').toUpperCase();
+  if (destIso === 'GB' && origIso !== 'GB') {
+    if (!customerEori) {
+      errBox.textContent = 'Please enter the customer\'s UK EORI number (e.g. GB123456789000). A customer EORI is mandatory for UK customs clearance.';
+      errBox.style.display = 'block';
+      if ($('ibUkEori')) $('ibUkEori').focus();
+      return;
+    }
+    if (isPva) {
+      if (!importerLegalName) {
+        errBox.textContent = 'Please enter the customer\'s exact VAT-registered Legal Company Name for Postponed VAT Accounting (PVA).';
+        errBox.style.display = 'block';
+        if ($('ibImporterCompany')) $('ibImporterCompany').focus();
+        return;
+      }
+      if (!/^(GB|XI)\d{12,15}$/.test(customerEori)) {
+        errBox.textContent = 'For PVA clearance, the UK EORI number must start with GB (or XI) followed by 12 digits (usually GB + 9-digit VAT number + 000, e.g. GB123456789000).';
+        errBox.style.display = 'block';
+        if ($('ibUkEori')) $('ibUkEori').focus();
+        return;
+      }
+      if (!customerVat || !/^(GB|XI)\d{9}(\d{3})?$/.test(customerVat)) {
+        errBox.textContent = 'Please enter the customer\'s UK VAT number (e.g. GB123456789) so UPS clears Import VAT onto her PVA statement.';
+        errBox.style.display = 'block';
+        if ($('ibUkVat')) $('ibUkVat').focus();
+        return;
+      }
+    }
   }
 
   const rawVal = ($('ibGoodsValue') && $('ibGoodsValue').value) ? parseFloat($('ibGoodsValue').value) : (payload.value || 0);
@@ -6665,24 +6838,43 @@ async function submitImportBooking() {
     return;
   }
   if ($('igoods')) $('igoods').value = rawVal;
+  if (importerLegalName && $('ir_company')) $('ir_company').value = importerLegalName;
+
+  const enrichedReceiver = {
+    ...payload.receiver,
+    ...(importerLegalName ? { company: importerLegalName } : {}),
+    ...(customerEori ? { eoriNumber: customerEori } : {}),
+    ...(customerVat ? { vatNumber: customerVat } : {}),
+  };
+
+  const pvaCustAcct = isPva ? ival('ibPvaCustUpsAcct').replace(/\s+/g, '').toUpperCase() : '';
+  const pvaCustPost = isPva ? (ival('ibPvaCustUpsPostcode') || payload.receiver.postcode || '') : '';
+  const effectiveDutyAcct = isPva ? pvaCustAcct : thirdPartyAcct;
+  const effectiveDutyPost = isPva ? pvaCustPost : ival('ibThirdPartyPostcode');
 
   const reqBody = {
     token: curToken,
     sender: payload.sender,
-    receiver: payload.receiver,
+    receiver: enrichedReceiver,
     packages: payload.packages,
     serviceCode: svcCode,
+    sellPrice: currentBookingService ? currentBookingService.price : null,
     goodsValue: rawVal,
     description: ival('ibDescription') || 'Commercial Merchandise',
+    hsCode: ival('ibHsCode') || null,
     invoiceNumber: ival('ibInvoiceNumber') || null,
-    incoterms: 'DDP',
+    usePva: isPva,
+    importerLegalName,
+    ukEori: customerEori,
+    ukVat: customerVat,
+    incoterms: isPva ? 'DAP' : 'DDP',
     dutyPaymentType,
-    dutyAccountNumber: thirdPartyAcct,
-    dutyPostalCode: ival('ibThirdPartyPostcode'),
-    dutyCountryCode: ival('ibThirdPartyCountry') || 'GB',
-    thirdPartyAccountNumber: thirdPartyAcct,
-    thirdPartyPostalCode: ival('ibThirdPartyPostcode'),
-    thirdPartyCountryCode: ival('ibThirdPartyCountry') || 'GB',
+    dutyAccountNumber: effectiveDutyAcct,
+    dutyPostalCode: effectiveDutyPost,
+    dutyCountryCode: isPva ? (destIso || 'GB') : (ival('ibThirdPartyCountry') || 'GB'),
+    thirdPartyAccountNumber: effectiveDutyAcct,
+    thirdPartyPostalCode: effectiveDutyPost,
+    thirdPartyCountryCode: isPva ? (destIso || 'GB') : (ival('ibThirdPartyCountry') || 'GB'),
     invoiceBase64: uploadedInvoiceBase64,
     invoiceFormat: uploadedInvoiceFormat,
     packingSlipBase64: uploadedPackingSlipBase64,
@@ -6723,11 +6915,63 @@ async function submitImportBooking() {
     $('ibResPrn').textContent = d.prn ? d.prn : (d.pickupBooked ? 'Pickup Scheduled' : 'Not requested');
 
     const hasDocs = d.documentsAttached && (d.documentsAttached.invoice || d.documentsAttached.packingSlip);
-    $('ibResCustoms').innerHTML = hasDocs
+    const pvaLine = d.usePva
+      ? '<div style="color:#065f46;font-weight:800;margin-bottom:4px">✓ Postponed VAT Accounting (PVA · DAP · HMRC CDS Code G) — EORI ' + esc(d.ukEori || customerEori) + ' / VAT ' + esc(d.ukVat || customerVat) + '</div>'
+      : '';
+    $('ibResCustoms').innerHTML = pvaLine + (hasDocs
       ? '<span style="color:#059669;font-weight:800">✓ Electronic Paperless Trade Active (No paper invoice needed at pickup)</span>'
       : '<div style="background:#fffbeb;border:1px solid #fde68a;padding:8px 10px;border-radius:6px;color:#92400e;font-size:12px;line-height:1.4;margin-top:4px">' +
-        '<b>⚠️ Handover Required:</b> No electronic invoice was uploaded. The supplier <b>must hand 3 signed copies of the Commercial Invoice</b> directly to the UPS courier driver at collection.' +
-        '</div>';
+        '<b>⚠️ Handover Required:</b> Print 3 copies of the Commercial Invoice below (already stamped with ' + (d.usePva ? '<b>PVA / HMRC CDS Code G</b>' : 'customs details') + ') for the supplier to sign &amp; hand to the UPS driver, or attach the PDF electronically.' +
+        '</div>');
+
+    const invoiceUrl = d.invoiceUrl || (d.trackingNumber ? ('/api/invoice/' + encodeURIComponent(d.trackingNumber)) : null);
+    if ($('ibOpenInvoiceBtn')) {
+      $('ibOpenInvoiceBtn').style.display = invoiceUrl ? 'block' : 'none';
+      $('ibOpenInvoiceBtn').onclick = () => { if (invoiceUrl) window.open(invoiceUrl, '_blank'); };
+    }
+
+    const auditUrl = d.auditUrl || (d.trackingNumber ? ('/api/shipments/' + encodeURIComponent(d.trackingNumber) + '/audit' + (curToken ? ('?token=' + encodeURIComponent(curToken)) : '')) : null);
+    if ($('ibInspectAuditBtn')) {
+      $('ibInspectAuditBtn').style.display = auditUrl ? 'block' : 'none';
+      $('ibInspectAuditBtn').onclick = () => { if (auditUrl) window.open(auditUrl, '_blank'); };
+    }
+
+    if ($('ibPvaPreAlertBox')) {
+      if (d.usePva && d.trackingNumber) {
+        const comp = d.importerLegalName || importerLegalName || 'Importer';
+        const eoriStr = d.ukEori || customerEori;
+        const vatStr = d.ukVat || customerVat;
+        const subj = `PVA Clearance Instruction (HMRC CDS Code G) - UPS Waybill ${d.trackingNumber} - EORI ${eoriStr}`;
+        const bodyTxt =
+          `Dear UPS UK Brokerage Team,\n\n` +
+          `Please apply Postponed VAT Accounting (PVA — HMRC CDS Method of Payment Code 'G') to the incoming UK import shipment below, and log a Standing PVA Instruction against this EORI for future consignments:\n\n` +
+          `• UPS Tracking / Waybill: ${d.trackingNumber}\n` +
+          `• Importer of Record (Legal Name): ${comp}\n` +
+          `• UK EORI Number: ${eoriStr}\n` +
+          `• UK VAT Number: ${vatStr}\n` +
+          `• Incoterms: DAP (Transportation prepaid; Import VAT to Importer's PVA statement)\n\n` +
+          `Please do NOT pay or charge Import VAT upfront at the border. Please find the Commercial Invoice attached.\n\n` +
+          `Kind regards,\n${comp}`;
+        $('ibPvaPreAlertBox').style.display = 'block';
+        if ($('ibPvaMailtoBtn')) {
+          $('ibPvaMailtoBtn').href = 'mailto:pva@ups.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(bodyTxt);
+        }
+        if ($('ibPvaCopyBtn')) {
+          $('ibPvaCopyBtn').textContent = '📋 Copy Pre-Alert Text';
+          $('ibPvaCopyBtn').onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(`To: pva@ups.com\nSubject: ${subj}\n\n${bodyTxt}`);
+              $('ibPvaCopyBtn').textContent = '✓ Copied to Clipboard!';
+              setTimeout(() => { if ($('ibPvaCopyBtn')) $('ibPvaCopyBtn').textContent = '📋 Copy Pre-Alert Text'; }, 2500);
+            } catch (_) {
+              prompt('Copy the PVA pre-alert email text below:', `To: pva@ups.com\nSubject: ${subj}\n\n${bodyTxt}`);
+            }
+          };
+        }
+      } else {
+        $('ibPvaPreAlertBox').style.display = 'none';
+      }
+    }
 
     if (d.prn) {
       $('ibRescheduleBtn').style.display = 'inline-flex';
@@ -7548,6 +7792,7 @@ function renderCustomerBookings(shipments) {
               <span>${destFlag}</span> ${esc(r.city || 'Destination')}
             </span>
             <span style="font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap">· £${Number(x.sell_price || 0).toFixed(2)}</span>
+          ${(docs && docs.usePva) ? '<span class="badge" style="background:#ecfdf5;color:#065f46;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:3px;border:1px solid #6ee7b7">🇬🇧 PVA (CDS CODE G)</span>' : ''}
           ${x.is_verified ? '<span class="badge" style="background:#f0fdf4;color:#166534;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:3px;border:1px solid #bbf7d0">✓ VERIFIED</span>' : ''}
           </div>
           <div style="display:flex;align-items:center;gap:12px;flex-shrink:0;justify-content:flex-end">
@@ -7680,6 +7925,7 @@ function renderCustomerBookings(shipments) {
             <span>${destFlag}</span> ${esc(destCity)}
           </span>
           <span style="font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap">· £${Number(x.sell_price || 0).toFixed(2)}</span>
+          ${(docs && docs.usePva) ? '<span class="badge" style="background:#ecfdf5;color:#065f46;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:3px;border:1px solid #6ee7b7">🇬🇧 PVA (CDS CODE G)</span>' : ''}
           ${x.is_verified ? '<span class="badge" style="background:#f0fdf4;color:#166534;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:3px;border:1px solid #bbf7d0">✓ VERIFIED</span>' : ''}
         </div>
         <div style="display:flex;align-items:center;gap:12px;flex-shrink:0;justify-content:flex-end">
@@ -7797,6 +8043,12 @@ function renderCustomerBookings(shipments) {
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
               ${!isCancelled ? `
+                ${x.tracking_number ? `
+                  <a href="/api/invoice/${encodeURIComponent(x.tracking_number)}" target="_blank" rel="noopener" class="btn-moov-action secondary" style="padding:0 11px;text-decoration:none">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    <span>${(docs && docs.usePva) ? 'PVA Invoice' : 'Invoice PDF'}</span>
+                  </a>
+                ` : ''}
                 <button type="button" class="btn-moov-action secondary btn-upload-doc" data-id="${x.id}" style="padding:0 11px">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
                   <span>${hasDocs ? 'Customs Docs' : 'Attach Invoice'}</span>

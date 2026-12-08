@@ -1343,6 +1343,10 @@ app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (r
     const recObj = (shipment && shipment.receiver) ? parseJson(shipment.receiver, {}) : {};
     const sendObj = (shipment && shipment.sender) ? parseJson(shipment.sender, {}) : {};
     const docs = (shipment && shipment.documents_attached) ? parseJson(shipment.documents_attached, {}) : {};
+    const shipResp = (shipment && shipment.response) ? parseJson(shipment.response, {}) : {};
+    const shipBilling = (shipResp && shipResp.billing) ? shipResp.billing : {};
+    const isImportShipment = Boolean(shipment && shipment.mode === 'import');
+    const usePva = Boolean(docs.usePva || shipBilling.usePva || shipBilling.dutyPaymentType === 'pva' || req.query.pva === '1');
 
     const isMalvina = isMalvinaAlias || /malvina|ziou|zoo|veroia|59132/i.test(
       [
@@ -1384,7 +1388,21 @@ app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (r
     const receiverCountry = recObj.country || cardDa.country || cardConf.country || 'United Kingdom';
     const receiverCountryIso = (recObj.countryCode || cardDa.countryCode || (receiverCountry.length === 2 ? receiverCountry : countries.nameToIso(receiverCountry)) || 'GB').toUpperCase();
 
-    const receiver = {
+    const receiver = isImportShipment ? {
+      name: recObj.name || recObj.contactName || cardDa.name || cardDa.contactName || cardConf.contactName || 'Imports Department',
+      company: docs.importerLegalName || shipBilling.importerLegalName || recObj.company || cardDa.company || card?.customer || cardConf.customer || shipment?.customer || 'UK Importer',
+      line1: recObj.line1 || recObj.address || cardDa.line1 || cardDa.address || cardConf.line1 || cardConf.address || '',
+      line2: recObj.line2 || cardDa.line2 || cardConf.line2 || '',
+      city: recObj.city || cardDa.city || cardConf.city || '',
+      state: recObj.state || recObj.county || cardDa.state || cardDa.county || cardConf.state || '',
+      postcode: recObj.postcode || recObj.postalCode || cardDa.postcode || cardConf.postcode || '',
+      country: receiverCountry,
+      countryCode: receiverCountryIso,
+      phone: recObj.phone || cardDa.phone || cardConf.phone || '',
+      email: recObj.email || cardDa.email || cardConf.email || '',
+      eoriNumber: docs.ukEori || shipBilling.ukEori || recObj.eoriNumber || recObj.eori || cardDa.eoriNumber || cardDa.eori || cardConf.eoriNumber || cardConf.eori || '',
+      vatNumber: docs.ukVat || shipBilling.ukVat || recObj.vatNumber || recObj.vat || cardDa.vatNumber || cardDa.vat || cardConf.vatNumber || cardConf.vat || '',
+    } : {
       name: recObj.name || recObj.contactName || cardDa.name || cardDa.contactName || cardConf.contactName || (isMalvina ? 'Vanessa' : 'Returns Department'),
       company: recObj.company || cardDa.company || card?.customer || cardConf.customer || shipment?.customer || 'Bessette',
       line1: recObj.line1 || recObj.address || cardDa.line1 || cardDa.address || cardConf.line1 || cardConf.address || '237 Brompton Road',
@@ -1470,10 +1488,11 @@ app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (r
     if (!rawItems.length) {
       rawItems = [
         {
-          description: shipment?.description || docs.description || 'Returned Retail Merchandise',
+          description: shipment?.description || docs.description || (isImportShipment ? 'Commercial Merchandise' : 'Returned Retail Merchandise'),
           qty: 1,
           unitValue: goodsVal || 50.00,
-          hsCode: docs.hsCode || '6204.6200',
+          hsCode: docs.hsCode || (isImportShipment ? '9905.0000' : '6204.6200'),
+          sku: isImportShipment ? 'ITEM-1' : 'RET-1',
           origin: senderCountryIso,
           weight: weightVal || 1.5,
         }
@@ -1484,20 +1503,26 @@ app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (r
 
     const freightVal = req.query.freight != null
       ? Number(req.query.freight)
-      : Number(shipment?.sell_price || shipment?.cost_price || (trk === '1ZH2908X8833013593' ? 41.28 : 25.00));
+      : Number(shipment?.sell_price || shipment?.cost_price || (trk === '1ZH2908X8833013593' ? 41.28 : (isImportShipment ? 0.00 : 25.00)));
+
+    const effectiveTerms = String(
+      req.query.incoterms || docs.incoterms || shipBilling.incoterms || (usePva ? 'DAP' : 'DDP')
+    ).toUpperCase();
 
     const html = invoiceGenerator.generateCommercialInvoiceHtml({
+      mode: isImportShipment ? 'import' : (shipment?.mode || 'return'),
+      usePva,
       trackingNumber: displayTrk,
-      invoiceNumber: 'INV-' + displayTrk.slice(-8),
-      orderRef: docs.orderRef || ('RET-' + displayTrk.slice(-8)),
+      invoiceNumber: docs.invoiceNumber || ('INV-' + displayTrk.slice(-8)),
+      orderRef: docs.orderRef || docs.invoiceNumber || ((isImportShipment ? 'IMP-' : 'RET-') + displayTrk.slice(-8)),
       invoiceDate: exportDateUk,
       exportDate: exportDateUk,
       goodsValue: req.query.value != null ? Number(req.query.value) : goodsVal,
       freight: freightVal,
       weight: weightVal,
       currency: 'GBP',
-      reasonForExport: docs.reasonForExport || 'RETURN OF GOODS (CUSTOMER RETURN - CPC 61 23 F01)',
-      termsOfSale: 'DDP',
+      reasonForExport: docs.reasonForExport || (isImportShipment ? 'COMMERCIAL IMPORT SALE' : 'RETURN OF GOODS (CUSTOMER RETURN - CPC 61 23 F01)'),
+      termsOfSale: effectiveTerms,
       sender,
       receiver,
       items: rawItems,
@@ -2145,6 +2170,79 @@ app.post('/api/collections/create-for-shipment', async (req, res) => {
   }
 });
 
+// Helper: Redact large Base64 blobs (label graphics / PDF files) while preserving 100% of JSON customs & billing fields
+function redactLargeBlobs(val) {
+  if (val == null) return val;
+  if (typeof val === 'string') {
+    if (val.length > 400 && /^[A-Za-z0-9+/=\s]+$/.test(val.replace(/^data:[^;]+;base64,/, ''))) {
+      return `[BASE64_DATA_${val.length}_CHARS]`;
+    }
+    return val;
+  }
+  if (Array.isArray(val)) return val.map(redactLargeBlobs);
+  if (typeof val === 'object') {
+    const out = {};
+    for (const k of Object.keys(val)) {
+      if (['GraphicImage', 'HTMLImage', 'labelGraphic', 'htmlImage', 'label_base64', 'DocumentContent', 'UserCreatedFormFile', 'invoiceBase64', 'packingSlipBase64'].includes(k) && typeof val[k] === 'string' && val[k].length > 80) {
+        out[k] = `[BASE64_${k}_${val[k].length}_CHARS]`;
+      } else {
+        out[k] = redactLargeBlobs(val[k]);
+      }
+    }
+    return out;
+  }
+  return val;
+}
+
+function summarizeUpsBookingAudit(upsReq, upsResp, extra = {}) {
+  const ship = (upsReq && upsReq.ShipmentRequest && upsReq.ShipmentRequest.Shipment) || {};
+  const charges = (ship.PaymentInformation && ship.PaymentInformation.ShipmentCharge) || [];
+  const chargeArr = Array.isArray(charges) ? charges : [charges].filter(Boolean);
+  const dutyCharge = chargeArr.find(c => c && c.Type === '02') || null;
+  const moovAcct = String(process.env.UPS_ACCOUNT_NUMBER || '').toUpperCase();
+  const dutiesBilledToMoov = Boolean(
+    dutyCharge && (
+      (dutyCharge.BillShipper && (!moovAcct || String(dutyCharge.BillShipper.AccountNumber || '').toUpperCase() === moovAcct)) ||
+      (dutyCharge.BillThirdParty && moovAcct && String(dutyCharge.BillThirdParty.AccountNumber || '').toUpperCase() === moovAcct)
+    )
+  );
+  const intlForms = (ship.ShipmentServiceOptions && ship.ShipmentServiceOptions.InternationalForms) || {};
+  const sResults = (upsResp && upsResp.ShipmentResponse && upsResp.ShipmentResponse.ShipmentResults) || {};
+  return {
+    timestamp: new Date().toISOString(),
+    ...extra,
+    dutiesBilledToMoov,
+    dutyChargeNodeSent: dutyCharge || 'OMITTED (Defaults to Receiver / Consignee under DAP)',
+    transportationChargeNodeSent: chargeArr.find(c => c && c.Type === '01') || null,
+    incotermsSent: intlForms.TermsOfSale || null,
+    pvaVendorCollectId0359Sent: (ship.ShipFrom && ship.ShipFrom.VendorInfo) || null,
+    shipToImporter: ship.ShipTo ? {
+      Name: ship.ShipTo.Name,
+      TaxIdentificationNumber: ship.ShipTo.TaxIdentificationNumber,
+      PostalCode: ship.ShipTo.Address && ship.ShipTo.Address.PostalCode,
+      CountryCode: ship.ShipTo.Address && ship.ShipTo.Address.CountryCode,
+    } : null,
+    soldToImporter: (intlForms.Contacts && intlForms.Contacts.SoldTo) ? {
+      Name: intlForms.Contacts.SoldTo.Name,
+      TaxIdentificationNumber: intlForms.Contacts.SoldTo.TaxIdentificationNumber,
+    } : null,
+    electronicEdiFormTypeSent: intlForms.FormType || null,
+    paperlessUserCreatedFormSent: intlForms.UserCreatedForm || null,
+    invoiceCommentsSent: intlForms.Comments || null,
+    declarationStatementSent: intlForms.DeclarationStatement || null,
+    upsAlertsReturned: sResults.Alert || null,
+    upsBillingChargesReturned: sResults.ShipmentCharges || null,
+    upsEdiFormReturned: redactLargeBlobs(sResults.Form || null),
+  };
+}
+
+const recentImportBookingAudits = [];
+function pushImportBookingAudit(entry) {
+  recentImportBookingAudits.unshift(entry);
+  if (recentImportBookingAudits.length > 30) recentImportBookingAudits.length = 30;
+  console.log('[IMPORT-BOOKING-AUDIT]', JSON.stringify(entry.summary || entry));
+}
+
 // PUBLIC / CARD-AUTHENTICATED: Book Import Shipment with UPS & Electronic Documents + Schedule Collection
 app.post('/api/book-import', async (req, res) => {
   try {
@@ -2153,15 +2251,17 @@ app.post('/api/book-import', async (req, res) => {
       invoiceBase64, invoiceFormat, packingSlipBase64, packingSlipFormat,
       bookPickup, pickupDate, readyTime, closeTime, instructions,
       incoterms, dutyPaymentType, dutyAccountNumber, dutyPostalCode, dutyCountryCode,
-      thirdPartyAccountNumber, thirdPartyPostalCode, thirdPartyCountryCode
+      thirdPartyAccountNumber, thirdPartyPostalCode, thirdPartyCountryCode,
+      usePva, importerLegalName, hsCode, sellPrice
     } = req.body || {};
 
     let card = null;
+    let cardConf = {};
     if (token) {
       card = db.hasDb ? await db.getCardByToken(token) : null;
       if (!card || card.enabled === false) return res.status(404).json({ ok: false, error: 'Invalid or inactive card token' });
-      const conf = (typeof card.config === 'string') ? JSON.parse(card.config || '{}') : (card.config || {});
-      if (conf.importBookingEnabled === false) {
+      cardConf = (typeof card.config === 'string') ? JSON.parse(card.config || '{}') : (card.config || {});
+      if (cardConf.importBookingEnabled === false) {
         return res.status(403).json({ ok: false, error: 'Online booking is disabled for this rate card (quotations only).' });
       }
     } else if (!req.user) {
@@ -2175,12 +2275,53 @@ app.post('/api/book-import', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'Destination delivery address (line1, city, country) is required.' });
     }
 
-    const customerEori = String(req.body.ukEori || req.body.importerEori || (receiver && (receiver.eoriNumber || receiver.eori)) || (card && card.config && (card.config.eoriNumber || card.config.eori)) || '').trim();
+    const cardDa = cardConf.deliveryAddress || cardConf.receiver || {};
+    const customerEori = String(
+      req.body.ukEori || req.body.customerEori || req.body.importerEori ||
+      (receiver && (receiver.eoriNumber || receiver.eori)) ||
+      cardDa.eoriNumber || cardDa.eori || cardConf.eoriNumber || cardConf.eori || ''
+    ).replace(/\s+/g, '').toUpperCase();
+    let customerVat = String(
+      req.body.ukVat || req.body.customerVat || req.body.importerVat ||
+      (receiver && (receiver.vatNumber || receiver.vat)) ||
+      cardDa.vatNumber || cardDa.vat || cardConf.vatNumber || cardConf.vat || ''
+    ).replace(/\s+/g, '').toUpperCase();
+    if (/^\d{9}$/.test(customerVat)) {
+      customerVat = 'GB' + customerVat;
+    }
+
+    const isPvaMode = Boolean(usePva || dutyPaymentType === 'pva' || dutyPaymentType === 'receiver_pva');
+    const effectiveCompanyName = String(importerLegalName || (receiver && receiver.company) || cardDa.company || (card && card.customer) || '').trim();
     const destCountry = String((receiver && receiver.country) || 'GB').toUpperCase();
     const originCountry = String((sender && sender.country) || 'GB').toUpperCase();
-    if (destCountry === 'GB' && originCountry !== 'GB' && !customerEori) {
-      return res.status(400).json({ ok: false, error: 'Customer Importer EORI number is mandatory for customs clearance into the United Kingdom.' });
+    if (destCountry === 'GB' && originCountry !== 'GB') {
+      if (!customerEori) {
+        return res.status(400).json({ ok: false, error: 'Customer UK EORI number (e.g. GB123456789000) is mandatory for customs clearance into the United Kingdom.' });
+      }
+      if (isPvaMode) {
+        if (!/^(GB|XI)\d{12,15}$/.test(customerEori)) {
+          return res.status(400).json({ ok: false, error: 'For Postponed VAT Accounting (PVA), please enter a valid UK EORI number starting with GB (or XI) followed by 12 digits (e.g. GB123456789000).' });
+        }
+        if (!customerVat || !/^(GB|XI)\d{9}(\d{3})?$/.test(customerVat)) {
+          return res.status(400).json({ ok: false, error: 'For Postponed VAT Accounting (PVA), please enter the customer\'s valid UK VAT number (e.g. GB123456789) so UPS clears Import VAT to her PVA account.' });
+        }
+        if (!effectiveCompanyName) {
+          return res.status(400).json({ ok: false, error: 'For Postponed VAT Accounting (PVA), please enter the customer\'s exact VAT-registered Legal Company Name.' });
+        }
+      }
     }
+
+    const effectiveIncoterms = isPvaMode ? 'DAP' : String(incoterms || 'DDP').toUpperCase();
+    const effectiveDutyPaymentType = isPvaMode
+      ? 'pva'
+      : (dutyPaymentType || (thirdPartyAccountNumber ? 'thirdParty' : 'shipper'));
+
+    const enrichedReceiver = {
+      ...receiver,
+      ...(effectiveCompanyName ? { company: effectiveCompanyName } : {}),
+      ...(customerEori ? { eoriNumber: customerEori } : {}),
+      ...(customerVat ? { vatNumber: customerVat } : {}),
+    };
 
     const pkgs = (Array.isArray(packages) && packages.length) ? packages : [{ weight: 1, qty: 1 }];
 
@@ -2189,20 +2330,27 @@ app.post('/api/book-import', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'Declared goods value is required for customs clearance and Commercial Invoice declaration (not for courier insurance).' });
     }
 
+    const cleanDesc = String(req.body.description || 'Commercial Merchandise').trim();
+    const cleanInvNum = req.body.invoiceNumber ? String(req.body.invoiceNumber).trim() : null;
+    const cleanHsCode = req.body.hsCode ? String(req.body.hsCode).trim() : null;
+
     // 1. Book the shipment with UPS (Step 1)
     const shipResult = await ups.bookShipment({
       mode: 'import',
       isReturn: false,
+      usePva: isPvaMode,
+      importerLegalName: effectiveCompanyName,
       reasonForExport: req.body.reasonForExport || 'SALE',
-      description: req.body.description || 'Commercial Merchandise',
-      invoiceNumber: req.body.invoiceNumber || null,
+      description: cleanDesc,
+      invoiceNumber: cleanInvNum,
+      hsCode: cleanHsCode,
       sender,
-      receiver,
+      receiver: enrichedReceiver,
       packages: pkgs,
       serviceCode: serviceCode || '65',
       goodsValue: gVal,
-      incoterms: incoterms || 'DDP',
-      dutyPaymentType: dutyPaymentType || (thirdPartyAccountNumber ? 'thirdParty' : 'shipper'),
+      incoterms: effectiveIncoterms,
+      dutyPaymentType: effectiveDutyPaymentType,
       dutyAccountNumber: dutyAccountNumber || thirdPartyAccountNumber,
       dutyPostalCode: dutyPostalCode || thirdPartyPostalCode,
       dutyCountryCode: dutyCountryCode || thirdPartyCountryCode || 'GB',
@@ -2210,6 +2358,7 @@ app.post('/api/book-import', async (req, res) => {
       thirdPartyPostalCode: thirdPartyPostalCode || dutyPostalCode,
       thirdPartyCountryCode: thirdPartyCountryCode || dutyCountryCode || 'GB',
       ukEori: customerEori,
+      ukVat: customerVat,
       token,
       invoiceBase64,
       invoiceFormat,
@@ -2217,11 +2366,33 @@ app.post('/api/book-import', async (req, res) => {
       packingSlipFormat,
     });
 
+    const redactedUpsRequest = redactLargeBlobs(shipResult.request);
+    const redactedUpsResponse = redactLargeBlobs(shipResult.json || shipResult.raw);
+    const auditSummary = summarizeUpsBookingAudit(redactedUpsRequest, shipResult.json, {
+      ok: !!shipResult.ok,
+      trackingNumber: shipResult.trackingNumber || null,
+      customer: card ? card.customer : effectiveCompanyName,
+      usePva: isPvaMode,
+      ukEori: customerEori,
+      ukVat: customerVat,
+      paperlessUploads: shipResult.paperlessUploads || [],
+      error: shipResult.ok ? null : shipResult.error,
+    });
+    pushImportBookingAudit({
+      id: 'aud_' + Date.now().toString(36),
+      token: token || null,
+      trackingNumber: shipResult.trackingNumber || null,
+      summary: auditSummary,
+      upsRequest: redactedUpsRequest,
+      upsResponse: redactedUpsResponse,
+    });
+
     if (!shipResult.ok) {
       return res.status(400).json({
         ok: false,
         error: shipResult.error || 'UPS failed to book shipment consignment.',
-        ...(req.user && (req.user.role === 'admin' || req.user.role === 'sales') ? { raw: shipResult.raw, request: shipResult.request } : {}),
+        auditSummary,
+        ...(req.user && (req.user.role === 'admin' || req.user.role === 'sales') ? { raw: shipResult.raw, request: redactedUpsRequest } : {}),
       });
     }
 
@@ -2328,25 +2499,41 @@ app.post('/api/book-import', async (req, res) => {
         customer: card ? card.customer : (req.user ? req.user.email : null),
         token: token || null,
         sender,
-        receiver,
+        receiver: enrichedReceiver,
         packages: compiledPackages.length ? compiledPackages : pkgs,
         total_weight_kg: Math.round(totalWt * 10) / 10,
         goods_value: Number(goodsValue) || 0,
         cost_price: shipResult.totalCost,
-        sell_price: null,
+        sell_price: sellPrice != null ? Number(sellPrice) : null,
         prn: prn,
         label_base64: (shipResult.packages && shipResult.packages[0] && shipResult.packages[0].labelGraphic) || null,
         documents_attached: {
           invoice: !!invoiceBase64,
           packingSlip: !!packingSlipBase64,
+          usePva: isPvaMode,
+          incoterms: effectiveIncoterms,
+          ukEori: customerEori,
+          ukVat: customerVat,
+          importerLegalName: effectiveCompanyName,
+          description: cleanDesc,
+          invoiceNumber: cleanInvNum,
+          hsCode: cleanHsCode,
+          reasonForExport: 'COMMERCIAL IMPORT SALE',
         },
         response: {
+          upsRequest: redactedUpsRequest,
+          auditSummary,
+          paperlessUploads: shipResult.paperlessUploads || [],
           shipment: shipResult.json,
           pickup: pickupResult ? pickupResult.json : null,
           billing: {
-            incoterms: incoterms || 'DDP',
-            dutyPaymentType: dutyPaymentType || (thirdPartyAccountNumber ? 'thirdParty' : 'shipper'),
-            dutyAccountNumber: dutyAccountNumber || thirdPartyAccountNumber || null,
+            usePva: isPvaMode,
+            incoterms: effectiveIncoterms,
+            dutyPaymentType: effectiveDutyPaymentType,
+            dutyAccountNumber: (dutyAccountNumber || thirdPartyAccountNumber || null),
+            ukEori: customerEori || null,
+            ukVat: customerVat || null,
+            importerLegalName: effectiveCompanyName || null,
           }
         },
         created_by: req.user ? req.user.id : null,
@@ -2360,6 +2547,14 @@ app.post('/api/book-import', async (req, res) => {
       shipmentId: shipResult.shipmentId,
       trackingNumber,
       prn,
+      usePva: isPvaMode,
+      incoterms: effectiveIncoterms,
+      ukEori: customerEori,
+      ukVat: customerVat,
+      importerLegalName: effectiveCompanyName,
+      auditSummary,
+      auditUrl: trackingNumber ? ('/api/shipments/' + encodeURIComponent(trackingNumber) + '/audit' + (token ? ('?token=' + encodeURIComponent(token)) : '')) : null,
+      invoiceUrl: trackingNumber ? ('/api/invoice/' + encodeURIComponent(trackingNumber)) : null,
       packages: compiledPackages.length ? compiledPackages : shipResult.packages,
       documentsAttached: {
         invoice: !!invoiceBase64,
@@ -2373,6 +2568,67 @@ app.post('/api/book-import', async (req, res) => {
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
+});
+
+// DIAGNOSTIC / AUDIT: Inspect exact outgoing UPS Request & incoming UPS Response for a booked shipment (Admin or Card Token)
+app.get('/api/shipments/:tracking/audit', async (req, res) => {
+  try {
+    const trk = String(req.params.tracking || '').trim();
+    const token = String(req.query.token || '').trim();
+    const isAdminOrSales = Boolean(req.user && (req.user.role === 'admin' || req.user.role === 'sales'));
+
+    // 1. Check in-memory recent audit buffer first
+    const memHit = recentImportBookingAudits.find(a => a.trackingNumber === trk || a.id === trk);
+
+    // 2. Check database shipment record
+    let dbShip = null;
+    if (db.hasDb && trk) {
+      dbShip = await db.getShipmentByTracking(trk) || await db.getShipmentById(trk);
+    }
+
+    if (!memHit && !dbShip) {
+      return res.status(404).json({ ok: false, error: 'No booking audit found for ' + trk });
+    }
+
+    const ownerToken = (dbShip && dbShip.token) || (memHit && memHit.token) || '';
+    if (!isAdminOrSales) {
+      if (!token || !ownerToken || token !== ownerToken) {
+        return res.status(401).json({ ok: false, error: 'Admin login or matching rate card token required to view shipment audit.' });
+      }
+    }
+
+    const parsedResp = dbShip && typeof dbShip.response === 'string'
+      ? JSON.parse(dbShip.response || '{}')
+      : ((dbShip && dbShip.response) || {});
+    const upsReq = (memHit && memHit.upsRequest) || redactLargeBlobs(parsedResp.upsRequest) || null;
+    const upsResp = (memHit && memHit.upsResponse) || redactLargeBlobs(parsedResp.shipment) || null;
+    const summary = (memHit && memHit.summary) || parsedResp.auditSummary || summarizeUpsBookingAudit(upsReq, parsedResp.shipment, {
+      trackingNumber: (dbShip && dbShip.tracking_number) || trk,
+      billing: parsedResp.billing || null,
+    });
+
+    res.json({
+      ok: true,
+      trackingNumber: (dbShip && dbShip.tracking_number) || trk,
+      status: (dbShip && dbShip.status) || 'recent',
+      summary,
+      billing: parsedResp.billing || null,
+      documentsAttached: (dbShip && dbShip.documents_attached) || null,
+      upsRequest: upsReq,
+      upsResponse: upsResp,
+      pickupResponse: redactLargeBlobs(parsedResp.pickup || null),
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+// ADMIN DIAGNOSTIC: View last 30 import booking attempts (both succeeded and failed)
+app.get('/api/admin/import-booking-audits', (req, res) => {
+  if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'sales')) {
+    return res.status(401).json({ ok: false, error: 'Admin or Sales login required.' });
+  }
+  res.json({ ok: true, count: recentImportBookingAudits.length, audits: recentImportBookingAudits });
 });
 
 // PUBLIC / AUTH: Void / Cancel a booked UPS shipment AND its associated collection simultaneously
