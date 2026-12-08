@@ -3645,8 +3645,11 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               📄 Print Labels (A4 Paper)
             </button>
           </div>
+          <button type="button" class="btn ghost" id="ibPostUploadDocBtn" style="width:100%;padding:10px 14px;font-weight:800;font-size:12.5px;background:#eff6ff;border:1.5px solid #60a5fa;color:#1e3a8a;border-radius:8px">
+            📤 Upload Your Customs Invoice PDF (Post-Shipment UPS Paperless Push)
+          </button>
           <button type="button" class="btn ghost" id="ibOpenInvoiceBtn" style="width:100%;padding:10px 14px;font-weight:800;font-size:12.5px;background:#f8fafc;border:1px solid #94a3b8;color:var(--ink);border-radius:8px">
-            🧾 Open / Save Commercial Invoice PDF (Customs &amp; PVA Copy)
+            🧾 Open / Save Generated Commercial Invoice PDF (Customs &amp; PVA Copy)
           </button>
           <button type="button" class="btn ghost" id="ibInspectAuditBtn" style="width:100%;padding:8px 14px;font-weight:700;font-size:12px;background:#fff;border:1px dashed #94a3b8;color:#334155;border-radius:8px">
             🔍 Inspect Raw UPS Payload &amp; PVA / EDI Audit JSON
@@ -3735,7 +3738,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           <label style="font-size:11px">Document Type *</label>
           <select id="udmDocType" style="padding:8px;border:1px solid var(--line-strong);font-size:13.5px;border-radius:4px">
             <option value="002">Commercial Invoice (Form 002)</option>
-            <option value="004">Packing List / Manifest (Form 004)</option>
+            <option value="004">Packing List / Manifest (Form 010)</option>
+            <option value="001">PVA / Customs Authorization Letter (Form 001)</option>
           </select>
         </div>
 
@@ -6977,6 +6981,16 @@ async function submitImportBooking() {
       $('ibOpenInvoiceBtn').onclick = () => { if (invoiceUrl) window.open(invoiceUrl, '_blank'); };
     }
 
+    if ($('ibPostUploadDocBtn')) {
+      $('ibPostUploadDocBtn').style.display = d.trackingNumber ? 'block' : 'none';
+      $('ibPostUploadDocBtn').onclick = () => openUploadDocModal({
+        id: d.savedId || d.trackingNumber,
+        shipmentId: d.shipmentId || d.trackingNumber,
+        trackingNumber: d.trackingNumber,
+        documentsAttached: d.documentsAttached || {},
+      });
+    }
+
     const auditUrl = d.auditUrl || (d.trackingNumber ? ('/api/shipments/' + encodeURIComponent(d.trackingNumber) + '/audit' + (curToken ? ('?token=' + encodeURIComponent(curToken)) : '')) : null);
     if ($('ibInspectAuditBtn')) {
       $('ibInspectAuditBtn').style.display = auditUrl ? 'block' : 'none';
@@ -7486,17 +7500,22 @@ async function submitUploadDoc() {
       return;
     }
 
-    $('udmMsg').innerHTML = '<b>✓ Success!</b> Document registered with UPS Paperless Trade and attached to shipment.';
+    const docIdBadge = d.documentId ? ('<br/><span style="font-size:11.5px">UPS Repository Document ID: <code style="font-weight:800;background:#dcfce7;padding:1px 6px;border-radius:4px">' + esc(d.documentId) + '</code></span>') : '';
+    $('udmMsg').innerHTML = '<b>✓ Confirmed by UPS Paperless Image Repository!</b> Document pushed &amp; linked to tracking <b>' + esc((d.trackingNumbers && d.trackingNumbers[0]) || activeUploadDocShipment.trackingNumber || activeUploadDocShipment.tracking_number || '') + '</b>.' + docIdBadge;
     $('udmMsg').style.background = '#f0fdf4';
     $('udmMsg').style.color = '#166534';
     $('udmMsg').style.border = '1px solid #bbf7d0';
     $('udmMsg').style.display = 'block';
-    btn.textContent = '✓ Document Uploaded';
+    btn.textContent = '✓ Pushed to UPS Repository';
+
+    if ($('ibResCustoms') && $('importBookModal') && $('importBookModal').style.display !== 'none') {
+      $('ibResCustoms').innerHTML += '<div style="margin-top:6px;color:#059669;font-weight:800">✓ Post-Shipment Customs Document Linked in UPS Repository' + (d.documentId ? (' (Doc ID: ' + esc(d.documentId) + ')') : '') + '</div>';
+    }
 
     setTimeout(() => {
       closeUploadDocModal();
-      loadCustomerBookings();
-    }, 1800);
+      if ($('bookingsView') && $('bookingsView').style.display !== 'none') loadCustomerBookings();
+    }, 2800);
   } catch (err) {
     $('udmMsg').textContent = 'Network Error: ' + err.message;
     $('udmMsg').style.background = '#fef2f2';

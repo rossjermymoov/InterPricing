@@ -2333,7 +2333,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <label class="ds-label">Document Type *</label>
             <select class="ds-select" id="admUdmDocType">
               <option value="002">Commercial Invoice (Form 002)</option>
-              <option value="004">Packing List / Manifest (Form 004)</option>
+              <option value="004">Packing List / Manifest (Form 010)</option>
+              <option value="001">PVA / Customs Authorization Letter (Form 001)</option>
             </select>
           </div>
 
@@ -7921,17 +7922,18 @@ if ($('admUdmSubmit')) $('admUdmSubmit').onclick = async () => {
       return;
     }
 
-    $('admUdmMsg').innerHTML = '<b>✓ Success!</b> Document registered with UPS Paperless Trade and attached.';
+    const docIdHtml = d.documentId ? ('<br><span style="font-size:11.5px">UPS Repository Document ID: <code style="font-weight:800">' + qesc(d.documentId) + '</code></span>') : '';
+    $('admUdmMsg').innerHTML = '<b>✓ Confirmed by UPS Paperless Image Repository!</b> Document pushed &amp; linked to shipment.' + docIdHtml;
     $('admUdmMsg').style.background = 'rgba(0,200,83,0.1)';
     $('admUdmMsg').style.color = 'var(--mv-green-deep)';
     $('admUdmMsg').style.border = '1.5px solid var(--mv-green)';
     $('admUdmMsg').style.display = 'block';
-    btn.textContent = '✓ Document Uploaded';
+    btn.textContent = '✓ Pushed to UPS Repository';
 
     setTimeout(async () => {
       closeAdminUploadDocModal();
       await loadShipments();
-    }, 1800);
+    }, 2800);
   } catch (err) {
     $('admUdmMsg').textContent = 'Network Error: ' + err.message;
     $('admUdmMsg').style.background = 'rgba(233,30,140,0.1)';

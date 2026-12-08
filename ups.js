@@ -1240,7 +1240,7 @@ async function preUploadPaperlessFile({ tk, base64Content, format, documentType,
   };
 
   try {
-    const res = await fetch(base() + '/api/paperlessdocuments/v2/upload', {
+    let res = await fetch(base() + '/api/paperlessdocuments/v2/upload', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + tk,
@@ -1250,8 +1250,22 @@ async function preUploadPaperlessFile({ tk, base64Content, format, documentType,
         'transactionSrc': 'MOOV-InterPricing',
       },
       body: JSON.stringify(reqBody),
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(15000),
     });
+    if (res.status === 404) {
+      res = await fetch(base() + '/api/paperlessdocuments/v1/upload', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + tk,
+          'Content-Type': 'application/json',
+          'ShipperNumber': acct,
+          'transId': 'moov_pdoc_' + Date.now(),
+          'transactionSrc': 'MOOV-InterPricing',
+        },
+        body: JSON.stringify(reqBody),
+        signal: AbortSignal.timeout(15000),
+      });
+    }
     const text = await res.text();
     let json = null;
     try { json = JSON.parse(text); } catch (_) {}
@@ -1788,57 +1802,195 @@ function normalizeTrackingStages({ statusCode, statusDescription, isCollected, i
   };
 }
 
-// Upload customs document (Commercial Invoice / Packing Slip) post-shipment
-async function uploadPaperlessDocument({ trackingNumber, documentType, base64Content, format }) {
-  const tk = await token();
-  if (!tk) return { ok: false, error: 'UPS credentials not configured' };
+function formatUpsRepoDateTime(dateInput, fallbackDocId) {
+  if (dateInput) {
+    const d = new Date(dateInput);
+    if (!isNaN(d.getTime())) {
+      const yyyy = d.getUTCFullYear();
+      const MM = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const dd = String(d.getUTCDate()).padStart(2, '0');
+      const HH = String(d.getUTCHours()).padStart(2, '0');
+      const mm = String(d.getUTCMinutes()).padStart(2, '0');
+      const ss = String(d.getUTCSeconds()).padStart(2, '0');
+      return `${yyyy}-${MM}-${dd}-${HH}.${mm}.${ss}`;
+    }
+  }
+  if (fallbackDocId && /^\d{4}-\d{2}-\d{2}-\d{2}\.\d{2}\.\d{2}/.test(String(fallbackDocId))) {
+    return String(fallbackDocId).slice(0, 19);
+  }
+  const now = new Date();
+  const yyyy = now.getUTCFullYear();
+  const MM = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(now.getUTCDate()).padStart(2, '0');
+  const HH = String(now.getUTCHours()).padStart(2, '0');
+  const mm = String(now.getUTCMinutes()).padStart(2, '0');
+  const ss = String(now.getUTCSeconds()).padStart(2, '0');
+  return `${yyyy}-${MM}-${dd}-${HH}.${mm}.${ss}`;
+}
+
+async function pushDocumentToImageRepository({ tk, documentIds, shipmentId, trackingNumbers, shipmentCreatedAt, useScalarTracking = false, overrideDateTime = null }) {
   const acct = process.env.UPS_ACCOUNT_NUMBER || '';
-  const rawB64 = String(base64Content || '').replace(/^data:[^;]+;base64,/, '');
-  const fmt = String(format || 'PDF').toUpperCase();
-  const docType = String(documentType || '002'); // 002 = Commercial Invoice, 004 = Packing List
+  const docIdList = (Array.isArray(documentIds) ? documentIds : [documentIds]).filter(Boolean).map(String);
+  const trkList = [...new Set((Array.isArray(trackingNumbers) ? trackingNumbers : [trackingNumbers]).filter(Boolean).map(s => String(s).trim()))];
+  const primaryTrk = trkList[0] || String(shipmentId || '').trim();
+  const shipIdent = String(shipmentId || primaryTrk).trim();
+  const shipDateStr = overrideDateTime || formatUpsRepoDateTime(shipmentCreatedAt, docIdList[0]);
 
   const reqBody = {
-    UploadRequest: {
+    PushToImageRepositoryRequest: {
       Request: {
-        TransactionReference: { CustomerContext: 'MOOV-DocUpload-' + Date.now() },
+        TransactionReference: { CustomerContext: 'MOOV-PushImage-' + Date.now() },
       },
-      ShipperNumber: acct,
-      UserCreatedForm: [
-        {
-          DocumentType: docType,
-          DocumentFormat: fmt,
-          DocumentContent: rawB64,
-        },
-      ],
-      TrackingNumber: String(trackingNumber || '').trim(),
+      FormsHistoryDocumentID: {
+        DocumentID: docIdList,
+      },
+      ShipmentIdentifier: shipIdent,
+      ShipmentDateAndTime: shipDateStr,
+      ShipmentType: '1', // 1 = Small Package
+      TrackingNumber: useScalarTracking ? primaryTrk : (trkList.length ? trkList : [shipIdent]),
     },
   };
 
-  const headers = {
-    'Authorization': 'Bearer ' + tk,
-    'Content-Type': 'application/json',
-    'transId': 'moov_doc_' + Date.now(),
-    'transactionSrc': transSrc(),
-  };
-
-  try {
-    const res = await fetch(base() + '/api/paperlessdocuments/v1/upload', {
+  let res = await fetch(base() + '/api/paperlessdocuments/v2/image', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + tk,
+      'Content-Type': 'application/json',
+      'ShipperNumber': acct,
+      'transId': 'moov_pimg_' + Date.now(),
+      'transactionSrc': 'MOOV-InterPricing',
+    },
+    body: JSON.stringify(reqBody),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (res.status === 404) {
+    res = await fetch(base() + '/api/paperlessdocuments/v1/image', {
       method: 'POST',
-      headers,
+      headers: {
+        'Authorization': 'Bearer ' + tk,
+        'Content-Type': 'application/json',
+        'ShipperNumber': acct,
+        'transId': 'moov_pimg_' + Date.now(),
+        'transactionSrc': 'MOOV-InterPricing',
+      },
       body: JSON.stringify(reqBody),
       signal: AbortSignal.timeout(15000),
     });
-    const text = await res.text();
-    let json = null;
-    try { json = JSON.parse(text); } catch (_) {}
-    if (!res.ok) {
-      let errMsg = 'UPS Document Upload ' + res.status;
-      if (json && json.response && json.response.errors && json.response.errors.length) {
-        errMsg = json.response.errors.map((e) => e.message || e.code).join('; ');
-      }
-      return { ok: false, status: res.status, error: errMsg, raw: text };
+  }
+
+  const text = await res.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch (_) {}
+
+  if (!res.ok) {
+    let errMsg = 'UPS PushToImageRepository ' + res.status;
+    if (json && json.response && json.response.errors && json.response.errors.length) {
+      errMsg = json.response.errors.map((e) => (e.code ? `[${e.code}] ` : '') + (e.message || '')).join('; ');
+    } else if (text) {
+      errMsg += ': ' + text.slice(0, 300);
     }
-    return { ok: true, status: res.status, json, raw: text };
+
+    // Retry once if UPS schema expects scalar TrackingNumber instead of array
+    if (!useScalarTracking && errMsg.toLowerCase().includes('trackingnumber')) {
+      return pushDocumentToImageRepository({ tk, documentIds, shipmentId, trackingNumbers, shipmentCreatedAt, useScalarTracking: true, overrideDateTime });
+    }
+    // Retry once using UPS's own DocumentID server timestamp if ShipmentDateAndTime clock skew occurred
+    const docTs = (docIdList[0] && /^\d{4}-\d{2}-\d{2}-\d{2}\.\d{2}\.\d{2}/.test(docIdList[0])) ? docIdList[0].slice(0, 19) : null;
+    if (!overrideDateTime && docTs && docTs !== shipDateStr && (errMsg.toLowerCase().includes('date') || errMsg.toLowerCase().includes('time'))) {
+      return pushDocumentToImageRepository({ tk, documentIds, shipmentId, trackingNumbers, shipmentCreatedAt, useScalarTracking, overrideDateTime: docTs });
+    }
+
+    return { ok: false, step: 'push_to_image_repository', status: res.status, error: errMsg, raw: text, request: reqBody };
+  }
+
+  const pushResp = (json && json.PushToImageRepositoryResponse) || {};
+  const formsGroupId = pushResp.FormsGroupID || null;
+  return {
+    ok: true,
+    step: 'push_to_image_repository',
+    status: res.status,
+    formsGroupId,
+    shipmentDateAndTime: shipDateStr,
+    json,
+    raw: text,
+    request: reqBody,
+  };
+}
+
+// Upload customs document (Commercial Invoice / Packing Slip / PVA Auth) post-shipment:
+// Step 1: Upload file to UPS Forms History (/api/paperlessdocuments/v2/upload) -> DocumentID
+// Step 2: Link DocumentID to existing live 1Z shipment (/api/paperlessdocuments/v2/image PushToImageRepositoryRequest)
+async function uploadPaperlessDocument({ trackingNumber, trackingNumbers, shipmentId, shipmentCreatedAt, documentType, fileName, base64Content, format }) {
+  const tk = await token();
+  if (!tk) return { ok: false, error: 'UPS credentials not configured' };
+
+  const rawDocType = String(documentType || '002').trim();
+  // Map UI '004' (Packing Slip) to official UPS Paperless code '010' (Packing List); '002' = Commercial Invoice, '001' = Authorization Form
+  const upsDocType = rawDocType === '004' ? '010' : rawDocType;
+  const cleanFmt = String(format || 'pdf').toLowerCase() === 'jpeg' ? 'jpg' : String(format || 'pdf').toLowerCase();
+
+  try {
+    // STEP 1: Upload document to UPS Paperless Forms History
+    const uploadRes = await preUploadPaperlessFile({
+      tk,
+      base64Content,
+      format: cleanFmt,
+      documentType: upsDocType,
+      fileName: fileName || (upsDocType === '002' ? 'Commercial_Invoice' : (upsDocType === '010' ? 'Packing_List' : 'Customs_Authorization')),
+    });
+
+    if (!uploadRes.ok || !uploadRes.documentId) {
+      let cleanErr = uploadRes.error || 'UPS rejected file upload in Step 1 (/paperlessdocuments/v2/upload)';
+      if (uploadRes.json && uploadRes.json.response && uploadRes.json.response.errors) {
+        cleanErr = uploadRes.json.response.errors.map(e => (e.code ? `[${e.code}] ` : '') + (e.message || '')).join('; ');
+      }
+      return {
+        ok: false,
+        step: 'upload_to_forms_history',
+        status: uploadRes.status || 400,
+        error: cleanErr,
+        raw: uploadRes.error,
+      };
+    }
+
+    // STEP 2: Push DocumentID to UPS Customs Brokerage Image Repository against the ShipmentIdentifier & TrackingNumber(s)
+    const allTrks = Array.isArray(trackingNumbers) && trackingNumbers.length
+      ? trackingNumbers
+      : [trackingNumber].filter(Boolean);
+
+    const pushRes = await pushDocumentToImageRepository({
+      tk,
+      documentIds: [uploadRes.documentId],
+      shipmentId: shipmentId || trackingNumber,
+      trackingNumbers: allTrks,
+      shipmentCreatedAt,
+    });
+
+    if (!pushRes.ok) {
+      return {
+        ok: false,
+        step: 'push_to_image_repository',
+        documentId: uploadRes.documentId,
+        status: pushRes.status || 400,
+        error: pushRes.error || 'Document uploaded to Forms History (' + uploadRes.documentId + '), but Step 2 PushToImageRepository failed.',
+        raw: pushRes.raw,
+        pushRequest: pushRes.request,
+      };
+    }
+
+    return {
+      ok: true,
+      documentId: uploadRes.documentId,
+      formsGroupId: pushRes.formsGroupId,
+      documentType: upsDocType,
+      shipmentIdentifier: String(shipmentId || trackingNumber || ''),
+      trackingNumbers: allTrks,
+      shipmentDateAndTime: pushRes.shipmentDateAndTime,
+      json: {
+        upload: { documentId: uploadRes.documentId },
+        push: pushRes.json,
+      },
+    };
   } catch (err) {
     return { ok: false, error: err.message };
   }

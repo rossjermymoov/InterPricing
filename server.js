@@ -2952,43 +2952,102 @@ app.post('/api/shipments/:id/documents', async (req, res) => {
       return res.status(403).json({ ok: false, error: 'Unauthorized: shipment does not belong to this card token.' });
     }
 
-    const docType = documentType || '002'; // 002 = Commercial Invoice, 004 = Packing List
+    const docType = documentType || '002'; // 002 = Commercial Invoice, 004/010 = Packing List, 001 = Auth Form
     const docFmt = (format || 'PDF').toUpperCase();
 
-    // 1. Transmit to UPS Paperless Document API if tracking number exists
-    let upsDocResult = { ok: true };
-    if (shipment.tracking_number) {
-      upsDocResult = await ups.uploadPaperlessDocument({
-        trackingNumber: shipment.tracking_number,
-        documentType: docType,
-        base64Content: base64,
-        format: docFmt,
+    if (!shipment.tracking_number) {
+      return res.status(400).json({ ok: false, error: 'Cannot push document to UPS Paperless Trade: shipment has no UPS 1Z tracking number.' });
+    }
+
+    // Collect all parcel 1Z tracking numbers in this consignment (multi-piece safe)
+    const rawPkgs = typeof shipment.packages === 'string'
+      ? (() => { try { return JSON.parse(shipment.packages); } catch (_) { return []; } })()
+      : (Array.isArray(shipment.packages) ? shipment.packages : []);
+    const allTrackingNumbers = [...new Set([
+      shipment.tracking_number,
+      ...rawPkgs.map(p => p && (p.trackingNumber || p.TrackingNumber)).filter(Boolean),
+    ])];
+
+    // 1. Transmit to UPS Paperless Document API (Step 1: /upload -> DocumentID, Step 2: /image PushToImageRepository)
+    const upsDocResult = await ups.uploadPaperlessDocument({
+      trackingNumber: shipment.tracking_number,
+      trackingNumbers: allTrackingNumbers,
+      shipmentId: shipment.shipment_id || shipment.tracking_number,
+      shipmentCreatedAt: shipment.created_at,
+      documentType: docType,
+      fileName: fileName || (docType === '002' ? 'Commercial_Invoice' : (docType === '001' ? 'PVA_Authorization' : 'Packing_Slip')),
+      base64Content: base64,
+      format: docFmt,
+    });
+
+    console.log('[PAPERLESS-POST-UPLOAD]', JSON.stringify({
+      trackingNumber: shipment.tracking_number,
+      shipmentId: shipment.shipment_id || shipment.tracking_number,
+      docType,
+      fileName,
+      ok: upsDocResult.ok,
+      step: upsDocResult.step || 'completed',
+      documentId: upsDocResult.documentId || null,
+      formsGroupId: upsDocResult.formsGroupId || null,
+      error: upsDocResult.error || null,
+    }));
+
+    // Strictly fail if UPS rejected either Step 1 (/upload) or Step 2 (/image PushToImageRepository) — never show a false-positive green success!
+    if (!upsDocResult.ok) {
+      return res.status(400).json({
+        ok: false,
+        upsPaperless: false,
+        step: upsDocResult.step || null,
+        documentId: upsDocResult.documentId || null,
+        error: 'UPS Paperless Trade rejected the document upload: ' + (upsDocResult.error || 'Unknown UPS error'),
       });
     }
 
-    // 2. Update local database record
+    // 2. Update local database record with confirmed UPS DocumentID & FormsGroupID
     let updatedShipment = null;
     if (db.hasDb) {
-      const existingDocs = (typeof shipment.documents_attached === 'object' && shipment.documents_attached) ? shipment.documents_attached : {};
+      const existingDocs = typeof shipment.documents_attached === 'string'
+        ? (() => { try { return JSON.parse(shipment.documents_attached); } catch (_) { return {}; } })()
+        : ((typeof shipment.documents_attached === 'object' && shipment.documents_attached) ? shipment.documents_attached : {});
+      const prevUploads = Array.isArray(existingDocs.paperlessHistory) ? existingDocs.paperlessHistory : [];
+      const uploadRecord = {
+        documentType: docType,
+        upsDocumentType: upsDocResult.documentType,
+        fileName: fileName || 'Document.' + docFmt.toLowerCase(),
+        documentId: upsDocResult.documentId,
+        formsGroupId: upsDocResult.formsGroupId || null,
+        trackingNumbers: allTrackingNumbers,
+        pushedAt: new Date().toISOString(),
+      };
       const updatedDocs = {
         ...existingDocs,
         invoice: docType === '002' ? true : existingDocs.invoice,
-        packingSlip: docType === '004' ? true : existingDocs.packingSlip,
+        packingSlip: (docType === '004' || docType === '010') ? true : existingDocs.packingSlip,
+        pvaAuthLetter: docType === '001' ? true : existingDocs.pvaAuthLetter,
         invoiceFileName: docType === '002' ? (fileName || 'Commercial_Invoice.pdf') : existingDocs.invoiceFileName,
-        packingSlipFileName: docType === '004' ? (fileName || 'Packing_Slip.pdf') : existingDocs.packingSlipFileName,
+        packingSlipFileName: (docType === '004' || docType === '010') ? (fileName || 'Packing_Slip.pdf') : existingDocs.packingSlipFileName,
+        lastUpsDocumentId: upsDocResult.documentId,
+        lastUpsFormsGroupId: upsDocResult.formsGroupId || null,
+        paperlessHistory: [uploadRecord, ...prevUploads].slice(0, 20),
         uploadedAt: new Date().toISOString(),
       };
       updatedShipment = await db.updateShipmentDocuments(shipment.id || id, updatedDocs);
     }
 
+    const labelMap = {
+      '002': 'Commercial Invoice',
+      '004': 'Packing List',
+      '010': 'Packing List',
+      '001': 'PVA / Customs Authorization Letter',
+    };
     res.json({
       ok: true,
-      upsPaperless: upsDocResult.ok,
-      upsNotice: upsDocResult.ok ? null : upsDocResult.error,
+      upsPaperless: true,
+      documentId: upsDocResult.documentId,
+      formsGroupId: upsDocResult.formsGroupId || null,
+      trackingNumbers: allTrackingNumbers,
       shipment: updatedShipment || shipment,
-      message: docType === '002'
-        ? 'Commercial Invoice uploaded & attached to shipment successfully.'
-        : 'Packing List uploaded & attached to shipment successfully.',
+      message: `${labelMap[docType] || 'Document'} uploaded & linked to UPS Paperless Image Repository (Document ID: ${upsDocResult.documentId}).`,
     });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
