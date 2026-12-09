@@ -2284,7 +2284,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 }
 </style>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css"/>
-<link rel="stylesheet" href="/css/moov-theme.css"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=6"/>
 <script src="/vendor/leaflet/leaflet.js"></script>
 </head>
 <body class="mp-shell-body">
@@ -2343,7 +2343,6 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
       </div>
 
       <div class="mp-topbar-right">
-        <button type="button" class="mp-pill-mint" onclick="setView('rates')">Get a Quote</button>
         <span id="title" style="display:none"></span>
       </div>
     </header>
@@ -3443,8 +3442,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
         </button>
       </div>
       <div class="mp-page-hero-right">
-        <div class="mp-search-pill" style="background:rgba(15,20,32,0.88);border:1.25px solid rgba(29,251,157,0.65);min-width:250px">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <div class="mp-search-pill" style="min-width:265px">
+          <img src="/images/figma/icon-search.svg" alt="" width="15" height="15"/>
           <input type="text" id="custBookingsSearch" placeholder="Filter by tracking, ref, customer or postcode…" oninput="filterCustomerBookings(this.value)"/>
         </div>
         <span id="bookingSearchCount" style="font-size:12px;color:#cbd5e1;white-space:nowrap"></span>
@@ -4598,8 +4597,8 @@ function calc() {
   const dn = $('dimNote');
   if (pkgInfo.anyVol && chg > actual + 1e-9 && chg > 0) {
     dn.style.display = 'block';
-    dn.innerHTML = '<span class="big"><span class="ic">!</span>Priced on volumetric (dimensional) weight</span>'
-      + 'This shipment is charged on its <b>size</b>, not its actual weight alone. Total volumetric/chargeable weight across ' + totalParcels + ' parcel' + (totalParcels === 1 ? '' : 's') + ' (divisor ' + (RC.divisor || 5000) + ') = <b>' + chg.toFixed(2) + ' kg</b> (actual weight: ' + actual.toFixed(2) + ' kg).';
+    dn.innerHTML = '<div class="big" style="margin-bottom:4px">Priced on volumetric (dimensional) weight</div>'
+      + '<div>This shipment is charged on its <b>size</b>, not its actual weight alone. Total volumetric/chargeable weight across ' + totalParcels + ' parcel' + (totalParcels === 1 ? '' : 's') + ' (divisor ' + (RC.divisor || 5000) + ') = <b>' + chg.toFixed(2) + ' kg</b> (actual weight: ' + actual.toFixed(2) + ' kg).</div>';
   } else {
     dn.style.display = 'none';
   }
@@ -9805,8 +9804,9 @@ async function boot() {
   const custTitle = RC.customer || RC.title || 'International Rate Card';
   $('title').textContent = custTitle;
   if ($('mpWelcomeText')) {
-    const firstPerson = (RC.contactName || RC.contact || custTitle).split(/\s+/)[0];
-    $('mpWelcomeText').textContent = 'Welcome, ' + (RC.contactName || custTitle);
+    const rawGreetingName = (RC.contactName || custTitle || '').trim();
+    const isGenericName = !rawGreetingName || /^standard customer$/i.test(rawGreetingName) || /^international rate card$/i.test(rawGreetingName);
+    $('mpWelcomeText').textContent = isGenericName ? 'Welcome' : ('Welcome, ' + rawGreetingName);
   }
   const updateMpClock = () => {
     const now = new Date();
