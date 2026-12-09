@@ -2284,7 +2284,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 }
 </style>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css"/>
-<link rel="stylesheet" href="/css/moov-theme.css?v=6"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=9"/>
 <script src="/vendor/leaflet/leaflet.js"></script>
 </head>
 <body class="mp-shell-body">
@@ -2688,10 +2688,6 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               <h2>Get a Quote</h2>
               <span class="calc-sub">Enter destination, dimensions and weight to compare live door-to-door rates</span>
             </div>
-            <div style="display:flex;align-items:center;gap:6px">
-              <span class="mp-tag mp-tag-purple">UPS</span>
-              <span class="mp-tag mp-tag-teal">DPD</span>
-            </div>
           </div>
 
           <div class="calc-grid">
@@ -2703,33 +2699,15 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               </div>
             </div>
             <div class="f postcode">
-              <label>
-                Postcode <span class="pcopt">optional</span>
-                <span class="tip-wrap" tabindex="0">
-                  <span class="tip-icon">?</span>
-                  <span class="tip-bubble">If you enter a postcode, we will give you a more accurate cost for services where a postcode remote area surcharge exists.</span>
-                </span>
-              </label>
+              <label>Postcode <span class="pcopt">optional</span></label>
               <input id="pc" type="text" autocomplete="off" placeholder="Optional postcode"/>
             </div>
             <div class="f small">
-              <label id="vlab">
-                <span id="vlabText">Value (£)</span>
-                <span class="tip-wrap" tabindex="0">
-                  <span class="tip-icon">?</span>
-                  <span class="tip-bubble">The goods value is used across all international destinations to calculate applicable duties, taxes, customs clearance fees, and disbursement surcharges. Maximum package value for UPS Worldwide Economy (DDP &amp; DDU) is $400 USD (or local currency equivalent: £300 / €360).</span>
-                </span>
-              </label>
+              <label id="vlab"><span id="vlabText">Value (£)</span></label>
               <input id="V" type="number" min="0" step="1" value="0"/>
             </div>
             <div class="f small">
-              <label>
-                SKUs
-                <span class="tip-wrap" tabindex="0">
-                  <span class="tip-icon">?</span>
-                  <span class="tip-bubble">For Europe, the number of SKUs affects the number of €3 surcharges that you'll pay. For international orders, it will affect the number of free included HS codes you get before the courier charges extras.</span>
-                </span>
-              </label>
+              <label>SKUs</label>
               <input id="SK" type="number" min="1" step="1" value="1"/>
             </div>
           </div>
@@ -2806,29 +2784,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
         <footer class="foot" id="foot"></footer>
       </main>
 
-      <!-- On-Demand Drop Shops Right-Hand Drawer (380px Width) -->
-      <aside class="drop-sidebar" id="dropSidebar" style="display:none">
-        <div class="drop-panel-inner">
-          <div class="drop-panel-head" id="dropPanelHead">
-            <div class="dph-left">
-              <div id="dropCarrierLogo"></div>
-              <div>
-                <div class="dph-title" id="dropCarrierTitle">Drop-off Points</div>
-                <div class="dph-sub" id="dropCarrierSub">Nearest drop locations</div>
-              </div>
-            </div>
-            <div class="dph-right">
-              <span class="drop-count-badge" id="dropCount">0</span>
-              <button type="button" class="drop-close-btn" id="closeDropSidebar" title="Close drop-off points">&times;</button>
-            </div>
-          </div>
-          <div style="padding:10px 16px;background:var(--card);border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center">
-            <input type="text" id="dropSearchPc" placeholder="Enter UK postcode…" style="flex:1;padding:6px 10px;font-size:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:4px"/>
-            <button type="button" id="dropSearchBtn" class="btn" style="padding:6px 12px;font-size:12px">Search</button>
-          </div>
-          <div class="drop-panel-body" id="dropBody"></div>
-        </div>
-      </aside>
+      <aside class="drop-sidebar" id="dropSidebar" style="display:none !important"></aside>
     </div>
   </div>
 
@@ -2897,8 +2853,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               <div class="f"><label>Postcode</label><input id="ir_postcode"/></div>
               <div class="f"><label>Phone</label><input id="ir_phone"/></div>
               <div class="f span2"><label>Email</label><input id="ir_email"/></div>
-              <div class="f"><label>UK EORI Number <span style="color:#b91c1c;font-weight:800">*</span></label><input id="ir_eori" placeholder="e.g. GB123456789000" maxlength="18" style="font-family:monospace;font-weight:700"/></div>
-              <div class="f"><label>UK VAT Number <span style="font-size:10px;color:#059669;font-weight:800">(PVA)</span></label><input id="ir_vat" placeholder="e.g. GB123456789" maxlength="15" style="font-family:monospace;font-weight:700"/></div>
+              <div class="f"><label>UK EORI Number <span style="color:#1DFB9D;font-weight:800">*</span></label><input id="ir_eori" placeholder="e.g. GB123456789000" maxlength="18" style="font-family:monospace;font-weight:700"/></div>
+              <div class="f"><label>UK VAT Number</label><input id="ir_vat" placeholder="e.g. GB123456789" maxlength="15" style="font-family:monospace;font-weight:700"/></div>
             </div>
           </div>
         </div>
@@ -2913,35 +2869,29 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           </div>
           <div class="isum" id="isummary" style="margin:0;font-size:13px;font-weight:700"></div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:16px 24px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--mv-hairline-2);align-items:flex-start">
-          <div class="f" style="flex:1.2 1 240px;max-width:320px">
-            <label>
-              Goods value for customs <span style="color:#b91c1c;font-weight:800">*</span>
-              <span class="tip-wrap" tabindex="0">
-                <span class="tip-icon">?</span>
-                <span class="tip-bubble">Required for UK customs declaration, Commercial Invoice, and duty/VAT assessment. This declaration is strictly for customs and does not affect courier carriage insurance.</span>
-              </span>
-            </label>
+        <div style="display:flex;flex-wrap:wrap;gap:16px 24px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(223,224,235,0.14);align-items:flex-start">
+          <div class="f" style="flex:1.35 1 285px;max-width:360px">
+            <label>Goods value for customs <span style="color:#1DFB9D;font-weight:800">*</span></label>
             <div style="display:flex;gap:8px;align-items:center">
-              <select id="igoodsCurrency" style="width:94px;flex:0 0 94px;font-weight:700" title="Customs currency">
+              <select id="igoodsCurrency" style="width:142px;flex:0 0 142px;font-weight:700" title="Customs currency">
                 <option value="EUR" selected>EUR (€)</option>
                 <option value="GBP">GBP (£)</option>
                 <option value="USD">USD ($)</option>
               </select>
               <input id="igoods" type="number" min="0.01" step="any" placeholder="e.g. 250.00" style="flex:1;min-width:0"/>
             </div>
-            <span class="fhint" style="font-size:10px;color:var(--mv-ink-55);margin-top:3px">Required for customs clearance &amp; invoice (not insurance)</span>
+            <span class="fhint" style="font-size:10.5px;color:#9FA2B4;margin-top:4px">Required for customs clearance &amp; invoice (not insurance)</span>
           </div>
-          <div class="f" style="flex:1 1 180px;max-width:230px"><label>HS / tariff lines</label><input id="ihslines" type="number" min="0" step="1" value="5" placeholder="e.g. 5"/><span class="fhint" style="font-size:10px;color:var(--mv-ink-55);margin-top:3px">First 5 free, £2.95 each after</span></div>
-          <div style="flex:2 1 320px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:11px 14px">
-            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:0">
-              <input type="checkbox" id="iq_use_pva" style="width:17px;height:17px;margin-top:2px;accent-color:#059669;flex-shrink:0"/>
+          <div class="f" style="flex:1 1 170px;max-width:220px"><label>HS / tariff lines</label><input id="ihslines" type="number" min="0" step="1" value="5" placeholder="e.g. 5"/><span class="fhint" style="font-size:10.5px;color:#9FA2B4;margin-top:4px">First 5 free, £2.95 each after</span></div>
+          <div class="mp-duty-option-card" style="flex:2 1 320px;margin:0">
+            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:0;width:100%">
+              <input type="checkbox" id="iq_use_pva" style="width:17px;height:17px;margin-top:2px;accent-color:#1DFB9D;flex-shrink:0"/>
               <div>
-                <div style="font-size:12.5px;font-weight:800;color:#065f46;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                  <span>🇬🇧 Defer Import VAT to Customer's PVA Account</span>
-                  <span style="font-size:10.5px;background:#d1fae5;color:#065f46;padding:1px 6px;border-radius:4px;border:1px solid #6ee7b7">DAP · HMRC CDS Code G</span>
+                <div style="font-size:13px;font-weight:700;color:#FDFFFF;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span>Defer Import VAT to Customer's PVA Account</span>
+                  <span class="mp-tag mp-tag-teal">DAP · HMRC CDS Code G</span>
                 </div>
-                <div style="font-size:11.5px;color:#047857;margin-top:3px;line-height:1.4">
+                <div style="font-size:11.5px;color:#DFE0EB;margin-top:4px;line-height:1.45">
                   Postpones 20% UK Import VAT onto the customer's monthly HMRC PVA statement (£0 VAT billed upfront). Uses the UK Company Name, EORI &amp; VAT entered under <b>Receiver</b> above when booking.
                 </div>
               </div>
@@ -3526,7 +3476,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               </label>
               <span class="mp-tag mp-tag-teal">Customs Declaration</span>
             </div>
-            <div style="display:grid;grid-template-columns:125px 1fr;gap:10px">
+            <div style="display:grid;grid-template-columns:144px 1fr;gap:10px">
               <select id="ibCurrency">
                 <option value="EUR" selected>EUR (€)</option>
                 <option value="GBP">GBP (£)</option>
@@ -3886,18 +3836,18 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
     </div>
   </div>
 
-  <!-- Live Tracking & POD Modal -->
-  <div id="trackingModal" class="modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(17,24,39,0.7);z-index:220;align-items:center;justify-content:center;padding:16px;overflow-y:auto">
-    <div style="background:#fff;border-radius:14px;width:100%;max-width:680px;max-height:92vh;overflow-y:auto;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);position:relative">
-      <div style="padding:18px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:10">
+  <!-- Live Tracking & POD Modal (Figma Dark Tracking Info Card) -->
+  <div id="trackingModal" class="modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(11,14,24,0.80);backdrop-filter:blur(5px);z-index:220;align-items:center;justify-content:center;padding:16px;overflow-y:auto">
+    <div class="mp-dark-card" style="width:100%;max-width:780px;max-height:92vh;overflow-y:auto;padding:0;position:relative">
+      <div class="mp-modal-header" style="padding:18px 24px;border-bottom:1px solid rgba(29,251,157,0.25);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#171B2D;z-index:10">
         <div>
-          <h2 style="margin:0;font-size:18px;font-weight:800;color:var(--ink)" id="tmModalTitle">Live Parcel Tracking &amp; Delivery Status</h2>
-          <div style="font-size:12.5px;color:var(--muted);margin-top:2px" id="tmModalSub">UPS Courier Live Telemetry</div>
+          <h2 style="margin:0;font-size:18px;font-weight:700;color:#FDFFFF" id="tmModalTitle">Tracking Details</h2>
+          <div style="font-size:12px;color:#9FA2B4;margin-top:2px" id="tmModalSub">Live consignment milestones &amp; scan activity log</div>
         </div>
-        <button type="button" id="closeTrackModal" style="background:none;border:none;font-size:24px;cursor:pointer;color:var(--muted);line-height:1">&times;</button>
+        <button type="button" id="closeTrackModal" class="mp-modal-close" style="background:rgba(253,255,255,0.12);border:1px solid rgba(29,251,157,0.4);border-radius:50%;width:30px;height:30px;font-size:18px;cursor:pointer;color:#FDFFFF;display:inline-flex;align-items:center;justify-content:center;line-height:1">&times;</button>
       </div>
-      <div id="tmBody" style="padding:22px">
-        <div style="padding:32px;text-align:center;color:var(--muted)">Fetching live tracking telemetry from UPS…</div>
+      <div id="tmBody" style="padding:22px 24px;color:#FDFFFF">
+        <div style="padding:32px;text-align:center;color:#9FA2B4">Fetching tracking milestones…</div>
       </div>
     </div>
   </div>
@@ -4762,10 +4712,9 @@ function calc() {
       <tr>
         <th style="width:140px">Courier</th>
         <th>Service</th>
-        <th style="width:175px">Delivery Time</th>
-        <th style="width:160px">Breakdown</th>
-        <th style="width:130px">Price</th>
-        <th style="width:155px">Drop-Off</th>
+        <th style="width:185px">Delivery Time</th>
+        <th style="width:170px">Breakdown</th>
+        <th style="width:145px">Price</th>
       </tr>
     </thead>
   `;
@@ -4790,7 +4739,7 @@ function calc() {
     if (loading) {
       const trLoad = document.createElement('tr');
       trLoad.className = 'mp-lq-row';
-      trLoad.innerHTML = `<td colspan="6" style="padding:18px;color:#64748B;font-weight:600">Fetching live UPS tariff rates…</td>`;
+      trLoad.innerHTML = `<td colspan="5" style="padding:18px;color:#64748B;font-weight:600">Fetching live UPS tariff rates…</td>`;
       lqBody.appendChild(trLoad);
       return;
     }
@@ -4840,7 +4789,6 @@ function calc() {
       }
     }
 
-    const dropBtnText = (activeDropCarrier === carr) ? 'Hide Drop Shops' : 'Drop Shops';
     const brkId = 'lqBrk_' + rowIdx;
 
     const tr = document.createElement('tr');
@@ -4859,16 +4807,13 @@ function calc() {
         </button>
       </td>
       <td><div class="mp-lq-price">${money(total)}</div></td>
-      <td>
-        <button type="button" class="mp-lq-book-btn btn-drop-finder" data-carrier="${esc(carr)}">${dropBtnText}</button>
-      </td>
     `;
     const trBrk = document.createElement('tr');
     trBrk.className = 'mp-lq-brk-drawer';
     trBrk.id = brkId;
     trBrk.style.display = 'none';
     trBrk.innerHTML = `
-      <td colspan="6">
+      <td colspan="5">
         <div class="mp-lq-brk-grid">${brkChips.join('')}</div>
         ${dpdTermNote}
       </td>
@@ -4881,13 +4826,6 @@ function calc() {
     btn.addEventListener('click', () => {
       const dr = $(btn.dataset.brk);
       if (dr) dr.style.display = dr.style.display === 'none' ? 'table-row' : 'none';
-    });
-  });
-
-  // Wire drop shop buttons
-  box.querySelectorAll('.btn-drop-finder').forEach(btn => {
-    btn.addEventListener('click', () => {
-      toggleDropShop(btn.dataset.carrier);
     });
   });
 
@@ -8007,45 +7945,78 @@ function filterCustomerBookings(query) {
 }
 
 const STAGES = [
-  { name: 'Collected', desc: 'Supplier Pickup' },
-  { name: 'In Transit', desc: 'Origin Transit' },
-  { name: 'At Hub', desc: 'Export Hub' },
-  { name: 'In Transit', desc: 'Cross-Border' },
-  { name: 'At Depot', desc: 'UK Depot' },
-  { name: 'Out for Delivery', desc: 'Local Driver' },
-  { name: 'Delivered', desc: 'Signed' },
+  { name: 'Booked', desc: 'Label Ready', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' },
+  { name: 'Collected', desc: 'Driver Pickup', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>' },
+  { name: 'Origin Hub', desc: 'Export Sort', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>' },
+  { name: 'In Transit', desc: 'Network Linehaul', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>' },
+  { name: 'Local Depot', desc: 'Arrival Scan', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' },
+  { name: 'Out for Delivery', desc: 'With Courier', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' },
+  { name: 'Delivered', desc: 'Signed', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' },
 ];
 
+function renderMoovNinjaSvg() {
+  return `<svg viewBox="0 0 44 48" width="40" height="44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="22" cy="44.5" rx="11" ry="2.5" fill="rgba(29,251,157,0.32)"/>
+    <path d="M9 14.5C6.5 13 3.5 14 2 16.5C4.8 16.8 7 16.2 9.2 17" stroke="#1DFB9D" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M8.5 17.5C5.8 17.2 3.8 18.8 2.8 21C5.4 20.6 7.3 19.6 9.2 19.4" stroke="#1DFB9D" stroke-width="2" stroke-linecap="round"/>
+    <path d="M16 30L13 39.5" stroke="#171B2D" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M16 30L13 39.5" stroke="#FDFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M27 30L31 38.5" stroke="#171B2D" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M27 30L31 38.5" stroke="#FDFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="14" y="21" width="16" height="11.5" rx="5.5" fill="#232942" stroke="#1DFB9D" stroke-width="1.6"/>
+    <path d="M15 26.5H29" stroke="#1DFB9D" stroke-width="1.8"/>
+    <circle cx="22" cy="14" r="10.5" fill="#232942" stroke="#1DFB9D" stroke-width="1.8"/>
+    <path d="M11.8 11.8H32.2" stroke="#1DFB9D" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="14.5" y="12.5" width="15" height="5.6" rx="2.8" fill="#0F1322"/>
+    <circle cx="19" cy="15.3" r="1.5" fill="#1DFB9D"/>
+    <circle cx="25.5" cy="15.3" r="1.5" fill="#1DFB9D"/>
+  </svg>`;
+}
+
 function renderStages(stageIdx, stageInfo) {
-  const pPct = stageIdx === 0 ? 0 : Math.min(100, Math.round(((stageIdx - 1) / 6) * 100));
+  const effStage = Math.max(1, Math.min(7, Number(stageIdx) || 1));
+  const pPct = Math.min(100, Math.round(((effStage - 1) / 6) * 100));
+  const fillWidth = pPct === 0 ? '4%' : (pPct + '%');
   const sTimestamps = (stageInfo && stageInfo.stageTimestamps) || {};
   return `
-    <div class="moov-timeline-track">
-      <div class="moov-timeline-progress" style="width: ${pPct}%"></div>
-    </div>
-    <div class="moov-timeline-nodes">
-      ${STAGES.map((st, i) => {
-        const stNum = i + 1;
-        const isDone = stNum < stageIdx;
-        const isCurrent = stNum === stageIdx;
-        const cls = isDone ? 'done' : (isCurrent ? 'current' : 'pending');
-        const stData = sTimestamps[stNum] || null;
-        let subText = st.desc;
-        if (stData && (stData.timestamp || stData.location)) {
-          subText = `<div style="font-weight:800;color:var(--ink);font-size:11px">${esc(stData.shortTimestamp || stData.timestamp || '')}</div><div style="font-size:10.5px;color:var(--muted)">📍 ${esc(stData.location || st.desc)}</div>`;
-        } else if (isCurrent && stageInfo && stageInfo.lastLocation) {
-          subText = `<div style="font-weight:800;color:var(--brand);font-size:11px">In Progress</div><div style="font-size:10.5px;color:var(--muted)">📍 ${esc(stageInfo.lastLocation)}</div>`;
-        }
-        return `
-          <div class="moov-timeline-node ${cls}">
-            <div class="moov-timeline-dot">
-              ${isDone ? '✓' : stNum}
+    <div class="mp-nt-stage-area">
+      <div class="mp-nt-icons-row">
+        ${STAGES.map((st, i) => {
+          const stNum = i + 1;
+          const cls = stNum < effStage ? 'done' : (stNum === effStage ? 'current' : 'pending');
+          return `<div class="mp-nt-icon-slot ${cls}">${st.icon}</div>`;
+        }).join('')}
+      </div>
+      <div class="mp-nt-bar-outer">
+        <div class="mp-nt-bar-fill" style="width:${fillWidth}"></div>
+        <div class="mp-nt-ninja-runner" style="left:${pPct}%" title="Current stage: ${esc(STAGES[effStage - 1].name)}">
+          ${renderMoovNinjaSvg()}
+        </div>
+      </div>
+      <div class="mp-nt-nodes-row">
+        ${STAGES.map((st, i) => {
+          const stNum = i + 1;
+          const isDone = stNum < effStage;
+          const isCurrent = stNum === effStage;
+          const cls = isDone ? 'done' : (isCurrent ? 'current' : 'pending');
+          const stData = sTimestamps[stNum] || null;
+          let subText = esc(st.desc);
+          if (stData && (stData.shortTimestamp || stData.timestamp || stData.location)) {
+            const ts = esc(stData.shortTimestamp || stData.timestamp || '');
+            const loc = stData.location ? esc(stData.location) : '';
+            subText = [ts, loc].filter(Boolean).join('<br/>');
+          } else if (isCurrent && stageInfo && stageInfo.lastLocation) {
+            subText = esc(stageInfo.lastLocation);
+          }
+          return `
+            <div class="mp-nt-node ${cls}">
+              <div class="mp-nt-dot"></div>
+              <div class="mp-nt-node-title">${st.name}</div>
+              <div class="mp-nt-node-sub">${subText}</div>
             </div>
-            <div class="moov-timeline-title">${st.name}</div>
-            <div class="moov-timeline-sub">${subText}</div>
-          </div>
-        `;
-      }).join('')}
+          `;
+        }).join('')}
+      </div>
     </div>
   `;
 }
@@ -8221,6 +8192,9 @@ function renderCustomerBookings(shipments) {
     const carrierRaw = String(x.carrier || (String(x.service_name || '').toLowerCase().includes('dpd') ? 'DPD' : (isSameday ? 'MOOV' : 'UPS'))).toUpperCase();
     const carrierLogoSrc = carrierRaw === 'DPD' ? '/images/logos/dpd.svg' : (carrierRaw === 'DHL' ? '/images/logos/dhl.svg' : (isSameday ? '/images/vehicles/van-swb.svg' : '/images/logos/ups.svg'));
 
+    const hasLabelGraphic = Boolean(x.label_base64 || pkgs.some(p => p.labelGraphic));
+    const isDriverPickup = Boolean(x.prn || (docs && docs.driverBringsLabel) || (docs && docs.returnServiceType === 'driver_brings_label') || (isReturn && !hasLabelGraphic));
+
     // Build sleek 2x2 Orders-style Tags (#6d5cae purple & #2b7a98 teal)
     const tagsArr = [];
     if (isSameday) tagsArr.push(['Same-Day', 'mp-tag-purple']);
@@ -8232,7 +8206,7 @@ function renderCustomerBookings(shipments) {
     else if (hasDocs) tagsArr.push(['Paperless EDI', 'mp-tag-teal']);
     else if (isSameday) tagsArr.push([esc(x.van_size || 'Dedicated'), 'mp-tag-teal']);
 
-    if (x.prn) tagsArr.push(['PRN Active', 'mp-tag-teal']);
+    if (x.prn || isDriverPickup) tagsArr.push(['Collection Booked', 'mp-tag-teal']);
     if (x.is_verified) tagsArr.push(['Verified', 'mp-tag-emerald']);
     const tagsHtml = '<div class="mp-tags-grid">' + tagsArr.slice(0, 4).map(([t, c]) => `<span class="mp-tag ${c}">${t}</span>`).join('') + '</div>';
 
@@ -8308,20 +8282,19 @@ function renderCustomerBookings(shipments) {
       return;
     }
 
-    const hasLabelGraphic = Boolean(x.label_base64 || pkgs.some(p => p.labelGraphic));
-    const isDriverPickup = Boolean(x.prn || (docs && docs.driverBringsLabel) || (docs && docs.returnServiceType === 'driver_brings_label') || (isReturn && !hasLabelGraphic));
+    const collectionStatusHtml = (x.prn || isDriverPickup)
+      ? `<span style="display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:9999px" title="${x.prn ? ('Pickup Reference: ' + esc(x.prn)) : 'Courier Collection Scheduled'}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span>Collection Booked</span>
+        </span>`
+      : `<span style="display:inline-flex;align-items:center;gap:5px;color:#64748b;font-size:11.5px;font-weight:600">Drop-off / No Collection</span>`;
 
-    const prnBadge = x.prn
-      ? ('<div class="prn-moov-badge" style="border-radius:9999px"><span class="prn-dot"></span><span>PRN: <b>' + esc(x.prn) + '</b></span></div>')
-      : (isDriverPickup
-        ? '<div class="prn-moov-badge" style="border-radius:9999px;background:#ecfdf5;border-color:#a7f3d0;color:#065f46"><span class="prn-dot" style="background:#059669"></span><span>UPS Returns Plus (Driver Brings Label)</span></div>'
-        : '<span class="prn-moov-none">No collection PRN</span>');
-
-    const trackLink = x.tracking_number
-      ? ('<a href="https://www.ups.com/track?tracknum=' + encodeURIComponent(x.tracking_number) + '" target="_blank" rel="noopener" style="font-family:monospace;font-size:13px;font-weight:700;color:#0f172a;text-decoration:none;display:inline-flex;align-items:center;gap:4px">' + esc(x.tracking_number) + ' ↗</a>')
-      : '—';
-
-    let currentStageIdx = (x.status === 'delivered') ? 7 : (x.status === 'in_transit' ? 3 : (x.status === 'collected' ? 1 : 0));
+    let currentStageIdx = stRaw === 'delivered' ? 7
+      : (stRaw === 'outfordelivery' ? 6
+      : (stRaw === 'atdepot' ? 5
+      : (stRaw === 'intransit' || stRaw === 'transit' ? 4
+      : (stRaw === 'athub' ? 3
+      : (stRaw === 'collected' ? 2 : 1)))));
 
     const pkgRowsHtml = pkgs.map((p, idx) => {
       const wt = Number(p.weight) || 0;
@@ -8337,14 +8310,14 @@ function renderCustomerBookings(shipments) {
         + '<td style="padding:9px 12px;text-align:left" id="pieceScan_' + x.id + '_' + idx + '"><span style="font-size:11.5px;color:#64748b">' + (isCancelled ? '—' : 'Awaiting scan…') + '</span></td>'
         + '<td style="padding:9px 12px;text-align:center" id="pieceStatus_' + x.id + '_' + idx + '"><span style="font-size:11px;color:#64748b">' + (isCancelled ? 'Cancelled' : 'Ready') + '</span></td>'
         + '<td style="padding:9px 12px;text-align:right;white-space:nowrap;display:flex;gap:6px;justify-content:flex-end">'
-        + (trk ? ('<button type="button" class="btn-micro-pill btn-cust-track-live" data-tracking="' + esc(trk) + '">Track</button>') : '')
+        + (trk ? ('<button type="button" class="btn-micro-pill btn-cust-track-live" data-tracking="' + esc(trk) + '" data-shipid="' + esc(x.id) + '" onclick="event.stopPropagation(); openLiveTrackingModal(this.dataset.tracking, this.dataset.shipid)">Track</button>') : '')
         + (!isDriverPickup && graphic ? ('<button type="button" class="btn-micro-pill btn-print-single" data-img="' + graphic + '">Label</button>') : '')
         + '</td>'
         + '</tr>';
     }).join('');
 
-    const originLabel = isReturn ? 'Returned From (Sender)' : 'Collection (Origin)';
-    const destLabel = isReturn ? 'Delivery (Your Warehouse)' : 'Delivery (Destination)';
+    const originLabel = isReturn ? 'Returned From' : 'Origin';
+    const destLabel = isReturn ? 'Return Warehouse' : 'Destination';
     const originTitle = esc(s.company || s.name || (isReturn ? 'Customer' : 'Supplier'));
     const destTitle = esc(r.company || r.name || 'Warehouse');
 
@@ -8365,7 +8338,7 @@ function renderCustomerBookings(shipments) {
         </td>
         <td style="text-align:center">
           <div><span class="mp-track-link">${esc(x.tracking_number || '—')}</span></div>
-          ${orderRefNum ? `<div class="mp-ref-sub">#${esc(String(orderRefNum).replace(/^#/, ''))}</div>` : (x.prn ? `<div class="mp-ref-sub">PRN ${esc(x.prn)}</div>` : '')}
+          ${orderRefNum ? `<div class="mp-ref-sub">#${esc(String(orderRefNum).replace(/^#/, ''))}</div>` : ''}
         </td>
         <td style="text-align:center;font-weight:600;max-width:165px">${esc(x.service_name || 'Courier Service')}</td>
         <td style="text-align:center;font-weight:500;max-width:175px">${routeDisplay}</td>
@@ -8379,110 +8352,107 @@ function renderCustomerBookings(shipments) {
         </td>
         <td style="text-align:center;font-weight:600;white-space:nowrap">${esc(focusPostcode)}</td>
         <td style="text-align:center">
-          <button type="button" class="mp-kebab-btn" onclick="event.stopPropagation(); toggleShipmentCard('${x.id}')" title="Open labels, docs, pickup &amp; tracking">⋮</button>
+          <button type="button" class="mp-kebab-btn" onclick="event.stopPropagation(); toggleShipmentCard('${x.id}')" title="Open tracking, labels &amp; documents">⋮</button>
         </td>
       </tr>
       <tr class="booking-card-body" id="cardBody_${x.id}" style="display:${allBookingsCollapsed ? 'none' : 'table-row'}">
         <td colspan="13" style="padding:0 !important;background:#f8fafc">
           <div style="padding:18px 24px;border-left:3px solid #1DFB9D">
             ${!isCancelled ? `
-              <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:14px;overflow:hidden">
-                <div class="journey-toggle-bar" onclick="toggleJourneySection('${x.id}', event)" style="padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9">
-                  <div style="display:flex;align-items:center;gap:8px">
-                    <span class="journey-chev" id="jChev_${x.id}" style="font-size:10px;color:#64748b;font-weight:900">▼</span>
-                    <span style="font-size:12px;font-weight:700;color:#0f172a">Live Courier Milestones</span>
-                    <span id="custJourneySub_${x.id}" style="font-size:12px;color:#64748b"></span>
+              <div class="mp-ninja-track-card" style="margin-bottom:14px">
+                <div class="mp-nt-top">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <span style="font-size:14px;font-weight:700;color:#FDFFFF">Tracking Details</span>
+                    <span id="custJourneySub_${x.id}" style="font-size:12px;color:#1DFB9D;font-weight:600"></span>
                   </div>
-                  <button type="button" class="btn-moov-action secondary btn-cust-track-live" data-tracking="${esc(x.tracking_number || '')}" onclick="event.stopPropagation()" style="height:28px;padding:0 12px;font-size:11.5px">
+                  <button type="button" class="mp-pill-dark-mint btn-cust-track-live" data-tracking="${esc(x.tracking_number || x.id)}" data-shipid="${esc(x.id)}" onclick="event.stopPropagation(); openLiveTrackingModal(this.dataset.tracking, this.dataset.shipid)" style="height:30px;padding:0 14px;font-size:11.5px;cursor:pointer">
                     <span>Full Tracking Log</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                   </button>
                 </div>
-                <div id="journeyBody_${x.id}" style="padding:8px 16px 14px">
-                  <div class="moov-timeline-wrap" id="custTimelineWrap_${x.id}">
-                    ${renderStages(currentStageIdx)}
-                  </div>
+                <div class="mp-nt-pills" style="margin-bottom:6px">
+                  <span class="mp-nt-pill"><span class="mp-nt-pill-k">Carrier</span><span class="mp-nt-pill-v">${esc(carrierRaw)}</span></span>
+                  <span class="mp-nt-pill"><span class="mp-nt-pill-k">Service</span><span class="mp-nt-pill-v">${esc(x.service_name || 'Courier Service')}</span></span>
+                  ${x.tracking_number ? `<span class="mp-nt-pill"><span class="mp-nt-pill-k">Tracking</span><span class="mp-nt-pill-v" style="font-family:monospace">${esc(x.tracking_number)}</span></span>` : ''}
+                  <span class="mp-nt-pill"><span class="mp-nt-pill-k">Collection</span><span class="mp-nt-pill-v" style="color:${(x.prn || isDriverPickup) ? '#1DFB9D' : '#DFE0EB'}">${(x.prn || isDriverPickup) ? 'Booked' : 'Drop-off'}</span></span>
+                </div>
+                <div id="custTimelineWrap_${x.id}">
+                  ${renderStages(currentStageIdx)}
                 </div>
               </div>
             ` : ''}
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:14px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:14px">
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#64748b;margin-bottom:3px">${originLabel}</div>
-                <div style="font-weight:700;font-size:13.5px;color:#0f172a">${originTitle}</div>
-                <div style="font-size:12px;color:#64748b;margin-top:2px">${esc(s.city || 'Origin')}${s.postcode ? (', ' + esc(s.postcode)) : ''}, ${esc(s.country || '')}</div>
-              </div>
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#64748b;margin-bottom:3px">${destLabel}</div>
-                <div style="font-weight:700;font-size:13.5px;color:#0f172a">${destTitle}</div>
-                <div style="font-size:12px;color:#64748b;margin-top:2px">${esc(r.city || 'Destination')}, ${esc(r.postcode || '')} ${esc(r.country || 'GB')}</div>
-              </div>
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#64748b;margin-bottom:3px">Tracking &amp; Customs Paperless</div>
-                <div style="font-weight:700;font-size:13px">${trackLink}</div>
-                <div style="font-size:12px;color:#64748b;margin-top:3px">
-                  Value: <b>${x.goods_value ? ('£' + Number(x.goods_value).toFixed(2)) : '£50.00'}</b> · ${hasDocs ? '<b style="color:#059669">EDI Attached</b>' : 'Standard Docs'}
+            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:16px 18px">
+              <div style="display:grid;grid-template-columns:1.2fr 1.2fr 1.1fr;gap:18px;align-items:center;padding-bottom:14px;border-bottom:1px solid #f1f5f9">
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px">${originLabel}</div>
+                  <div style="font-weight:700;font-size:13.5px;color:#171B2D">${originTitle}</div>
+                  <div style="font-size:12px;color:#64748b;margin-top:1px">${esc(s.city || 'Origin')}${s.postcode ? (', ' + esc(s.postcode)) : ''}, ${esc(s.country || '')}</div>
+                </div>
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px">${destLabel}</div>
+                  <div style="font-weight:700;font-size:13.5px;color:#171B2D">${destTitle}</div>
+                  <div style="font-size:12px;color:#64748b;margin-top:1px">${esc(r.city || 'Destination')}${r.postcode ? (', ' + esc(r.postcode)) : ''}, ${esc(r.country || 'GB')}</div>
+                </div>
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px">Consignment Summary</div>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <span style="font-weight:800;font-size:13.5px;color:#171B2D">${totalParcels} ${totalParcels === 1 ? 'parcel' : 'parcels'} · ${totalWeight} kg</span>
+                    <span style="font-weight:800;font-size:13.5px;color:#32286F">£${Number(x.sell_price || 0).toFixed(2)}</span>
+                    ${collectionStatusHtml}
+                  </div>
                 </div>
               </div>
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#64748b;margin-bottom:3px">Weight &amp; Agreed Rate</div>
-                <div style="font-weight:700;font-size:13.5px;color:#0f172a">${totalWeight} kg (${totalParcels} pc) · £${Number(x.sell_price || 0).toFixed(2)}</div>
-                ${(docs && docs.usePva) ? '<div style="margin-top:4px"><span class="mp-tag mp-tag-teal">UK PVA · HMRC CDS Code G</span></div>' : ''}
-              </div>
-            </div>
 
-            <!-- Clean Unified Stadium-Pill Action Bar -->
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                ${prnBadge}
-                ${(!x.prn && !isDriverPickup && !isCancelled) ? `
-                  <button type="button" class="btn-moov-action secondary btn-cust-book-pickup"><span>Book Pickup</span></button>
-                ` : ''}
-                ${(x.prn && !isCancelled) ? `
-                  <button type="button" class="btn-moov-action secondary btn-cust-resched" data-prn="${esc(x.prn)}"><span>Amend Pickup</span></button>
-                  <button type="button" class="btn-moov-action danger btn-cust-cancel-pickup" data-prn="${esc(x.prn)}"><span>Cancel Pickup</span></button>
-                ` : ''}
-              </div>
-
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                ${!isCancelled ? `
-                  ${x.tracking_number ? `
-                    <a href="/api/invoice/${encodeURIComponent(x.tracking_number)}" target="_blank" rel="noopener" class="btn-moov-action secondary" style="text-decoration:none">
-                      <span>${(docs && docs.usePva) ? 'PVA Invoice PDF' : 'Invoice PDF'}</span>
-                    </a>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:14px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  ${(!x.prn && !isDriverPickup && !isCancelled) ? `
+                    <button type="button" class="btn-moov-action secondary btn-cust-book-pickup"><span>Book Collection</span></button>
                   ` : ''}
-                  <button type="button" class="btn-moov-action secondary btn-upload-doc" data-id="${x.id}">
-                    <span>${hasDocs ? 'Upload / Add Docs' : 'Attach Invoice'}</span>
+                  ${(x.prn && !isCancelled) ? `
+                    <button type="button" class="btn-moov-action secondary btn-cust-resched" data-prn="${esc(x.prn)}"><span>Amend Collection</span></button>
+                    <button type="button" class="btn-moov-action danger btn-cust-cancel-pickup" data-prn="${esc(x.prn)}"><span>Cancel Collection</span></button>
+                  ` : ''}
+                  <button type="button" class="btn-moov-action secondary btn-toggle-explode" data-id="${x.id}">
+                    <span>Pieces (${pkgs.length || 1})</span>
                   </button>
-                  <button type="button" class="btn-moov-action secondary btn-email-labels" data-id="${x.id}">
-                    <span>Email Labels</span>
-                  </button>
-                  <div class="moov-dropdown-wrap">
-                    <button type="button" class="btn-moov-action primary btn-print-format-toggle" data-id="${x.id}">
-                      <span>Print Labels</span>
-                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  ${!isCancelled ? `
+                    ${x.tracking_number ? `
+                      <a href="/api/invoice/${encodeURIComponent(x.tracking_number)}" target="_blank" rel="noopener" class="btn-moov-action secondary" style="text-decoration:none">
+                        <span>Commercial Invoice</span>
+                      </a>
+                    ` : ''}
+                    <button type="button" class="btn-moov-action secondary btn-upload-doc" data-id="${x.id}">
+                      <span>${hasDocs ? 'Upload Docs' : 'Attach Docs'}</span>
                     </button>
-                    <div class="moov-dropdown-menu" id="printMenu_${x.id}" style="display:none;border-radius:12px;overflow:hidden">
-                      <button type="button" class="moov-menu-item btn-print-batch-thermal" data-id="${x.id}">
-                        <div><div style="font-weight:700">Thermal (4" × 6")</div><div style="font-size:10px;color:#64748b">Direct label roll printer</div></div>
+                    <button type="button" class="btn-moov-action secondary btn-email-labels" data-id="${x.id}">
+                      <span>Email Labels</span>
+                    </button>
+                    <div class="moov-dropdown-wrap">
+                      <button type="button" class="btn-moov-action primary btn-print-format-toggle" data-id="${x.id}">
+                        <span>Print Labels</span>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
                       </button>
-                      <button type="button" class="moov-menu-item btn-print-batch-a4" data-id="${x.id}">
-                        <div><div style="font-weight:700">Standard Paper (A4)</div><div style="font-size:10px;color:#64748b">Desktop printer sheet</div></div>
-                      </button>
+                      <div class="moov-dropdown-menu" id="printMenu_${x.id}" style="display:none;border-radius:12px;overflow:hidden">
+                        <button type="button" class="moov-menu-item btn-print-batch-thermal" data-id="${x.id}">
+                          <div><div style="font-weight:700">Thermal (4" × 6")</div><div style="font-size:10px;color:#64748b">Direct label roll printer</div></div>
+                        </button>
+                        <button type="button" class="moov-menu-item btn-print-batch-a4" data-id="${x.id}">
+                          <div><div style="font-weight:700">Standard Paper (A4)</div><div style="font-size:10px;color:#64748b">Desktop printer sheet</div></div>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                  <button type="button" class="btn-moov-action danger btn-cust-cancel-shipment" data-tracking="${esc(x.tracking_number || '')}" data-shipmentid="${esc(x.shipment_id || x.id || '')}" data-prn="${esc(x.prn || '')}">
-                    <span>Void Shipment</span>
-                  </button>
-                ` : `
-                  <button type="button" class="btn-moov-action secondary btn-cust-restore-shipment" data-id="${x.id}" data-tracking="${esc(x.tracking_number || '')}"><span>Restore</span></button>
-                  <button type="button" class="btn-moov-action danger btn-cust-delete-shipment" data-id="${x.id}" data-tracking="${esc(x.tracking_number || '')}"><span>Remove</span></button>
-                `}
-                <button type="button" class="btn-moov-action secondary btn-cust-verify-shipment" onclick="event.stopPropagation(); openCardVerifyShipmentModal('${x.id}')">
-                  <span>${x.is_verified ? 'Verified' : 'Verify Rate'}</span>
-                </button>
-                <button type="button" class="btn-moov-action secondary btn-toggle-explode" data-id="${x.id}">
-                  <span>Pieces (${pkgs.length || 1})</span>
-                </button>
+                    <button type="button" class="btn-moov-action danger btn-cust-cancel-shipment" data-tracking="${esc(x.tracking_number || '')}" data-shipmentid="${esc(x.shipment_id || x.id || '')}" data-prn="${esc(x.prn || '')}">
+                      <span>Void</span>
+                    </button>
+                  ` : `
+                    <button type="button" class="btn-moov-action secondary btn-cust-restore-shipment" data-id="${x.id}" data-tracking="${esc(x.tracking_number || '')}"><span>Restore</span></button>
+                    <button type="button" class="btn-moov-action danger btn-cust-delete-shipment" data-id="${x.id}" data-tracking="${esc(x.tracking_number || '')}"><span>Remove</span></button>
+                  `}
+                </div>
               </div>
             </div>
 
@@ -8519,12 +8489,13 @@ function renderCustomerBookings(shipments) {
           const tRes = await fetch('/api/shipments/' + encodeURIComponent(x.tracking_number) + '/track');
           const tData = await tRes.json();
           if (tData && tData.ok) {
-            const stage = Number(tData.stage) || (tData.isDelivered ? 7 : (tData.isCollected ? 1 : 0));
+            const rawStage = Number(tData.stage) || 0;
+            const stage = tData.isDelivered ? 7 : (rawStage > 0 ? Math.min(7, rawStage + 1) : (tData.isCollected ? 2 : 1));
             const wrapEl = $('custTimelineWrap_' + x.id);
             if (wrapEl) wrapEl.innerHTML = renderStages(stage, tData);
             const subEl = $('custJourneySub_' + x.id);
             if (subEl) {
-              subEl.innerHTML = `· <b style="color:#0f172a">${esc(tData.stageName || tData.statusDescription || '')}</b>` + (tData.lastLocation ? ` (${esc(tData.lastLocation)})` : '');
+              subEl.innerHTML = `· ${esc(tData.stageName || tData.statusDescription || '')}` + (tData.lastLocation ? ` (${esc(tData.lastLocation)})` : '');
             }
             const badgeEl = $('custShipBadge_' + x.id);
             if (badgeEl && stage > 0) {
@@ -8597,250 +8568,184 @@ function toggleCollapseAllBookings() {
   });
 }
 
-async function openLiveTrackingModal(trackingNumber) {
-  if (!trackingNumber) return;
+async function openLiveTrackingModal(trackingNumber, shipmentId) {
+  if (!trackingNumber && !shipmentId) return;
   const m = $('trackingModal');
   const body = $('tmBody');
   m.style.display = 'flex';
-  $('tmModalTitle').textContent = 'Live Consignment Tracking';
-  $('tmModalSub').textContent = 'UPS live courier telemetry & milestone tracking';
+
+  const localShip = (typeof allCustomerShipments !== 'undefined' && Array.isArray(allCustomerShipments))
+    ? allCustomerShipments.find(s => (shipmentId && String(s.id) === String(shipmentId)) || (trackingNumber && String(s.tracking_number) === String(trackingNumber)))
+    : null;
+
+  $('tmModalTitle').textContent = 'Tracking Details';
+  $('tmModalSub').textContent = trackingNumber ? ('Consignment ' + trackingNumber) : 'Consignment Milestones & Activities Log';
   body.innerHTML = `
-    <div style="padding:48px 24px;text-align:center;color:#64748b">
-      <div class="ups-loader-wrap" style="margin-bottom:12px">
-        <img class="ups-loading-logo" src="/images/logos/ups.svg" alt="UPS" style="width:36px;height:36px;border-radius:6px;filter:grayscale(100%);opacity:0.6;animation:spin-ups 1.8s infinite linear" />
-      </div>
-      <div style="font-size:15px;font-weight:800;color:#0f172a;margin-bottom:4px">Connecting to UPS Tracking API…</div>
-      <div style="font-size:12.5px;color:#64748b">Querying live network scans, milestone telemetry, and piece statuses</div>
+    <div style="padding:40px 24px;text-align:center;color:#9FA2B4">
+      <div style="font-size:14.5px;font-weight:700;color:#FDFFFF;margin-bottom:4px">Loading live courier telemetry…</div>
+      <div style="font-size:12px;color:#9FA2B4">Checking carrier network scans and consignment milestones</div>
     </div>
   `;
 
-  try {
-    const res = await fetch('/api/shipments/' + encodeURIComponent(trackingNumber) + '/track');
-    const d = await res.json();
+  const renderFigmaTrackingView = (d, fallbackShip) => {
+    const sh = fallbackShip || {};
+    const s = (typeof sh.sender === 'object' && sh.sender) ? sh.sender : {};
+    const r = (typeof sh.receiver === 'object' && sh.receiver) ? sh.receiver : {};
+    const docs = (typeof sh.documents_attached === 'object' && sh.documents_attached) ? sh.documents_attached : {};
+    const carrierName = String(sh.carrier || 'UPS').toUpperCase();
+    const serviceName = sh.service_name || 'UPS Standard';
+    const trk = (d && d.trackingNumber) || trackingNumber || sh.tracking_number || '—';
+    const stRaw = String(sh.status || 'booked').toLowerCase().replace(/[\s_-]+/g, '');
+    const fallbackStage = stRaw === 'delivered' ? 7 : (stRaw === 'outfordelivery' ? 6 : (stRaw === 'intransit' || stRaw === 'transit' ? 4 : (stRaw === 'collected' ? 2 : 1)));
 
-    if (!res.ok || !d.ok) {
-      body.innerHTML = `
-        <div style="padding:20px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;color:#991b1b">
-          <div style="font-weight:800;font-size:14px;margin-bottom:4px">Tracking Telemetry Unavailable</div>
-          <div style="font-size:12.5px">${esc(d.error || 'UPS has not recorded physical scan activity for this tracking number yet.')}</div>
-        </div>
-      `;
-      return;
-    }
+    const isDelivered = Boolean((d && d.isDelivered) || stRaw === 'delivered');
+    const isCollected = Boolean((d && d.isCollected) || fallbackStage >= 2);
+    const rawApiStage = d && Number(d.stage) ? Number(d.stage) : 0;
+    const stageNum = isDelivered ? 7 : (rawApiStage > 0 ? Math.min(7, rawApiStage + 1) : fallbackStage);
+    const stageName = (d && d.stageName) || STAGES[Math.max(0, stageNum - 1)].name;
+    const lastLoc = (d && d.lastLocation) || (isDelivered ? ([r.city, r.country].filter(Boolean).join(', ') || 'Destination') : ([s.city, s.country].filter(Boolean).join(', ') || 'Origin'));
 
-    const isCollected = d.isCollected;
-    const isDelivered = d.isDelivered;
-    const parcels = Array.isArray(d.parcels) && d.parcels.length ? d.parcels : [{
-      parcelIndex: 1,
-      totalParcels: 1,
-      trackingNumber: d.trackingNumber || trackingNumber,
-      statusCode: d.statusCode || '',
-      statusDescription: d.statusDescription || 'Active',
-      isCollected: d.isCollected,
-      isDelivered: d.isDelivered,
-      activities: d.activities || [],
-      delivery: d.delivery || {},
-    }];
-
-    const totalWeight = parcels.reduce((sum, p) => sum + (Number(p.weight) || 0), 0);
-    const stageNum = Number(d.stage) || (isDelivered ? 7 : (isCollected ? 1 : 0));
-    const stageName = d.stageName || (isDelivered ? 'Delivered' : (isCollected ? 'In Transit' : 'Label Created'));
-    const lastLoc = d.lastLocation || (parcels[0] && parcels[0].lastLocation) || 'UPS Network';
-
-    let celebrationBanner = '';
+    const createdTs = sh.created_at ? new Date(sh.created_at).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recorded';
+    const fallbackActs = [];
     if (isDelivered) {
-      celebrationBanner = `
-        <div style="background:linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);border:1.5px solid #059669;border-radius:10px;padding:14px 18px;margin-bottom:16px;color:#065f46;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-          <div>
-            <div style="font-weight:900;font-size:14px;display:flex;align-items:center;gap:6px"><span>✓</span> Consignment Delivered &amp; Signed</div>
-            <div style="font-size:12px;opacity:0.9;margin-top:2px">All packages have been successfully delivered to destination.</div>
-          </div>
-          ${d.delivery && d.delivery.receivedBy ? `<div style="font-size:12px;font-weight:800;background:#fff;border:1px solid #a7f3d0;padding:4px 10px;border-radius:6px">Signed by: ${esc(d.delivery.receivedBy)}</div>` : ''}
-        </div>
-      `;
+      fallbackActs.push({ status: 'Delivered — Consignment signed at destination', timestamp: 'Completed', location: [r.city, r.postcode, r.country].filter(Boolean).join(', ') });
     }
+    if (stageNum >= 4) {
+      fallbackActs.push({ status: 'In Transit — Consignment moving through carrier network', timestamp: createdTs, location: 'Carrier Hub' });
+    }
+    if (sh.prn) {
+      fallbackActs.push({ status: 'Collection Booked with Courier', timestamp: createdTs, location: [s.city, s.country].filter(Boolean).join(', ') || 'Collection Address' });
+    }
+    if (docs && (docs.invoice || docs.packingSlip)) {
+      fallbackActs.push({ status: 'Paperless Customs EDI Transmitted', timestamp: createdTs, location: 'Electronic Clearance' });
+    }
+    fallbackActs.push({ status: 'Shipment Booked & Barcoded Label Generated', timestamp: createdTs, location: [s.company || s.name, s.city, s.country].filter(Boolean).join(', ') || 'Moov Parcel' });
 
-    const heroMilestoneCard = `
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin-bottom:18px">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px">
-          <div>
-            <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#64748b;letter-spacing:0.05em">Current Consignment Status</div>
-            <div style="font-size:17px;font-weight:900;color:#0f172a;margin-top:2px;display:flex;align-items:center;gap:8px">
-              <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${isDelivered ? '#10b981' : '#3b82f6'};box-shadow:0 0 0 3px ${isDelivered ? 'rgba(16,185,129,0.2)' : 'rgba(59,130,246,0.2)'}"></span>
-              <span>${esc(stageName)}</span>
-              ${lastLoc && lastLoc !== 'UPS Network' ? `<span style="font-size:12.5px;font-weight:700;color:#475569;background:#fff;border:1px solid #e2e8f0;padding:2px 8px;border-radius:9999px">📍 ${esc(lastLoc)}</span>` : ''}
-            </div>
-          </div>
-          <div style="text-align:right">
-            <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em">Tracking #</div>
-            <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
-              <a href="https://www.ups.com/track?tracknum=${encodeURIComponent(trackingNumber)}" target="_blank" rel="noopener" style="font-family:monospace;font-size:13.5px;font-weight:800;color:#4338ca;text-decoration:none;display:inline-flex;align-items:center;gap:4px">
-                ${esc(trackingNumber)} ↗
-              </a>
-              <button type="button" class="btn-copy-trk" data-trk="${esc(trackingNumber)}" style="background:#fff;border:1px solid #cbd5e1;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer;color:#475569" title="Copy tracking number">Copy</button>
-            </div>
-          </div>
-        </div>
+    const parcels = (d && Array.isArray(d.parcels) && d.parcels.length) ? d.parcels : (
+      (Array.isArray(sh.packages) && sh.packages.length)
+        ? sh.packages.map((p, i) => ({
+            parcelIndex: i + 1,
+            totalParcels: sh.packages.length,
+            trackingNumber: p.trackingNumber || trk,
+            weight: p.weight,
+            stageName,
+            isDelivered,
+            isCollected,
+            lastLocation: lastLoc,
+            activities: fallbackActs,
+            delivery: {}
+          }))
+        : [{
+            parcelIndex: 1,
+            totalParcels: 1,
+            trackingNumber: trk,
+            weight: sh.total_weight_kg || '',
+            stageName,
+            isDelivered,
+            isCollected,
+            lastLocation: lastLoc,
+            activities: (d && Array.isArray(d.activities) && d.activities.length) ? d.activities : fallbackActs,
+            delivery: (d && d.delivery) || {}
+          }]
+    );
 
-        <div class="moov-timeline-wrap" style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px 14px 10px;box-shadow:0 1px 3px rgba(0,0,0,0.02)">
-          ${renderStages(stageNum, d)}
-        </div>
-      </div>
-    `;
-
-    const renderParcelDetail = (p) => {
-      const acts = p.activities || [];
+    const renderParcelLog = (p) => {
+      const acts = (Array.isArray(p.activities) && p.activities.length) ? p.activities : fallbackActs;
       const del = p.delivery || {};
-      const pDelivered = p.isDelivered;
-      const pCollected = p.isCollected;
-
-      const actsHtml = acts.length ? acts.map((a, idx) => `
-        <div class="track-v-event">
-          <div class="track-v-node"></div>
-          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px">
-              <div style="font-weight:800;font-size:13px;color:#0f172a">${esc(a.status || 'Scan Event')}</div>
-              <div style="font-size:11.5px;font-family:monospace;font-weight:700;color:#475569;background:#fff;border:1px solid #e2e8f0;padding:2px 6px;border-radius:4px;white-space:nowrap">
-                ${esc(a.timestamp || a.dateFormatted || a.date || '')}
-              </div>
+      const rowsHtml = acts.map((a, idx) => `
+        <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 14px;background:rgba(253,255,255,0.06);border:1px solid rgba(253,255,255,0.10);border-radius:12px;margin-bottom:8px">
+          <div style="width:10px;height:10px;border-radius:50%;background:${idx === 0 ? '#1DFB9D' : '#1A745A'};margin-top:5px;flex-shrink:0;${idx === 0 ? 'box-shadow:0 0 0 4px rgba(29,251,157,0.22)' : ''}"></div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+              <div style="font-weight:700;font-size:13px;color:#FDFFFF">${esc(a.status || 'Milestone Recorded')}</div>
+              <div style="font-size:11.5px;font-family:monospace;color:#1DFB9D;font-weight:600;white-space:nowrap">${esc(a.shortTimestamp || a.timestamp || a.dateFormatted || a.date || '')}</div>
             </div>
-            ${a.location ? `<div style="font-size:11.5px;color:#64748b;display:inline-flex;align-items:center;gap:3px">📍 ${esc(a.location)}</div>` : ''}
+            ${a.location ? `<div style="font-size:11.5px;color:#9FA2B4;margin-top:3px">${esc(a.location)}</div>` : ''}
           </div>
         </div>
-      `).join('') : '<div style="padding:16px;text-align:center;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px">No scan milestones registered yet for this package.</div>';
+      `).join('');
 
-      let podHtml = '';
-      if (del.hasSignature || del.hasPOD || del.receivedBy) {
-        podHtml = `
-          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-top:16px">
-            <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:#475569;letter-spacing:.04em;margin-bottom:10px">Proof of Delivery (POD)</div>
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;margin-bottom:12px">
-              <div><span style="color:#64748b">Signed By:</span> <b style="color:#0f172a">${esc(del.receivedBy || 'Recipient')}</b></div>
-              <div><span style="color:#64748b">Location:</span> <b style="color:#0f172a">${esc(del.location || 'Delivery Address')}</b></div>
-            </div>
-            ${del.signatureBase64 ? `
-              <div>
-                <div style="font-size:11px;color:#64748b;margin-bottom:4px">Recipient Signature:</div>
-                <img src="data:image/png;base64,${del.signatureBase64}" alt="Delivery Signature" style="max-height:80px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;padding:6px"/>
-              </div>
-            ` : ''}
+      const podHtml = (del.hasSignature || del.hasPOD || del.receivedBy) ? `
+        <div style="background:rgba(29,251,157,0.08);border:1px solid rgba(29,251,157,0.35);border-radius:12px;padding:14px 16px;margin-top:12px">
+          <div style="font-size:11.5px;font-weight:700;color:#1DFB9D;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px">Proof of Delivery</div>
+          <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:#FDFFFF">
+            <div><span style="color:#9FA2B4">Signed By:</span> <b>${esc(del.receivedBy || 'Recipient')}</b></div>
+            <div><span style="color:#9FA2B4">Location:</span> <b>${esc(del.location || 'Destination')}</b></div>
           </div>
-        `;
-      }
-
-      const pStatusBg = pDelivered ? '#ecfdf5' : (pCollected ? '#eff6ff' : '#f8fafc');
-      const pStatusCol = pDelivered ? '#047857' : (pCollected ? '#1d4ed8' : '#475569');
-      const pStatusBdr = pDelivered ? '#a7f3d0' : (pCollected ? '#bfdbfe' : '#e2e8f0');
+        </div>
+      ` : '';
 
       return `
-        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,0.03)">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #f1f5f9;padding-bottom:14px;margin-bottom:14px">
-            <div style="display:flex;align-items:center;gap:10px">
-              <span style="font-size:14px;font-weight:900;color:#0f172a">Piece ${p.parcelIndex} of ${p.totalParcels}</span>
-              <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:9999px;background:${pStatusBg};color:${pStatusCol};border:1px solid ${pStatusBdr}">
-                ${pDelivered ? '✓ DELIVERED' : esc((p.stageName || p.statusDescription || 'IN TRANSIT').toUpperCase())}
-              </span>
-            </div>
-            <div style="font-family:monospace;font-size:13px;font-weight:800;color:#4338ca">
-              <a href="https://www.ups.com/track?tracknum=${encodeURIComponent(p.trackingNumber)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">
-                ${esc(p.trackingNumber)} ↗
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <div style="font-size:13.5px;font-weight:700;color:#FDFFFF">Activities Log ${parcels.length > 1 ? `· Piece ${p.parcelIndex} of ${p.totalParcels}` : ''}</div>
+            ${p.trackingNumber && p.trackingNumber !== '—' ? `
+              <a href="https://www.ups.com/track?tracknum=${encodeURIComponent(p.trackingNumber)}" target="_blank" rel="noopener" style="font-size:12px;font-family:monospace;font-weight:700;color:#1DFB9D;text-decoration:none">
+                Open on ${esc(carrierName)} (${esc(p.trackingNumber)}) ↗
               </a>
-            </div>
+            ` : ''}
           </div>
-
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:10px;margin-bottom:16px">
-            <div style="background:#f8fafc;border:1px solid #f1f5f9;border-radius:8px;padding:10px 12px">
-              <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:#64748b">Weight</div>
-              <div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-top:2px">${p.weight ? p.weight + ' kg' : 'Standard'}</div>
-            </div>
-            <div style="background:#f8fafc;border:1px solid #f1f5f9;border-radius:8px;padding:10px 12px">
-              <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:#64748b">Latest Location</div>
-              <div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:2px">${esc(p.lastLocation || (p.lastScan && p.lastScan.location) || 'In Transit')}</div>
-            </div>
-            <div style="background:#f8fafc;border:1px solid #f1f5f9;border-radius:8px;padding:10px 12px">
-              <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:#64748b">Latest Scan Time</div>
-              <div style="font-size:12.5px;font-weight:800;font-family:monospace;color:#0f172a;margin-top:2px">${esc((p.lastScan && p.lastScan.shortTimestamp) || (p.activities && p.activities[0] && p.activities[0].shortTimestamp) || 'Recorded')}</div>
-            </div>
-          </div>
-
-          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:#475569;letter-spacing:0.05em;margin-bottom:10px">
-            Scan Activity History
-          </div>
-          <div class="track-v-timeline">
-            ${actsHtml}
-          </div>
+          ${rowsHtml}
           ${podHtml}
         </div>
       `;
     };
 
+    let pieceTabsHtml = '';
     if (parcels.length > 1) {
-      let pillsHtml = `<div class="track-piece-strip">`;
-      parcels.forEach((p, idx) => {
-        pillsHtml += `
-          <button type="button" class="track-piece-pill ${idx === 0 ? 'active' : ''}" data-idx="${idx}">
-            <span class="piece-dot"></span>
-            <span>Piece ${p.parcelIndex}</span>
-            <span style="font-size:11.5px;opacity:0.85;font-weight:600">${p.weight ? '(' + p.weight + 'kg)' : ''}</span>
+      pieceTabsHtml = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px">` +
+        parcels.map((p, idx) => `
+          <button type="button" class="mp-pill-dark-mint track-piece-pill" data-idx="${idx}" style="height:30px;padding:0 14px;font-size:12px;cursor:pointer;${idx === 0 ? 'background:#1DFB9D;color:#171B2D;font-weight:800' : ''}">
+            Piece ${p.parcelIndex}${p.weight ? ` (${p.weight} kg)` : ''}
           </button>
-        `;
-      });
-      pillsHtml += `</div>`;
+        `).join('') +
+      `</div>`;
+    }
 
-      let parcelContainersHtml = '';
-      parcels.forEach((p, idx) => {
-        parcelContainersHtml += `<div id="parcelTrackView_${idx}" class="parcel-track-view" style="${idx === 0 ? '' : 'display:none'}">${renderParcelDetail(p)}</div>`;
-      });
-
-      body.innerHTML = `
-        ${celebrationBanner}
-        ${heroMilestoneCard}
-        <div style="margin-bottom:14px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:#475569;letter-spacing:0.05em">
-              📦 Multi-Piece Consignment (${parcels.length} Packages · ${totalWeight ? totalWeight.toFixed(1) + ' kg' : ''})
-            </div>
-            <div style="font-size:11.5px;color:#64748b;font-weight:700" id="pieceCounterLabel">
-              Viewing <b>Piece 1</b> of ${parcels.length}
-            </div>
-          </div>
-          ${pillsHtml}
+    body.innerHTML = `
+      <div style="background:rgba(253,255,255,0.04);border:1px solid rgba(29,251,157,0.35);border-radius:16px;padding:16px 18px;margin-bottom:18px">
+        <div class="mp-nt-pills" style="margin-bottom:8px">
+          <span class="mp-nt-pill"><span class="mp-nt-pill-k">Status</span><span class="mp-nt-pill-v" style="color:#1DFB9D">${esc(stageName)}</span></span>
+          <span class="mp-nt-pill"><span class="mp-nt-pill-k">Carrier</span><span class="mp-nt-pill-v">${esc(carrierName)}</span></span>
+          <span class="mp-nt-pill"><span class="mp-nt-pill-k">Service</span><span class="mp-nt-pill-v">${esc(serviceName)}</span></span>
+          ${lastLoc ? `<span class="mp-nt-pill"><span class="mp-nt-pill-k">Location</span><span class="mp-nt-pill-v">${esc(lastLoc)}</span></span>` : ''}
         </div>
-        ${parcelContainersHtml}
-      `;
+        ${renderStages(stageNum, d)}
+      </div>
+      ${pieceTabsHtml}
+      ${parcels.map((p, idx) => `<div id="parcelTrackView_${idx}" class="parcel-track-view" style="${idx === 0 ? '' : 'display:none'}">${renderParcelLog(p)}</div>`).join('')}
+    `;
 
+    if (parcels.length > 1) {
       body.querySelectorAll('.track-piece-pill').forEach(pill => {
         pill.onclick = () => {
-          body.querySelectorAll('.track-piece-pill').forEach(t => t.classList.remove('active'));
-          pill.classList.add('active');
+          body.querySelectorAll('.track-piece-pill').forEach(t => {
+            t.style.background = '';
+            t.style.color = '';
+            t.style.fontWeight = '';
+          });
+          pill.style.background = '#1DFB9D';
+          pill.style.color = '#171B2D';
+          pill.style.fontWeight = '800';
           const pIdx = parseInt(pill.dataset.idx, 10);
           body.querySelectorAll('.parcel-track-view').forEach(v => v.style.display = 'none');
           const target = $('parcelTrackView_' + pIdx);
           if (target) target.style.display = 'block';
-          const counter = $('pieceCounterLabel');
-          if (counter) counter.innerHTML = `Viewing <b>Piece ${pIdx + 1}</b> of ${parcels.length}`;
         };
       });
-    } else {
-      body.innerHTML = `
-        ${celebrationBanner}
-        ${heroMilestoneCard}
-        ${renderParcelDetail(parcels[0])}
-      `;
     }
+  };
 
-    body.querySelectorAll('.btn-copy-trk').forEach(btn => {
-      btn.onclick = () => {
-        const trk = btn.dataset.trk;
-        if (trk) {
-          navigator.clipboard.writeText(trk);
-          btn.textContent = '✓ Copied!';
-          setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
-        }
-      };
-    });
-  } catch (e) {
-    body.innerHTML = `<div style="padding:24px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:8px">Failed to connect to tracking server: ${esc(e.message)}</div>`;
+  try {
+    const res = await fetch('/api/shipments/' + encodeURIComponent(trackingNumber) + '/track');
+    const d = await res.json();
+    if (!res.ok || !d || !d.ok) {
+      renderFigmaTrackingView(null, localShip);
+      return;
+    }
+    renderFigmaTrackingView(d, localShip);
+  } catch (_) {
+    renderFigmaTrackingView(null, localShip);
   }
 }
 
@@ -9082,7 +8987,7 @@ function initCustomerBookingsEvents() {
     const trackLiveBtn = e.target.closest && e.target.closest('.btn-cust-track-live');
     if (trackLiveBtn) {
       e.preventDefault();
-      openLiveTrackingModal(trackLiveBtn.dataset.tracking);
+      openLiveTrackingModal(trackLiveBtn.dataset.tracking, trackLiveBtn.dataset.shipid);
       return;
     }
 
@@ -9945,11 +9850,80 @@ async function boot() {
     });
   }
 
+  function enhanceMoovSelects(scope) {
+    const selQuery = '.calc-card select, #importView select, #returnsView select, #samedayView select, .modal select';
+    const selects = (scope || document).querySelectorAll(selQuery);
+    selects.forEach(sel => {
+      if (sel.dataset.mpSelectEnhanced) return;
+      if (sel.closest('.mp-white-table-section')) return;
+      sel.dataset.mpSelectEnhanced = '1';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'mp-select-wrap';
+      if (sel.style.width) wrap.style.width = sel.style.width;
+      if (sel.style.flex) wrap.style.flex = sel.style.flex;
+
+      sel.parentNode.insertBefore(wrap, sel);
+      sel.style.display = 'none';
+      wrap.appendChild(sel);
+
+      const trig = document.createElement('button');
+      trig.type = 'button';
+      trig.className = 'mp-select-trigger';
+      const menu = document.createElement('div');
+      menu.className = 'mp-select-menu';
+      wrap.appendChild(trig);
+      wrap.appendChild(menu);
+
+      const syncFromSelect = () => {
+        const curOpt = sel.options[sel.selectedIndex] || sel.options[0];
+        trig.textContent = curOpt ? curOpt.textContent : '';
+        menu.innerHTML = '';
+        Array.from(sel.options).forEach((opt, idx) => {
+          const item = document.createElement('div');
+          item.className = 'mp-select-opt' + (idx === sel.selectedIndex ? ' selected' : '');
+          item.textContent = opt.textContent;
+          item.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            sel.selectedIndex = idx;
+            sel.value = opt.value;
+            wrap.classList.remove('open');
+            syncFromSelect();
+            sel.dispatchEvent(new Event('input', { bubbles: true }));
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+          menu.appendChild(item);
+        });
+      };
+
+      syncFromSelect();
+      sel.addEventListener('change', syncFromSelect);
+      if (typeof MutationObserver !== 'undefined') {
+        new MutationObserver(syncFromSelect).observe(sel, { childList: true, subtree: true, attributes: true });
+      }
+
+      trig.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const wasOpen = wrap.classList.contains('open');
+        document.querySelectorAll('.mp-select-wrap.open').forEach(w => w.classList.remove('open'));
+        if (!wasOpen) {
+          syncFromSelect();
+          wrap.classList.add('open');
+        }
+      });
+    });
+  }
+
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.mp-select-wrap.open').forEach(w => w.classList.remove('open'));
+  });
+
   enhanceMoovSteppers(document);
+  enhanceMoovSelects(document);
   ['rcParcelsList', 'iparcels', 'retItemsBody'].forEach(cid => {
     const el = $(cid);
     if (el && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(() => enhanceMoovSteppers(el)).observe(el, { childList: true, subtree: true });
+      new MutationObserver(() => { enhanceMoovSteppers(el); enhanceMoovSelects(el); }).observe(el, { childList: true, subtree: true });
     }
   });
 

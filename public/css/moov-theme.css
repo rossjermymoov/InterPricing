@@ -101,6 +101,10 @@ body.mp-shell-body {
 }
 .mp-rail-logo img {
   display: block;
+  width: 76px;
+  max-width: 80px;
+  height: auto;
+  object-fit: contain;
 }
 
 .mp-rail-nav,
@@ -917,8 +921,10 @@ body.mp-shell-body {
   cursor: pointer;
 }
 .mp-workspace select option,
-.mp-dark-card select option {
-  background: #171B2D;
+.mp-dark-card select option,
+.ds-modal select option,
+.modal select option {
+  background: #444857;
   color: #FDFFFF;
 }
 
@@ -938,36 +944,257 @@ body.mp-shell-body {
   outline: none !important;
 }
 
-/* Country Dropdown Popup Menu (Dark #171B2D Mint-Bordered Menu matching Figma popups) */
-.comboList {
-  background: #171B2D !important;
+/* Figma Dropdown Menus: Neutral Slate-Grey #444857 + #1DFB9D Mint Border & Hover Bar (Zero Dark Blue!) */
+.comboList,
+.mp-select-menu {
+  background: #444857 !important;
   border: 1px solid #1DFB9D !important;
+  border-top: 1px solid #1DFB9D !important;
   border-radius: 14px !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45) !important;
   color: #FDFFFF !important;
   overflow-y: auto;
+  padding: 4px 0 !important;
 }
 .comboList div,
+.comboList .comboOpt,
 .comboList .item,
-.comboList [role="option"] {
-  color: #DDE2FF !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+.comboList [role="option"],
+.mp-select-opt {
+  padding: 8px 14px !important;
+  font-family: var(--font-family) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: #FDFFFF !important;
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.comboList div:last-child,
+.comboList .comboOpt:last-child,
+.mp-select-opt:last-child {
+  border-bottom: 0 !important;
 }
 .comboList div:hover,
+.comboList .comboOpt:hover,
+.comboList .comboOpt.active,
 .comboList .item:hover,
 .comboList .active,
-.comboList [aria-selected="true"] {
-  background: rgba(29, 251, 157, 0.16) !important;
-  color: #1DFB9D !important;
-}
-
-/* Tooltip Icons Inside Dark Cards */
-.tip-icon,
-.ds-tooltip-icon {
+.comboList [aria-selected="true"],
+.mp-select-opt:hover,
+.mp-select-opt.selected {
   background: #1DFB9D !important;
   color: #171B2D !important;
-  border: none !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
+}
+
+/* Custom Figma Select Wrapper (Replaces Windows Native Blue Select Menu) */
+.mp-select-wrap {
+  position: relative;
+  width: 100%;
+}
+.mp-select-trigger {
+  width: 100%;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  color: #FDFFFF;
+  font-family: var(--font-family);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 0 40px 0 14px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7' fill='none'%3E%3Cpath d='M1.5 1.5L5.5 5.5L9.5 1.5' stroke='%23171B2D' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+    linear-gradient(to left, #1DFB9D 0, #1DFB9D 32px, rgba(253, 255, 255, 0.20) 32px, rgba(253, 255, 255, 0.20) 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 10.5px center, 0 0;
+  background-size: 11px 7px, 100% 100%;
+  background-color: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.mp-select-wrap.open .mp-select-trigger,
+.mp-select-trigger:focus {
+  border-color: #1DFB9D;
+  box-shadow: 0 0 0 2px rgba(29, 251, 157, 0.26);
+}
+.mp-select-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  min-width: 100%;
+  max-height: 240px;
+  z-index: 300;
+}
+.mp-select-wrap.open .mp-select-menu {
+  display: block;
+}
+
+/* Hide Confusing Green Question-Mark Tooltip Icons Everywhere */
+.tip-wrap,
+.tip-icon,
+.ds-tooltip-wrap,
+.ds-tooltip-icon {
+  display: none !important;
+}
+
+/* ============================================================================
+   FIGMA TRACKING DETAILS CARD WITH MOVING NINJA ALONG THE LINE
+   (Matches Figma node 6721:6715 & 6879:7308)
+   ============================================================================ */
+.mp-ninja-track-card {
+  background: #171B2D;
+  border: 1px solid #1DFB9D;
+  border-radius: 16px;
+  padding: 18px 22px 20px;
+  color: #FDFFFF;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.mp-nt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.mp-nt-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.mp-nt-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: rgba(253, 255, 255, 0.14);
+  font-size: 11.5px;
+}
+.mp-nt-pill-k {
+  background: rgba(253, 255, 255, 0.18);
+  color: #E5E5E5;
+  padding: 0 12px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+}
+.mp-nt-pill-v {
+  color: #FDFFFF;
+  padding: 0 14px;
+  font-weight: 600;
+}
+.mp-nt-stage-area {
+  position: relative;
+  padding: 46px 18px 8px;
+}
+.mp-nt-icons-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: end;
+  margin-bottom: 12px;
+}
+.mp-nt-icon-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  color: #1A745A;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+.mp-nt-icon-slot.done,
+.mp-nt-icon-slot.current {
+  color: #1DFB9D;
+}
+.mp-nt-bar-outer {
+  position: relative;
+  height: 12px;
+  background: rgba(253, 255, 255, 0.18);
+  border-radius: 9999px;
+  margin: 0 7.1428%;
+}
+.mp-nt-bar-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #1A745A 0%, #1DFB9D 100%);
+  border-radius: 9999px;
+  box-shadow: 0 0 12px rgba(29, 251, 157, 0.45);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mp-nt-ninja-runner {
+  position: absolute;
+  top: -40px;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 44px;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mpNinjaBob 2.2s ease-in-out infinite;
+}
+@keyframes mpNinjaBob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-3px); }
+}
+.mp-nt-nodes-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+.mp-nt-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.mp-nt-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #1A745A;
+  margin-bottom: 7px;
+  transition: all 0.25s ease;
+}
+.mp-nt-node.done .mp-nt-dot {
+  background: #1DFB9D;
+}
+.mp-nt-node.current .mp-nt-dot {
+  background: #1DFB9D;
+  box-shadow: 0 0 0 4px rgba(29, 251, 157, 0.28);
+}
+.mp-nt-node-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9FA2B4;
+  line-height: 1.25;
+}
+.mp-nt-node.done .mp-nt-node-title,
+.mp-nt-node.current .mp-nt-node-title {
+  color: #FDFFFF;
+}
+.mp-nt-node.current .mp-nt-node-title {
+  color: #1DFB9D;
+}
+.mp-nt-node-sub {
+  font-size: 10.5px;
+  color: #9FA2B4;
+  margin-top: 3px;
+  line-height: 1.3;
 }
 
 /* Option Toggle Pills & Volumetric Metric Pills Inside Dark Cards */
@@ -1583,9 +1810,17 @@ button.print:hover:not(:disabled),
   border-bottom: 1px solid #1DFB9D !important;
   white-space: nowrap;
 }
+.mp-orders-table thead th {
+  padding: 11px 6px !important;
+}
+.mp-orders-table tbody td {
+  padding: 9px 6px !important;
+}
+.ds-table tbody td {
+  padding: 11px 10px !important;
+}
 .mp-orders-table tbody td,
 .ds-table tbody td {
-  padding: 11px 8px !important;
   border-bottom: 1px solid #DFE0EB !important;
   color: #171B2D !important;
   font-size: 12px;
@@ -1636,9 +1871,9 @@ button.print:hover:not(:disabled),
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 9px;
-  border-radius: 4px;
-  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 10px;
   font-weight: 600;
   color: #FFFFFF;
   white-space: nowrap;
@@ -1864,7 +2099,7 @@ button.print:hover:not(:disabled),
 }
 .ds-modal select option,
 .modal select option {
-  background: #171B2D;
+  background: #444857;
   color: #FDFFFF;
 }
 .ds-modal input:focus,
@@ -1992,6 +2227,363 @@ button.print:hover:not(:disabled),
 .drop-panel-body {
   background: #FFFFFF !important;
   color: #171B2D !important;
+}
+
+/* ============================================================================
+   ADMIN MASTER SYSTEM PARITY (index.html)
+   - Volumetric / Chargeable / Priced-On dark telemetry cards (.ds-figures)
+   - Dark rounded Markup Matrix (.ds-mklist / .ds-mkrow) — zero white-on-white!
+   - Rounded stadium Preset Chips (.ds-chip) & Service Toggle Pills (.ds-toggle)
+   - High-contrast inputs/selects inside white .ds-table cells
+   - Courier Logo Pills & Visual Account / Courier Selector Cards
+   ============================================================================ */
+/* Calm Dark-Glass Admin Status Banner (Replaces Harsh Yellow #FFFBEB Bar) */
+.mp-workspace .moov-banner {
+  background: rgba(23, 27, 45, 0.88) !important;
+  border: 1px solid rgba(29, 251, 157, 0.4) !important;
+  border-left: 3px solid #1DFB9D !important;
+  border-radius: 14px !important;
+  color: #DDE2FF !important;
+  padding: 10px 16px !important;
+  font-size: 12px !important;
+}
+.mp-workspace .moov-banner b,
+.mp-workspace .moov-banner code {
+  color: #1DFB9D !important;
+}
+
+.mp-workspace .ds-figures {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important;
+  gap: 12px !important;
+  margin-top: 18px !important;
+  margin-bottom: 18px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+.mp-workspace .ds-figure {
+  background: rgba(15, 19, 32, 0.78) !important;
+  border: 1px solid rgba(223, 224, 235, 0.22) !important;
+  border-radius: 14px !important;
+  padding: 13px 18px !important;
+  color: #DDE2FF !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+.mp-workspace .ds-figure .lab {
+  color: #9FA2B4 !important;
+  font-family: var(--font-family) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.15px !important;
+  margin: 0 !important;
+}
+.mp-workspace .ds-figure .val {
+  color: #FFFFFF !important;
+  font-family: var(--font-family) !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0 !important;
+}
+.mp-workspace .ds-figure.highlight {
+  border-color: #1DFB9D !important;
+  background: rgba(29, 251, 157, 0.12) !important;
+}
+.mp-workspace .ds-figure.highlight .lab,
+.mp-workspace .ds-figure.highlight .val {
+  color: #1DFB9D !important;
+}
+
+/* Admin Parcels Header & Divider Parity with Get Quote */
+.mp-workspace .calc-parcels-box {
+  border-top: 1px solid rgba(223, 224, 235, 0.14) !important;
+}
+.mp-workspace .calc-parcels-title {
+  color: #FDFFFF !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: 0.1px !important;
+}
+.mp-workspace .calc-parcels-summary {
+  color: #1DFB9D !important;
+  background: rgba(29, 251, 157, 0.14) !important;
+  border: 1px solid rgba(29, 251, 157, 0.45) !important;
+  font-weight: 700 !important;
+}
+.mp-workspace .ds-toggles {
+  border-top: 1px solid rgba(223, 224, 235, 0.14) !important;
+}
+.mp-workspace .ds-section-title {
+  border-bottom: 1px solid rgba(223, 224, 235, 0.14) !important;
+}
+.mp-workspace .ds-input.num,
+.ds-modal .ds-input.num {
+  text-align: left !important;
+  font-family: var(--font-family) !important;
+}
+
+/* Markup Matrix List (.ds-mklist / .ds-mkrow) — Sleek Dark Subcard, Crisp White Text */
+.ds-mklist {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)) !important;
+  gap: 10px 22px !important;
+  margin-top: 16px !important;
+  padding: 16px 20px !important;
+  background: rgba(15, 19, 32, 0.62) !important;
+  border: 1px solid rgba(29, 251, 157, 0.35) !important;
+  border-radius: 16px !important;
+}
+.ds-mkrow {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 8px 4px !important;
+  border-bottom: 1px solid rgba(223, 224, 235, 0.12) !important;
+}
+.ds-mkrow:last-child {
+  border-bottom: 0 !important;
+}
+.ds-mkrow .nm {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #FDFFFF !important;
+}
+
+/* Rounded Stadium Volume Preset Chips (.ds-chip) */
+.ds-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ds-chip {
+  border-radius: 9999px !important;
+  background: rgba(253, 255, 255, 0.10) !important;
+  border: 1px solid rgba(29, 251, 157, 0.38) !important;
+  color: #FDFFFF !important;
+  font-family: var(--font-family) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 6px 14px !important;
+  cursor: pointer;
+  transition: all 0.15s ease !important;
+}
+.ds-chip:hover {
+  border-color: #1DFB9D !important;
+  background: rgba(29, 251, 157, 0.16) !important;
+  color: #1DFB9D !important;
+}
+.ds-chip.active {
+  background: #1DFB9D !important;
+  color: #171B2D !important;
+  border-color: #1DFB9D !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(29, 251, 157, 0.25) !important;
+}
+
+/* Rounded Toggle Pills Everywhere in Admin & Modals (.ds-toggle) */
+.mp-workspace .ds-toggle,
+.ds-modal .ds-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 7px 14px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(29, 251, 157, 0.36) !important;
+  background: rgba(253, 255, 255, 0.07) !important;
+  color: #FDFFFF !important;
+  font-family: var(--font-family) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: all 0.15s ease !important;
+}
+.mp-workspace .ds-toggle:hover,
+.ds-modal .ds-toggle:hover {
+  border-color: #1DFB9D !important;
+  background: rgba(29, 251, 157, 0.12) !important;
+}
+.mp-workspace .ds-toggle:has(input:checked),
+.ds-modal .ds-toggle:has(input:checked) {
+  border-color: #1DFB9D !important;
+  background: rgba(29, 251, 157, 0.15) !important;
+}
+.mp-workspace .ds-toggle span,
+.ds-modal .ds-toggle span,
+.mp-workspace .ds-toggle label,
+.ds-modal .ds-toggle label {
+  color: #FDFFFF !important;
+}
+
+/* Numbered Step Headers Inside Dark Admin Forms & Modals */
+.mp-step-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 700;
+  color: #1DFB9D;
+  letter-spacing: 0.2px;
+  margin-bottom: 12px;
+}
+.mp-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(29, 251, 157, 0.16);
+  border: 1px solid #1DFB9D;
+  color: #1DFB9D;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* High-Contrast Inputs, Selects & Buttons INSIDE White Data Tables (.ds-table) */
+.mp-workspace .ds-table input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.mp-workspace .ds-table .ds-input,
+.ds-modal .mp-white-subtable input:not([type="checkbox"]):not([type="radio"]) {
+  height: 32px !important;
+  border-radius: 9999px !important;
+  background-color: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #171B2D !important;
+  font-family: var(--font-family) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 0 12px !important;
+  text-align: left !important;
+}
+.mp-workspace .ds-table input:focus,
+.ds-modal .mp-white-subtable input:focus {
+  border-color: #171B2D !important;
+  background-color: #FFFFFF !important;
+  box-shadow: 0 0 0 2px rgba(29, 251, 157, 0.35) !important;
+}
+.mp-workspace .ds-table select,
+.mp-workspace .ds-table .ds-select {
+  height: 32px !important;
+  border-radius: 9999px !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #171B2D !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 0 36px 0 12px !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7' fill='none'%3E%3Cpath d='M1.5 1.5L5.5 5.5L9.5 1.5' stroke='%23171B2D' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+    linear-gradient(to left, #1DFB9D 0, #1DFB9D 28px, #F1F5F9 28px, #F1F5F9 100%) !important;
+}
+
+/* Rounded Admin Refresh, Copy & Secondary Action Buttons */
+.btn-moov-refresh,
+.rawcopy,
+.ds-modal .ds-btn-secondary {
+  border-radius: 9999px !important;
+  background: #171B2D !important;
+  color: #FDFFFF !important;
+  border: 1px solid #1DFB9D !important;
+  font-family: var(--font-family) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.1px !important;
+  padding: 6px 14px !important;
+  height: 32px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.btn-moov-refresh:hover,
+.rawcopy:hover,
+.ds-modal .ds-btn-secondary:hover {
+  background: rgba(29, 251, 157, 0.15) !important;
+  color: #1DFB9D !important;
+}
+
+/* Official Courier Logo Pills & Visual Account / Courier Cards */
+.mp-courier-logo-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #FFFFFF;
+  border: 1px solid #DFE0EB;
+  border-radius: 9999px;
+  padding: 3px 9px;
+  height: 24px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.mp-courier-logo-pill img {
+  height: 15px;
+  width: auto;
+  max-width: 48px;
+  object-fit: contain;
+  display: block;
+}
+.mp-courier-logo-pill span {
+  color: #171B2D !important;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.mp-selector-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.mp-sel-card {
+  background: rgba(253, 255, 255, 0.06);
+  border: 1px solid rgba(223, 224, 235, 0.24);
+  border-radius: 14px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #FDFFFF;
+}
+.mp-sel-card:hover {
+  border-color: #1DFB9D;
+  background: rgba(29, 251, 157, 0.08);
+}
+.mp-sel-card.active {
+  border: 1.5px solid #1DFB9D;
+  background: rgba(29, 251, 157, 0.14);
+  box-shadow: 0 0 16px rgba(29, 251, 157, 0.18);
+}
+.mp-sel-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #FDFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mp-sel-card.active .mp-sel-card-title {
+  color: #1DFB9D;
+}
+.mp-sel-card-sub {
+  font-size: 11px;
+  color: #9FA2B4;
+  line-height: 1.35;
 }
 
 /* Responsive Breakpoints */
