@@ -1161,7 +1161,7 @@ function buildShipmentRequest(p) {
     ? rgrComments
     : (usePva ? pvaComments : 'Commercial Invoices provided for customs clearance');
 
-  if (paperlessDocIds.length > 0 && !p.skipUserCreatedForm) {
+  if (paperlessDocIds.length > 0 && !p.skipUserCreatedForm && !shipmentObj.ReturnService) {
     const intlForms = {
       FormType: ['01', '07'], // 01 = Electronic Invoice (EDI), 07 = Customer Supplied Paperless Forms
       UserCreatedForm: {
@@ -1423,8 +1423,21 @@ async function bookShipment(payload, retryCount = 0) {
       return bookShipment({ ...nextPayloadBase, forceImperial: !enrichedPayload.forceImperial, _toggledUnits: true }, retryCount + 1);
     }
 
-    // 2. Auto-retry without UserCreatedForm if UPS rejected offline paperless DocumentID (falls back to FormType 01 electronic EDI invoice)
-    if (!enrichedPayload.skipUserCreatedForm && enrichedPayload.paperlessDocIds && enrichedPayload.paperlessDocIds.length && (lowErr.includes('usercreatedform') || lowErr.includes('documentid') || lowErr.includes('formtype'))) {
+    // 2. Auto-retry without UserCreatedForm if UPS rejected offline paperless DocumentID or dual Commercial Invoice (falls back to FormType 01 electronic EDI invoice)
+    if (
+      !enrichedPayload.skipUserCreatedForm &&
+      enrichedPayload.paperlessDocIds &&
+      enrichedPayload.paperlessDocIds.length &&
+      (
+        errCodes.includes('128241') ||
+        errCodes.includes('128201') ||
+        lowErr.includes('usercreatedform') ||
+        lowErr.includes('documentid') ||
+        lowErr.includes('formtype') ||
+        lowErr.includes('form type') ||
+        lowErr.includes('commercial invoice')
+      )
+    ) {
       console.warn('[bookShipment] Retrying booking with FormType 01 electronic invoice only...');
       return bookShipment({ ...nextPayloadBase, skipUserCreatedForm: true }, retryCount + 1);
     }

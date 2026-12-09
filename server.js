@@ -2247,7 +2247,7 @@ function pushImportBookingAudit(entry) {
 app.post('/api/book-import', async (req, res) => {
   try {
     const {
-      token, sender, receiver, packages, serviceCode, goodsValue,
+      token, sender, receiver, packages, serviceCode, goodsValue, currency,
       invoiceBase64, invoiceFormat, packingSlipBase64, packingSlipFormat,
       invoiceFiles, packingSlipFiles,
       bookPickup, pickupDate, readyTime, closeTime, instructions,
@@ -2344,6 +2344,7 @@ app.post('/api/book-import', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'UPS Paperless Trade allows up to 13 total documents (Commercial Invoices + Packing Slips) per shipment.' });
     }
 
+    const cleanCurrency = String(currency || 'GBP').trim().toUpperCase().slice(0, 3) || 'GBP';
     // 1. Book the shipment with UPS (Step 1)
     const shipResult = await ups.bookShipment({
       mode: 'import',
@@ -2359,6 +2360,7 @@ app.post('/api/book-import', async (req, res) => {
       packages: pkgs,
       serviceCode: serviceCode || '65',
       goodsValue: gVal,
+      currency: cleanCurrency,
       incoterms: effectiveIncoterms,
       dutyPaymentType: effectiveDutyPaymentType,
       dutyAccountNumber: dutyAccountNumber || thirdPartyAccountNumber,
@@ -2529,6 +2531,7 @@ app.post('/api/book-import', async (req, res) => {
           invoiceFileNames: normInvFiles.map(f => f.name || f.fileName).filter(Boolean),
           packingSlipFileNames: normPsFiles.map(f => f.name || f.fileName).filter(Boolean),
           usePva: isPvaMode,
+          currency: cleanCurrency,
           incoterms: effectiveIncoterms,
           ukEori: customerEori,
           ukVat: customerVat,

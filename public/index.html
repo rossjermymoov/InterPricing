@@ -2871,23 +2871,24 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
         </button>
       </div>
 
-      <!-- Peak Demand & Surge Banner -->
-      <div id="calcSurgeBanner" style="display:none;background:var(--moov-navy);border:1px solid rgba(255,255,255,0.12);border-left:4px solid var(--moov-yellow);padding:14px 18px;margin-bottom:20px;color:#fff;font-family:inherit">
-        <div style="display:flex;align-items:flex-start;gap:12px">
-          <span style="font-size:20px;line-height:1">⚠️</span>
-          <div style="flex:1">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <b style="font-size:13px;letter-spacing:0.04em;text-transform:uppercase;color:var(--moov-yellow)">Peak Demand &amp; Festive Surcharges In Effect</b>
-              <span style="background:rgba(255,214,0,0.18);color:var(--moov-yellow);border:1px solid rgba(255,214,0,0.4);font-size:11px;font-weight:800;padding:2px 8px">Peak Windows Active</span>
-            </div>
-            <div style="font-size:12px;color:rgba(255,255,255,0.85);margin-top:4px;line-height:1.45">
-              <b>• UPS Peak Demand (20 Sept – 6 Feb):</b> Demand surcharges on Additional Handling, Large Package, Over Max, and Residential Surge (£0.48/pkg domestic, £0.13/kg international).<br/>
-              <b>• DPD Festive Peak (16 Nov – 31 Dec):</b> Domestic 30p/parcel, DPD Lite 20p/parcel, Classic &amp; ROI 75p/parcel, Air Service £1.50/parcel.<br/>
-              All applicable charges are automatically calculated and itemized below.
-            </div>
+      <!-- Sleek Collapsible Dark-Glass Seasonal Tariff Pill -->
+      <details id="calcSurgeBanner" class="mp-seasonal-bar" style="display:none">
+        <summary>
+          <div class="mp-seasonal-bar-left">
+            <span class="mp-seasonal-dot"></span>
+            <span class="mp-tag mp-tag-purple">Seasonal Tariffs</span>
+            <span style="color:#e2e8f0;font-weight:500">Carrier seasonal &amp; peak surcharges (UPS &amp; DPD) are automatically itemized in calculations</span>
           </div>
+          <span style="color:#1DFB9D;font-weight:600;font-size:11.5px;display:inline-flex;align-items:center;gap:4px">
+            <span>View breakdown</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </summary>
+        <div class="mp-seasonal-body">
+          <div><strong style="color:#fff">UPS Seasonal Demand (20 Sept – 6 Feb):</strong> Applicable demand adjustments on Additional Handling, Large Package, Over Max, and Residential Surge (£0.48/pkg domestic, £0.13/kg international).</div>
+          <div style="margin-top:3px"><strong style="color:#fff">DPD Festive Window (16 Nov – 31 Dec):</strong> Domestic 30p/parcel, DPD Lite 20p/parcel, Classic &amp; ROI 75p/parcel, Air £1.50/parcel.</div>
         </div>
-      </div>
+      </details>
 
       <div class="ds-section">
         <div class="ds-section-title">Shipment Parameters</div>
@@ -7298,9 +7299,9 @@ function renderShipments(list) {
       '<td style="text-align:right;white-space:nowrap">' +
         (isSd
           ? ('<button type="button" class="btn-moov-action primary" style="height:28px;padding:0 10px;font-size:11px" onclick="event.stopPropagation(); openSdTrackingModal(\'' + qesc(x.tracking_number) + '\')">Track Live</button>')
-          : ('<div style="display:inline-flex;gap:5px;align-items:center">' +
-              '<button type="button" class="btn-moov-action ' + (x.is_verified ? 'secondary' : 'primary') + '" style="height:28px;padding:0 8px;font-size:11px;font-weight:700" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')">' + (x.is_verified ? 'Verified' : 'Verify') + '</button>' +
-              '<button type="button" class="btn-moov-action secondary btn-inspect-shipment" data-id="' + x.id + '" style="height:28px;padding:0 8px;font-size:11px" onclick="event.stopPropagation(); toggleShipmentDrawer(\'' + x.id + '\')">Details ▾</button>' +
+            : ('<div style="display:inline-flex;gap:8px;align-items:center">' +
+              '<button type="button" class="btn-moov-action ' + (x.is_verified ? 'secondary' : 'primary') + '" style="height:28px;padding:0 12px;font-size:11px;font-weight:700" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')">' + (x.is_verified ? 'Verified' : 'Verify') + '</button>' +
+              '<button type="button" class="mp-kebab-btn btn-inspect-shipment" data-id="' + x.id + '" title="Open shipment actions &amp; journey" onclick="event.stopPropagation(); toggleShipmentDrawer(\'' + x.id + '\')">⋮</button>' +
             '</div>')) +
       '</td>';
 
@@ -7468,7 +7469,7 @@ function toggleShipmentDrawer(id) {
   const isShown = el.style.display !== 'none';
   el.style.display = isShown ? 'none' : 'table-row';
   const btn = document.querySelector('.btn-inspect-shipment[data-id="' + id + '"]');
-  if (btn) btn.textContent = isShown ? 'Inspect ▾' : 'Close ▴';
+  if (btn && !btn.classList.contains('mp-kebab-btn')) btn.textContent = isShown ? 'Inspect ▾' : 'Close ▴';
 }
 
 async function loadCollections() {
