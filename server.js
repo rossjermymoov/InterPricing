@@ -46,7 +46,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.set('trust proxy', 1); // Railway terminates TLS in front of us
-app.use(express.json({ limit: '8mb' }));
+app.use(express.json({ limit: '35mb' }));
 app.use(cookieParser());
 app.use(auth.attachUser);
 
@@ -2183,7 +2183,7 @@ function redactLargeBlobs(val) {
   if (typeof val === 'object') {
     const out = {};
     for (const k of Object.keys(val)) {
-      if (['GraphicImage', 'HTMLImage', 'labelGraphic', 'htmlImage', 'label_base64', 'DocumentContent', 'UserCreatedFormFile', 'invoiceBase64', 'packingSlipBase64'].includes(k) && typeof val[k] === 'string' && val[k].length > 80) {
+      if (['GraphicImage', 'HTMLImage', 'labelGraphic', 'htmlImage', 'label_base64', 'DocumentContent', 'UserCreatedFormFile', 'invoiceBase64', 'packingSlipBase64', 'base64', 'base64Content'].includes(k) && typeof val[k] === 'string' && val[k].length > 80) {
         out[k] = `[BASE64_${k}_${val[k].length}_CHARS]`;
       } else {
         out[k] = redactLargeBlobs(val[k]);
@@ -2249,6 +2249,7 @@ app.post('/api/book-import', async (req, res) => {
     const {
       token, sender, receiver, packages, serviceCode, goodsValue,
       invoiceBase64, invoiceFormat, packingSlipBase64, packingSlipFormat,
+      invoiceFiles, packingSlipFiles,
       bookPickup, pickupDate, readyTime, closeTime, instructions,
       incoterms, dutyPaymentType, dutyAccountNumber, dutyPostalCode, dutyCountryCode,
       thirdPartyAccountNumber, thirdPartyPostalCode, thirdPartyCountryCode,
@@ -2333,6 +2334,15 @@ app.post('/api/book-import', async (req, res) => {
     const cleanDesc = String(req.body.description || 'Commercial Merchandise').trim();
     const cleanInvNum = req.body.invoiceNumber ? String(req.body.invoiceNumber).trim() : null;
     const cleanHsCode = req.body.hsCode ? String(req.body.hsCode).trim() : null;
+    const normInvFiles = Array.isArray(invoiceFiles) && invoiceFiles.length
+      ? invoiceFiles.filter(f => f && (f.base64 || f.base64Content))
+      : (invoiceBase64 ? [{ name: 'Commercial_Invoice', format: invoiceFormat || 'PDF', base64: invoiceBase64 }] : []);
+    const normPsFiles = Array.isArray(packingSlipFiles) && packingSlipFiles.length
+      ? packingSlipFiles.filter(f => f && (f.base64 || f.base64Content))
+      : (packingSlipBase64 ? [{ name: 'Packing_Slip', format: packingSlipFormat || 'PDF', base64: packingSlipBase64 }] : []);
+    if (normInvFiles.length + normPsFiles.length > 13) {
+      return res.status(400).json({ ok: false, error: 'UPS Paperless Trade allows up to 13 total documents (Commercial Invoices + Packing Slips) per shipment.' });
+    }
 
     // 1. Book the shipment with UPS (Step 1)
     const shipResult = await ups.bookShipment({
@@ -2360,10 +2370,12 @@ app.post('/api/book-import', async (req, res) => {
       ukEori: customerEori,
       ukVat: customerVat,
       token,
-      invoiceBase64,
-      invoiceFormat,
-      packingSlipBase64,
-      packingSlipFormat,
+      invoiceFiles: normInvFiles,
+      packingSlipFiles: normPsFiles,
+      invoiceBase64: normInvFiles[0] ? normInvFiles[0].base64 : invoiceBase64,
+      invoiceFormat: normInvFiles[0] ? normInvFiles[0].format : invoiceFormat,
+      packingSlipBase64: normPsFiles[0] ? normPsFiles[0].base64 : packingSlipBase64,
+      packingSlipFormat: normPsFiles[0] ? normPsFiles[0].format : packingSlipFormat,
     });
 
     const redactedUpsRequest = redactLargeBlobs(shipResult.request);
@@ -2376,6 +2388,8 @@ app.post('/api/book-import', async (req, res) => {
       ukEori: customerEori,
       ukVat: customerVat,
       paperlessUploads: shipResult.paperlessUploads || [],
+      splitConsignments: shipResult.splitConsignments || null,
+      attemptHistory: shipResult.attemptHistory || null,
       error: shipResult.ok ? null : shipResult.error,
     });
     pushImportBookingAudit({
@@ -2508,8 +2522,12 @@ app.post('/api/book-import', async (req, res) => {
         prn: prn,
         label_base64: (shipResult.packages && shipResult.packages[0] && shipResult.packages[0].labelGraphic) || null,
         documents_attached: {
-          invoice: !!invoiceBase64,
-          packingSlip: !!packingSlipBase64,
+          invoice: normInvFiles.length > 0,
+          packingSlip: normPsFiles.length > 0,
+          invoiceCount: normInvFiles.length,
+          packingSlipCount: normPsFiles.length,
+          invoiceFileNames: normInvFiles.map(f => f.name || f.fileName).filter(Boolean),
+          packingSlipFileNames: normPsFiles.map(f => f.name || f.fileName).filter(Boolean),
           usePva: isPvaMode,
           incoterms: effectiveIncoterms,
           ukEori: customerEori,
@@ -2524,6 +2542,7 @@ app.post('/api/book-import', async (req, res) => {
           upsRequest: redactedUpsRequest,
           auditSummary,
           paperlessUploads: shipResult.paperlessUploads || [],
+          splitConsignments: shipResult.splitConsignments || null,
           shipment: shipResult.json,
           pickup: pickupResult ? pickupResult.json : null,
           billing: {
@@ -2557,8 +2576,10 @@ app.post('/api/book-import', async (req, res) => {
       invoiceUrl: trackingNumber ? ('/api/invoice/' + encodeURIComponent(trackingNumber)) : null,
       packages: compiledPackages.length ? compiledPackages : shipResult.packages,
       documentsAttached: {
-        invoice: !!invoiceBase64,
-        packingSlip: !!packingSlipBase64,
+        invoice: normInvFiles.length > 0,
+        packingSlip: normPsFiles.length > 0,
+        invoiceCount: normInvFiles.length,
+        packingSlipCount: normPsFiles.length,
       },
       pickupBooked: !!prn,
       pickupError: (pickupResult && !pickupResult.ok) ? pickupResult.error : null,
@@ -2648,8 +2669,9 @@ app.post('/api/shipments/cancel', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'Tracking number or PRN required to cancel.' });
     }
 
-    // Lookup any associated PRN from the database shipment record if not explicitly provided
+    // Lookup any associated PRN or splitConsignments from the database shipment record if not explicitly provided
     let targetPrn = prn;
+    let extraSplitIds = [];
     if (db.hasDb && sId) {
       const existing = await db.getShipmentByTracking(sId) || (shipmentId ? await db.getShipmentById(shipmentId) : null);
       if (existing) {
@@ -2659,13 +2681,22 @@ app.post('/api/shipments/cancel', async (req, res) => {
         if (existing.prn) {
           targetPrn = existing.prn;
         }
+        const exResp = typeof existing.response === 'string'
+          ? (() => { try { return JSON.parse(existing.response); } catch (_) { return {}; } })()
+          : (existing.response || {});
+        if (Array.isArray(exResp.splitConsignments)) {
+          extraSplitIds = exResp.splitConsignments.filter(x => x && x !== sId);
+        }
       }
     }
 
-    // 1. Cancel / Void shipment with UPS
+    // 1. Cancel / Void shipment(s) with UPS
     let voidResult = { ok: true };
     if (sId) {
       voidResult = await ups.voidShipment({ shipmentId: sId, trackingNumber });
+      for (const siblingId of extraSplitIds) {
+        try { await ups.voidShipment({ shipmentId: siblingId, trackingNumber: siblingId }); } catch (_) {}
+      }
     }
 
     // 2. Simultaneously cancel driver pickup collection with UPS
@@ -2927,7 +2958,7 @@ app.post('/api/shipments/:id/email-labels', async (req, res) => {
 app.post('/api/shipments/:id/documents', async (req, res) => {
   try {
     const { id } = req.params;
-    const { token, documentType, fileName, base64, format } = req.body || {};
+    const { token, documentType, fileName, base64, format, files } = req.body || {};
 
     let card = null;
     if (token) {
@@ -2937,8 +2968,15 @@ app.post('/api/shipments/:id/documents', async (req, res) => {
       return res.status(401).json({ ok: false, error: 'Authentication required' });
     }
 
-    if (!base64) {
-      return res.status(400).json({ ok: false, error: 'Document file content (Base64) is required.' });
+    const batchFiles = Array.isArray(files) && files.length
+      ? files.filter(f => f && (f.base64 || f.base64Content))
+      : (base64 ? [{ fileName, base64, format, documentType }] : []);
+
+    if (!batchFiles.length) {
+      return res.status(400).json({ ok: false, error: 'At least one document file (Base64) is required.' });
+    }
+    if (batchFiles.length > 13) {
+      return res.status(400).json({ ok: false, error: 'UPS Paperless Trade allows up to 13 documents per upload.' });
     }
 
     let shipment = null;
@@ -2968,7 +3006,7 @@ app.post('/api/shipments/:id/documents', async (req, res) => {
       ...rawPkgs.map(p => p && (p.trackingNumber || p.TrackingNumber)).filter(Boolean),
     ])];
 
-    // 1. Transmit to UPS Paperless Document API (Step 1: /upload -> DocumentID, Step 2: /image PushToImageRepository)
+    // 1. Transmit all file(s) to UPS Paperless Document API (Step 1: /upload -> DocumentIDs, Step 2: /image PushToImageRepository)
     const upsDocResult = await ups.uploadPaperlessDocument({
       trackingNumber: shipment.tracking_number,
       trackingNumbers: allTrackingNumbers,
@@ -2978,16 +3016,22 @@ app.post('/api/shipments/:id/documents', async (req, res) => {
       fileName: fileName || (docType === '002' ? 'Commercial_Invoice' : (docType === '001' ? 'PVA_Authorization' : 'Packing_Slip')),
       base64Content: base64,
       format: docFmt,
+      files: batchFiles.map((f, idx) => ({
+        documentType: f.documentType || docType,
+        fileName: f.fileName || f.name || ((docType === '002' ? 'Commercial_Invoice_' : (docType === '001' ? 'PVA_Authorization_' : 'Packing_Slip_')) + (idx + 1)),
+        base64: f.base64 || f.base64Content,
+        format: (f.format || docFmt || 'PDF').toUpperCase(),
+      })),
     });
 
     console.log('[PAPERLESS-POST-UPLOAD]', JSON.stringify({
       trackingNumber: shipment.tracking_number,
       shipmentId: shipment.shipment_id || shipment.tracking_number,
       docType,
-      fileName,
+      filesCount: batchFiles.length,
       ok: upsDocResult.ok,
       step: upsDocResult.step || 'completed',
-      documentId: upsDocResult.documentId || null,
+      documentIds: upsDocResult.documentIds || (upsDocResult.documentId ? [upsDocResult.documentId] : []),
       formsGroupId: upsDocResult.formsGroupId || null,
       error: upsDocResult.error || null,
     }));
@@ -2999,36 +3043,49 @@ app.post('/api/shipments/:id/documents', async (req, res) => {
         upsPaperless: false,
         step: upsDocResult.step || null,
         documentId: upsDocResult.documentId || null,
+        documentIds: upsDocResult.documentIds || null,
         error: 'UPS Paperless Trade rejected the document upload: ' + (upsDocResult.error || 'Unknown UPS error'),
       });
     }
 
-    // 2. Update local database record with confirmed UPS DocumentID & FormsGroupID
+    const returnedDocIds = upsDocResult.documentIds || (upsDocResult.documentId ? [upsDocResult.documentId] : []);
+    const uploadedItems = Array.isArray(upsDocResult.uploadedItems) ? upsDocResult.uploadedItems : [];
+
+    // 2. Update local database record with confirmed UPS DocumentID(s) & FormsGroupID
     let updatedShipment = null;
     if (db.hasDb) {
       const existingDocs = typeof shipment.documents_attached === 'string'
         ? (() => { try { return JSON.parse(shipment.documents_attached); } catch (_) { return {}; } })()
         : ((typeof shipment.documents_attached === 'object' && shipment.documents_attached) ? shipment.documents_attached : {});
       const prevUploads = Array.isArray(existingDocs.paperlessHistory) ? existingDocs.paperlessHistory : [];
-      const uploadRecord = {
+      const newRecords = (uploadedItems.length ? uploadedItems : [{
         documentType: docType,
         upsDocumentType: upsDocResult.documentType,
-        fileName: fileName || 'Document.' + docFmt.toLowerCase(),
+        fileName: fileName || ('Document.' + docFmt.toLowerCase()),
         documentId: upsDocResult.documentId,
+      }]).map(u => ({
+        documentType: u.documentType || docType,
+        upsDocumentType: u.upsDocumentType || upsDocResult.documentType,
+        fileName: u.fileName,
+        documentId: u.documentId,
         formsGroupId: upsDocResult.formsGroupId || null,
         trackingNumbers: allTrackingNumbers,
         pushedAt: new Date().toISOString(),
-      };
+      }));
+      const hasAnyInv = newRecords.some(r => r.documentType === '002');
+      const hasAnyPs = newRecords.some(r => r.documentType === '004' || r.documentType === '010');
+      const hasAnyAuth = newRecords.some(r => r.documentType === '001');
       const updatedDocs = {
         ...existingDocs,
-        invoice: docType === '002' ? true : existingDocs.invoice,
-        packingSlip: (docType === '004' || docType === '010') ? true : existingDocs.packingSlip,
-        pvaAuthLetter: docType === '001' ? true : existingDocs.pvaAuthLetter,
-        invoiceFileName: docType === '002' ? (fileName || 'Commercial_Invoice.pdf') : existingDocs.invoiceFileName,
-        packingSlipFileName: (docType === '004' || docType === '010') ? (fileName || 'Packing_Slip.pdf') : existingDocs.packingSlipFileName,
-        lastUpsDocumentId: upsDocResult.documentId,
+        invoice: hasAnyInv ? true : existingDocs.invoice,
+        packingSlip: hasAnyPs ? true : existingDocs.packingSlip,
+        pvaAuthLetter: hasAnyAuth ? true : existingDocs.pvaAuthLetter,
+        invoiceFileName: hasAnyInv ? newRecords.filter(r => r.documentType === '002').map(r => r.fileName).join(', ') : existingDocs.invoiceFileName,
+        packingSlipFileName: hasAnyPs ? newRecords.filter(r => r.documentType === '004' || r.documentType === '010').map(r => r.fileName).join(', ') : existingDocs.packingSlipFileName,
+        lastUpsDocumentId: returnedDocIds[0] || null,
+        lastUpsDocumentIds: returnedDocIds,
         lastUpsFormsGroupId: upsDocResult.formsGroupId || null,
-        paperlessHistory: [uploadRecord, ...prevUploads].slice(0, 20),
+        paperlessHistory: [...newRecords, ...prevUploads].slice(0, 30),
         uploadedAt: new Date().toISOString(),
       };
       updatedShipment = await db.updateShipmentDocuments(shipment.id || id, updatedDocs);
@@ -3043,11 +3100,14 @@ app.post('/api/shipments/:id/documents', async (req, res) => {
     res.json({
       ok: true,
       upsPaperless: true,
-      documentId: upsDocResult.documentId,
+      count: returnedDocIds.length,
+      documentId: returnedDocIds[0] || null,
+      documentIds: returnedDocIds,
+      uploadedItems,
       formsGroupId: upsDocResult.formsGroupId || null,
       trackingNumbers: allTrackingNumbers,
       shipment: updatedShipment || shipment,
-      message: `${labelMap[docType] || 'Document'} uploaded & linked to UPS Paperless Image Repository (Document ID: ${upsDocResult.documentId}).`,
+      message: `${returnedDocIds.length} ${labelMap[docType] || 'Document'} file${returnedDocIds.length === 1 ? '' : 's'} uploaded & linked to UPS Paperless Image Repository (Document ID${returnedDocIds.length === 1 ? '' : 's'}: ${returnedDocIds.join(', ')}).`,
     });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });

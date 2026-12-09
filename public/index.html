@@ -2339,13 +2339,14 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           </div>
 
           <div class="ds-field">
-            <label class="ds-label">Select Document File (PDF, PNG, JPG - Max 5MB) *</label>
+            <label class="ds-label">Select Document File(s) — Multiple Supported (PDF, PNG, JPG · Max 5MB each) *</label>
             <div style="border:2px dashed var(--mv-hairline-2);border-radius:6px;padding:22px 16px;text-align:center;background:var(--mv-surface);cursor:pointer" id="admUdmDropZone">
-              <input type="file" id="admUdmFileInput" accept=".pdf,.png,.jpg,.jpeg" style="display:none"/>
+              <input type="file" id="admUdmFileInput" accept=".pdf,.png,.jpg,.jpeg" multiple style="display:none"/>
               <div style="font-size:24px;margin-bottom:6px">📁</div>
-              <div style="font-size:13px;font-weight:700;color:var(--mv-ink)" id="admUdmFileLabel">Click to select file or drag &amp; drop here</div>
-              <div style="font-size:11.5px;color:var(--mv-ink-55);margin-top:4px">PDF is recommended for international clearance</div>
+              <div style="font-size:13px;font-weight:700;color:var(--mv-ink)" id="admUdmFileLabel">Click to select file(s) or drag &amp; drop here</div>
+              <div style="font-size:11.5px;color:var(--mv-ink-55);margin-top:4px">Select multiple PDFs at once or click again to add more</div>
             </div>
+            <div id="admUdmFileList" style="margin-top:8px;display:flex;flex-direction:column;gap:5px"></div>
           </div>
 
           <div id="admUdmMsg" style="display:none;padding:10px 12px;font-size:12px"></div>
@@ -7816,11 +7817,36 @@ if ($('admEmSend')) $('admEmSend').onclick = async () => {
 };
 
 let activeAdmUploadShipment = null;
-let activeAdmUploadFile = null;
+let activeAdmUploadFiles = [];
+
+function renderAdmUdmFileList() {
+  const box = $('admUdmFileList');
+  if (!box) return;
+  if (!activeAdmUploadFiles.length) {
+    box.innerHTML = '';
+    $('admUdmFileLabel').innerHTML = 'Click to select file(s) or drag &amp; drop here';
+    $('admUdmSubmit').textContent = 'Upload & Attach Document(s) 📤';
+    return;
+  }
+  $('admUdmFileLabel').innerHTML = '<b>' + activeAdmUploadFiles.length + ' file' + (activeAdmUploadFiles.length === 1 ? '' : 's') + ' ready</b> — click or drop to add more';
+  $('admUdmSubmit').textContent = 'Upload & Attach ' + activeAdmUploadFiles.length + ' File' + (activeAdmUploadFiles.length === 1 ? '' : 's') + ' 📤';
+  box.innerHTML = activeAdmUploadFiles.map((f, idx) =>
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(0,200,83,0.1);border:1px solid var(--mv-green);border-radius:5px;padding:5px 10px;font-size:12px;color:var(--mv-green-deep)">' +
+      '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700">✓ ' + qesc(f.name) + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' KB)</span>' +
+      '<button type="button" data-adm-rm="' + idx + '" style="background:none;border:none;color:var(--mv-magenta-deep);font-weight:900;font-size:14px;cursor:pointer;padding:0 4px;line-height:1">&times;</button>' +
+    '</div>'
+  ).join('');
+  box.querySelectorAll('button[data-adm-rm]').forEach(b => {
+    b.onclick = () => {
+      activeAdmUploadFiles.splice(parseInt(b.getAttribute('data-adm-rm'), 10), 1);
+      renderAdmUdmFileList();
+    };
+  });
+}
 
 function openAdminUploadDocModal(sh) {
   activeAdmUploadShipment = sh || {};
-  activeAdmUploadFile = null;
+  activeAdmUploadFiles = [];
   $('adminUploadDocModal').style.display = 'flex';
   $('admUdmTracking').textContent = sh.tracking_number || '—';
 
@@ -7830,11 +7856,10 @@ function openAdminUploadDocModal(sh) {
     ? '<span style="color:var(--mv-green-deep);font-weight:700">✓ Invoices Attached</span>'
     : '<span style="color:var(--mv-magenta-deep);font-weight:700">No Invoices Attached</span>';
 
-  $('admUdmFileLabel').innerHTML = 'Click to select file or drag &amp; drop here';
   $('admUdmFileInput').value = '';
   $('admUdmMsg').style.display = 'none';
   $('admUdmSubmit').disabled = false;
-  $('admUdmSubmit').textContent = 'Upload & Attach Document 📤';
+  renderAdmUdmFileList();
 }
 
 function closeAdminUploadDocModal() {
@@ -7847,50 +7872,63 @@ const admUdmDrop = $('admUdmDropZone');
 if (admUdmDrop) {
   admUdmDrop.onclick = () => $('admUdmFileInput').click();
   $('admUdmFileInput').onchange = e => {
-    const file = e.target.files && e.target.files[0];
-    if (file) handleAdmDocFile(file);
+    if (e.target.files && e.target.files.length) handleAdmDocFile(e.target.files);
+    e.target.value = '';
   };
   admUdmDrop.ondragover = e => { e.preventDefault(); admUdmDrop.style.borderColor = 'var(--mv-purple)'; };
   admUdmDrop.ondragleave = e => { e.preventDefault(); admUdmDrop.style.borderColor = 'var(--mv-hairline-2)'; };
   admUdmDrop.ondrop = e => {
     e.preventDefault();
     admUdmDrop.style.borderColor = 'var(--mv-hairline-2)';
-    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (file) handleAdmDocFile(file);
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      handleAdmDocFile(e.dataTransfer.files);
+    }
   };
 }
 
-function handleAdmDocFile(file) {
-  if (!file) return;
-  if (file.size > 5 * 1024 * 1024) {
-    $('admUdmMsg').textContent = 'File size exceeds 5MB limit. Please choose a smaller PDF or image.';
-    $('admUdmMsg').style.background = 'rgba(233,30,140,0.1)';
-    $('admUdmMsg').style.color = 'var(--mv-magenta-deep)';
-    $('admUdmMsg').style.border = '1px solid var(--mv-magenta)';
-    $('admUdmMsg').style.display = 'block';
-    return;
-  }
-  const ext = file.name.split('.').pop().toLowerCase();
-  const fmt = ext === 'pdf' ? 'PDF' : (ext === 'png' ? 'PNG' : (ext === 'jpg' || ext === 'jpeg' ? 'JPEG' : 'PDF'));
-
-  const reader = new FileReader();
-  reader.onload = () => {
-    activeAdmUploadFile = {
-      name: file.name,
-      size: file.size,
-      format: fmt,
-      base64: reader.result,
+function handleAdmDocFile(fileOrList) {
+  if (!fileOrList) return;
+  const incoming = (fileOrList instanceof File) ? [fileOrList] : Array.from(fileOrList);
+  incoming.forEach(file => {
+    if (activeAdmUploadFiles.length >= 13) {
+      $('admUdmMsg').textContent = 'UPS Paperless Trade allows up to 13 files per upload batch.';
+      $('admUdmMsg').style.background = 'rgba(233,30,140,0.1)';
+      $('admUdmMsg').style.color = 'var(--mv-magenta-deep)';
+      $('admUdmMsg').style.border = '1px solid var(--mv-magenta)';
+      $('admUdmMsg').style.display = 'block';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      $('admUdmMsg').textContent = '"' + file.name + '" exceeds 5MB limit. Please choose a smaller PDF or image.';
+      $('admUdmMsg').style.background = 'rgba(233,30,140,0.1)';
+      $('admUdmMsg').style.color = 'var(--mv-magenta-deep)';
+      $('admUdmMsg').style.border = '1px solid var(--mv-magenta)';
+      $('admUdmMsg').style.display = 'block';
+      return;
+    }
+    if (activeAdmUploadFiles.some(x => x.name === file.name && x.size === file.size)) return;
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const fmt = ext === 'pdf' ? 'PDF' : (ext === 'png' ? 'PNG' : (ext === 'jpg' || ext === 'jpeg' ? 'JPEG' : 'PDF'));
+    const reader = new FileReader();
+    reader.onload = () => {
+      activeAdmUploadFiles.push({
+        name: file.name,
+        fileName: file.name,
+        size: file.size,
+        format: fmt,
+        base64: reader.result,
+      });
+      $('admUdmMsg').style.display = 'none';
+      renderAdmUdmFileList();
     };
-    $('admUdmFileLabel').innerHTML = '<b>' + qesc(file.name) + '</b> (' + Math.round(file.size / 1024) + ' KB) ✓ Ready';
-    $('admUdmMsg').style.display = 'none';
-  };
-  reader.readAsDataURL(file);
+    reader.readAsDataURL(file);
+  });
 }
 
 if ($('admUdmSubmit')) $('admUdmSubmit').onclick = async () => {
   if (!activeAdmUploadShipment) return;
-  if (!activeAdmUploadFile || !activeAdmUploadFile.base64) {
-    $('admUdmMsg').textContent = 'Please select a document file to upload.';
+  if (!activeAdmUploadFiles.length) {
+    $('admUdmMsg').textContent = 'Please select one or more document files to upload.';
     $('admUdmMsg').style.background = 'rgba(233,30,140,0.1)';
     $('admUdmMsg').style.color = 'var(--mv-magenta-deep)';
     $('admUdmMsg').style.border = '1px solid var(--mv-magenta)';
@@ -7900,30 +7938,38 @@ if ($('admUdmSubmit')) $('admUdmSubmit').onclick = async () => {
 
   const btn = $('admUdmSubmit');
   btn.disabled = true;
-  btn.textContent = 'Transmitting to UPS Paperless Trade…';
+  btn.textContent = 'Transmitting ' + activeAdmUploadFiles.length + ' file' + (activeAdmUploadFiles.length === 1 ? '' : 's') + ' to UPS Paperless Trade…';
   $('admUdmMsg').style.display = 'none';
 
   try {
+    const docTypeVal = $('admUdmDocType').value;
     const res = await jpost('/api/shipments/' + encodeURIComponent(activeAdmUploadShipment.id) + '/documents', {
-      documentType: $('admUdmDocType').value,
-      fileName: activeAdmUploadFile.name,
-      base64: activeAdmUploadFile.base64,
-      format: activeAdmUploadFile.format,
+      documentType: docTypeVal,
+      fileName: activeAdmUploadFiles[0].name,
+      base64: activeAdmUploadFiles[0].base64,
+      format: activeAdmUploadFiles[0].format,
+      files: activeAdmUploadFiles.map(f => ({
+        documentType: docTypeVal,
+        fileName: f.name,
+        base64: f.base64,
+        format: f.format,
+      })),
     });
     const d = await res.json();
     if (!res.ok || !d.ok) {
-      $('admUdmMsg').textContent = d.error || 'Failed to upload document.';
+      $('admUdmMsg').textContent = d.error || 'Failed to upload documents.';
       $('admUdmMsg').style.background = 'rgba(233,30,140,0.1)';
       $('admUdmMsg').style.color = 'var(--mv-magenta-deep)';
       $('admUdmMsg').style.border = '1px solid var(--mv-magenta)';
       $('admUdmMsg').style.display = 'block';
       btn.disabled = false;
-      btn.textContent = 'Upload & Attach Document 📤';
+      renderAdmUdmFileList();
       return;
     }
 
-    const docIdHtml = d.documentId ? ('<br><span style="font-size:11.5px">UPS Repository Document ID: <code style="font-weight:800">' + qesc(d.documentId) + '</code></span>') : '';
-    $('admUdmMsg').innerHTML = '<b>✓ Confirmed by UPS Paperless Image Repository!</b> Document pushed &amp; linked to shipment.' + docIdHtml;
+    const ids = Array.isArray(d.documentIds) && d.documentIds.length ? d.documentIds : (d.documentId ? [d.documentId] : []);
+    const docIdHtml = ids.length ? ('<br><span style="font-size:11.5px">UPS Repository Document ID' + (ids.length === 1 ? '' : 's') + ': ' + ids.map(id => '<code style="font-weight:800;margin-right:4px">' + qesc(id) + '</code>').join('') + '</span>') : '';
+    $('admUdmMsg').innerHTML = '<b>✓ Confirmed by UPS Paperless Image Repository!</b> ' + (ids.length || activeAdmUploadFiles.length) + ' document' + ((ids.length || activeAdmUploadFiles.length) === 1 ? '' : 's') + ' pushed &amp; linked to shipment.' + docIdHtml;
     $('admUdmMsg').style.background = 'rgba(0,200,83,0.1)';
     $('admUdmMsg').style.color = 'var(--mv-green-deep)';
     $('admUdmMsg').style.border = '1.5px solid var(--mv-green)';

@@ -1319,31 +1319,45 @@ async function bookShipment(payload, retryCount = 0) {
 
   let enrichedPayload = payload;
   const paperlessUploads = Array.isArray(payload._paperlessUploads) ? payload._paperlessUploads : [];
-  if (retryCount === 0 && !payload.paperlessDocIds && (payload.invoiceBase64 || payload.packingSlipBase64)) {
+  const rawInvFiles = Array.isArray(payload.invoiceFiles) && payload.invoiceFiles.length
+    ? payload.invoiceFiles
+    : (payload.invoiceBase64 ? [{ base64: payload.invoiceBase64, format: payload.invoiceFormat || 'pdf', name: 'Commercial_Invoice' }] : []);
+  const rawPsFiles = Array.isArray(payload.packingSlipFiles) && payload.packingSlipFiles.length
+    ? payload.packingSlipFiles
+    : (payload.packingSlipBase64 ? [{ base64: payload.packingSlipBase64, format: payload.packingSlipFormat || 'pdf', name: 'Packing_List' }] : []);
+
+  if (retryCount === 0 && !payload.paperlessDocIds && (rawInvFiles.length || rawPsFiles.length)) {
     const docIds = [];
-    if (payload.invoiceBase64) {
+    for (let i = 0; i < rawInvFiles.length; i++) {
+      const f = rawInvFiles[i] || {};
+      const b64 = f.base64 || f.base64Content;
+      if (!b64) continue;
       const r = await preUploadPaperlessFile({
         tk,
-        base64Content: payload.invoiceBase64,
-        format: payload.invoiceFormat || 'pdf',
+        base64Content: b64,
+        format: f.format || payload.invoiceFormat || 'pdf',
         documentType: '002',
-        fileName: 'Commercial_Invoice',
+        fileName: f.name || f.fileName || ('Commercial_Invoice_' + (i + 1)),
       });
-      paperlessUploads.push({ role: 'invoice', ...r });
+      paperlessUploads.push({ role: 'invoice', index: i + 1, fileName: f.name || f.fileName || ('Commercial_Invoice_' + (i + 1)), ...r });
       if (r.ok && r.documentId) docIds.push(r.documentId);
     }
-    if (payload.packingSlipBase64) {
+    for (let i = 0; i < rawPsFiles.length; i++) {
+      const f = rawPsFiles[i] || {};
+      const b64 = f.base64 || f.base64Content;
+      if (!b64) continue;
       const r = await preUploadPaperlessFile({
         tk,
-        base64Content: payload.packingSlipBase64,
-        format: payload.packingSlipFormat || 'pdf',
+        base64Content: b64,
+        format: f.format || payload.packingSlipFormat || 'pdf',
         documentType: '010',
-        fileName: 'Packing_List',
+        fileName: f.name || f.fileName || ('Packing_List_' + (i + 1)),
       });
-      paperlessUploads.push({ role: 'packingSlip', ...r });
+      paperlessUploads.push({ role: 'packingSlip', index: i + 1, fileName: f.name || f.fileName || ('Packing_List_' + (i + 1)), ...r });
       if (r.ok && r.documentId) docIds.push(r.documentId);
     }
-    enrichedPayload = { ...payload, paperlessDocIds: docIds, _paperlessUploads: paperlessUploads };
+    // UPS UserCreatedForm.DocumentID supports up to 13 documents per shipment
+    enrichedPayload = { ...payload, paperlessDocIds: docIds.slice(0, 13), _paperlessUploads: paperlessUploads };
   }
 
   const reqBody = buildShipmentRequest(enrichedPayload);
@@ -2060,50 +2074,81 @@ async function pushDocumentToImageRepository({ tk, documentIds, shipmentId, trac
   };
 }
 
-// Upload customs document (Commercial Invoice / Packing Slip / PVA Auth) post-shipment:
-// Step 1: Upload file to UPS Forms History (/api/paperlessdocuments/v2/upload) -> DocumentID
-// Step 2: Link DocumentID to existing live 1Z shipment (/api/paperlessdocuments/v2/image PushToImageRepositoryRequest)
-async function uploadPaperlessDocument({ trackingNumber, trackingNumbers, shipmentId, shipmentCreatedAt, documentType, fileName, base64Content, format }) {
+// Upload customs document(s) (Commercial Invoice / Packing Slip / PVA Auth) post-shipment:
+// Supports either a single file ({ base64Content, format, fileName, documentType }) or an array of files ({ files: [...] }).
+// Step 1: Upload each file to UPS Forms History (/api/paperlessdocuments/v2/upload) -> DocumentID(s)
+// Step 2: Link all DocumentID(s) to existing live 1Z shipment (/api/paperlessdocuments/v2/image PushToImageRepositoryRequest)
+async function uploadPaperlessDocument({ trackingNumber, trackingNumbers, shipmentId, shipmentCreatedAt, documentType, fileName, base64Content, format, files }) {
   const tk = await token();
   if (!tk) return { ok: false, error: 'UPS credentials not configured' };
 
-  const rawDocType = String(documentType || '002').trim();
-  // Map UI '004' (Packing Slip) to official UPS Paperless code '010' (Packing List); '002' = Commercial Invoice, '001' = Authorization Form
-  const upsDocType = rawDocType === '004' ? '010' : rawDocType;
-  const cleanFmt = String(format || 'pdf').toLowerCase() === 'jpeg' ? 'jpg' : String(format || 'pdf').toLowerCase();
+  const defaultDocType = String(documentType || '002').trim();
+  const inputFiles = Array.isArray(files) && files.length
+    ? files
+    : [{ base64: base64Content, format, fileName, documentType: defaultDocType }];
+
+  if (inputFiles.length > 13) {
+    return { ok: false, error: 'UPS Paperless Trade allows at most 13 documents per upload batch.' };
+  }
 
   try {
-    // STEP 1: Upload document to UPS Paperless Forms History
-    const uploadRes = await preUploadPaperlessFile({
-      tk,
-      base64Content,
-      format: cleanFmt,
-      documentType: upsDocType,
-      fileName: fileName || (upsDocType === '002' ? 'Commercial_Invoice' : (upsDocType === '010' ? 'Packing_List' : 'Customs_Authorization')),
-    });
+    // STEP 1: Upload each document to UPS Paperless Forms History
+    const uploadedItems = [];
+    for (let idx = 0; idx < inputFiles.length; idx++) {
+      const item = inputFiles[idx] || {};
+      const rawType = String(item.documentType || defaultDocType || '002').trim();
+      // Map UI '004' (Packing Slip) to official UPS Paperless code '010' (Packing List); '002' = Commercial Invoice, '001' = Authorization Form
+      const upsDocType = rawType === '004' ? '010' : rawType;
+      const cleanFmt = String(item.format || format || 'pdf').toLowerCase() === 'jpeg'
+        ? 'jpg'
+        : String(item.format || format || 'pdf').toLowerCase();
+      const itemName = item.fileName || item.name || (
+        (upsDocType === '002' ? 'Commercial_Invoice' : (upsDocType === '010' ? 'Packing_List' : 'Customs_Authorization'))
+        + (inputFiles.length > 1 ? ('_' + (idx + 1)) : '')
+      );
 
-    if (!uploadRes.ok || !uploadRes.documentId) {
-      let cleanErr = uploadRes.error || 'UPS rejected file upload in Step 1 (/paperlessdocuments/v2/upload)';
-      if (uploadRes.json && uploadRes.json.response && uploadRes.json.response.errors) {
-        cleanErr = uploadRes.json.response.errors.map(e => (e.code ? `[${e.code}] ` : '') + (e.message || '')).join('; ');
+      const uploadRes = await preUploadPaperlessFile({
+        tk,
+        base64Content: item.base64 || item.base64Content,
+        format: cleanFmt,
+        documentType: upsDocType,
+        fileName: itemName,
+      });
+
+      if (!uploadRes.ok || !uploadRes.documentId) {
+        let cleanErr = uploadRes.error || `UPS rejected file "${itemName}" in Step 1 (/paperlessdocuments/v2/upload)`;
+        if (uploadRes.json && uploadRes.json.response && uploadRes.json.response.errors) {
+          cleanErr = uploadRes.json.response.errors.map(e => (e.code ? `[${e.code}] ` : '') + (e.message || '')).join('; ');
+        }
+        return {
+          ok: false,
+          step: 'upload_to_forms_history',
+          failedFile: itemName,
+          status: uploadRes.status || 400,
+          error: cleanErr,
+          raw: uploadRes.error,
+        };
       }
-      return {
-        ok: false,
-        step: 'upload_to_forms_history',
-        status: uploadRes.status || 400,
-        error: cleanErr,
-        raw: uploadRes.error,
-      };
+
+      uploadedItems.push({
+        fileName: itemName,
+        documentType: rawType,
+        upsDocumentType: upsDocType,
+        format: cleanFmt,
+        documentId: uploadRes.documentId,
+      });
     }
 
-    // STEP 2: Push DocumentID to UPS Customs Brokerage Image Repository against the ShipmentIdentifier & TrackingNumber(s)
+    const allDocIds = uploadedItems.map(u => u.documentId);
+
+    // STEP 2: Push all DocumentID(s) to UPS Customs Brokerage Image Repository against the ShipmentIdentifier & TrackingNumber(s)
     const allTrks = Array.isArray(trackingNumbers) && trackingNumbers.length
       ? trackingNumbers
       : [trackingNumber].filter(Boolean);
 
     const pushRes = await pushDocumentToImageRepository({
       tk,
-      documentIds: [uploadRes.documentId],
+      documentIds: allDocIds,
       shipmentId: shipmentId || trackingNumber,
       trackingNumbers: allTrks,
       shipmentCreatedAt,
@@ -2113,9 +2158,10 @@ async function uploadPaperlessDocument({ trackingNumber, trackingNumbers, shipme
       return {
         ok: false,
         step: 'push_to_image_repository',
-        documentId: uploadRes.documentId,
+        documentId: allDocIds[0],
+        documentIds: allDocIds,
         status: pushRes.status || 400,
-        error: pushRes.error || 'Document uploaded to Forms History (' + uploadRes.documentId + '), but Step 2 PushToImageRepository failed.',
+        error: pushRes.error || 'Documents uploaded to Forms History (' + allDocIds.join(', ') + '), but Step 2 PushToImageRepository failed.',
         raw: pushRes.raw,
         pushRequest: pushRes.request,
       };
@@ -2123,14 +2169,16 @@ async function uploadPaperlessDocument({ trackingNumber, trackingNumbers, shipme
 
     return {
       ok: true,
-      documentId: uploadRes.documentId,
+      documentId: allDocIds[0],
+      documentIds: allDocIds,
+      uploadedItems,
       formsGroupId: pushRes.formsGroupId,
-      documentType: upsDocType,
+      documentType: uploadedItems[0].upsDocumentType,
       shipmentIdentifier: String(shipmentId || trackingNumber || ''),
       trackingNumbers: allTrks,
       shipmentDateAndTime: pushRes.shipmentDateAndTime,
       json: {
-        upload: { documentId: uploadRes.documentId },
+        upload: { documentIds: allDocIds, items: uploadedItems },
         push: pushRes.json,
       },
     };
