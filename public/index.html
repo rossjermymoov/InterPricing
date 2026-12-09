@@ -1586,7 +1586,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 .sd-van-card {
   background: #ffffff;
   border: 1.5px solid var(--mv-hairline-2);
-  border-radius: 0 !important;
+  border-radius: 12px;
   padding: 16px 12px 14px;
   text-align: center;
   cursor: pointer;
@@ -1676,7 +1676,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 .sd-stop-card {
   background: #ffffff;
   border: 1px solid var(--mv-hairline-2);
-  border-radius: 0 !important;
+  border-radius: 12px;
   padding: 12px 14px;
 }
 .sd-stop-card.pickup {
@@ -1711,7 +1711,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
   background: #ffffff;
   border: 1px solid var(--mv-hairline-2);
   border-top: 3px solid var(--moov-green);
-  border-radius: 0 !important;
+  border-radius: 12px;
   padding: 16px;
   position: sticky;
   top: 16px;
@@ -1733,51 +1733,100 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
   border: 1px solid var(--mv-hairline-2);
 }
 </style>
+<link rel="stylesheet" href="/css/moov-theme.css"/>
 </head>
-<body>
-<div class="mv-app">
+<body class="mp-shell-body">
+<div class="mv-app mp-shell">
 
-  <!-- LEFT RAIL -->
-  <aside class="mv-rail" id="hdr" style="display:none">
-    <div class="mv-rail-brand" style="padding:22px 20px 18px">
-      <div style="display:inline-flex;align-items:baseline;line-height:1">
-        <span style="font-weight:900;font-size:24px;letter-spacing:-0.04em;color:#fff">moov</span>
-        <span style="font-weight:300;font-size:24px;letter-spacing:-0.02em;color:#94a3b8;margin-left:5px">parcel</span>
-        <span style="display:inline-block;width:7px;height:7px;background:var(--moov-green);margin-left:4px;vertical-align:baseline"></span>
-      </div>
-      <div class="mv-rail-sub" style="margin-top:6px">CONTROL PLANE · v2.4</div>
-    </div>
+  <!-- LEFT SLIM ICON RAIL (Moov Parcel Portal Style) -->
+  <aside class="mv-rail mp-rail-styled" id="hdr" style="display:none">
+    <a href="#" class="mp-rail-logo" onclick="document.getElementById('navCalc').click();return false;" title="Moov Parcel Control Plane">
+      <img src="/images/moov-logo.svg" alt="MOOV Parcel"/>
+    </a>
     <div class="mv-rail-scroll">
       <div class="mv-rail-group">
         <div class="mv-rail-group-label">TOOLS &amp; PRICING</div>
-        <div class="mv-rail-item active" id="navCalc"><span class="mv-rail-icon">🌍</span>International Rates</div>
-        <div class="mv-rail-item" id="navSameDay"><span class="mv-rail-icon">⚡</span>Same-Day Courier</div>
-        <div class="mv-rail-item" id="navCards"><span class="mv-rail-icon">💳</span>Customer Rate Cards</div>
-        <div class="mv-rail-item" id="navShipments"><span class="mv-rail-icon">🏷️</span>Shipments &amp; Bookings</div>
-        <div class="mv-rail-item" id="navReturns"><span class="mv-rail-icon">🔄</span>Return Labels</div>
-        <div class="mv-rail-item" id="navCollection"><span class="mv-rail-icon">📦</span>Create a Collection</div>
-        <div class="mv-rail-item" id="navQuotes"><span class="mv-rail-icon">📋</span>Quote Log</div>
+        <div class="mv-rail-item active" id="navCalc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Rates</span>
+        </div>
+        <div class="mv-rail-item" id="navShipments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          <span>Shipments</span>
+        </div>
+        <div class="mv-rail-item" id="navCards">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Rate Cards</span>
+        </div>
+        <div class="mv-rail-item" id="navReturns">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+          <span>Returns</span>
+        </div>
+        <div class="mv-rail-item" id="navSameDay">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span>Same-Day</span>
+        </div>
+        <div class="mv-rail-item" id="navCollection">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Collections</span>
+        </div>
+        <div class="mv-rail-item" id="navQuotes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Quote Log</span>
+        </div>
       </div>
       <div class="mv-rail-group" id="adminNavGroup">
         <div class="mv-rail-group-label">ADMINISTRATION</div>
-        <div class="mv-rail-item" id="navTeam"><span class="mv-rail-icon">👥</span>Team Members</div>
-        <div class="mv-rail-item" id="navSettings"><span class="mv-rail-icon">⚙️</span>Settings &amp; Rates</div>
-      </div>
-    </div>
-    <div class="mv-rail-user">
-      <div class="mv-rail-user-info">
-        <div class="mv-rail-user-name" id="whoName">User</div>
-        <div class="mv-rail-user-role" id="whoRole">STAFF</div>
-      </div>
-      <div class="mv-rail-user-actions">
-        <button class="mv-rail-user-btn" id="pwBtn">Change Password</button>
-        <button class="mv-rail-user-btn danger" id="logoutBtn">Log out</button>
+        <div class="mv-rail-item" id="navTeam">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Team</span>
+        </div>
+        <div class="mv-rail-item" id="navSettings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </div>
       </div>
     </div>
   </aside>
 
+  <!-- RIGHT COSMIC WORKSPACE -->
+  <div class="mp-workspace" style="flex:1;min-width:0">
+    <!-- Top Personalized Greeting & Telemetry Bar -->
+    <header class="mp-topbar" id="adminTopbar" style="display:none">
+      <div class="mp-topbar-left">
+        <div>
+          <div class="mp-greeting-title">
+            <span>Welcome, <span id="whoName">User</span></span>
+            <span class="mp-role-pill" id="whoRole">ADMIN</span>
+          </div>
+          <div class="mp-greeting-date" id="admCurrentDate">—</div>
+        </div>
+        <div class="mp-clock-box">
+          <div class="mp-clock-time" id="admLondonClock">--:--</div>
+          <div class="mp-clock-tz">London, +0000</div>
+        </div>
+      </div>
+
+      <div class="mp-search-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="admGlobalSearch" placeholder="Search customer card, quote log, or tracking…" autocomplete="off"/>
+      </div>
+
+      <div class="mp-topbar-right">
+        <button type="button" class="mp-pill-mint" onclick="document.getElementById('navCalc').click()">Get a Quote</button>
+        <button type="button" class="mp-pill-dark-mint" onclick="document.getElementById('navCards').click()">+ Rate Card</button>
+        <button type="button" class="mp-pill-dark-mint" id="pwBtn" title="Change Password" style="padding:7px 12px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+        <button type="button" class="mp-pill-dark-mint" id="logoutBtn" title="Log out" style="padding:7px 12px;border-color:#fda4af !important;color:#fda4af !important">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+        <div class="mp-org-label">MOOV Parcel HQ</div>
+      </div>
+    </header>
+
   <!-- MAIN VIEWPORT -->
-  <main class="mv-main">
+  <main class="mv-main" style="background:transparent">
     <div class="moov-banner" id="banner" style="display:none">
       <span class="ds-mark ds-mark--waiting"></span>
       <span><b>Database not connected.</b> Running in preview mode — attach Postgres <code>DATABASE_URL</code> in Railway to enable user saving.</span>
@@ -2816,9 +2865,9 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           <h1 class="ds-h1">Rate Calculator</h1>
           <p class="ds-blurb">Compare carrier services by destination, weight, dimensions, fuel and markup.</p>
         </div>
-        <button type="button" class="btn-moov-action primary" id="btnOpenCreateRateCardModal" style="height:36px;padding:0 16px;font-size:12.5px;display:inline-flex;align-items:center;gap:7px">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-          <span>📊 Create Rate Card Tariff (.xlsx)</span>
+        <button type="button" class="mp-pill-mint" id="btnOpenCreateRateCardModal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          <span>Export Rate Card (.xlsx)</span>
         </button>
       </div>
 
@@ -2882,12 +2931,13 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
         <div class="calc-parcels-box">
           <div class="calc-parcels-head">
             <div class="calc-parcels-title">
-              <span>📦 Parcels</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              <span>Parcels</span>
               <span class="calc-parcels-summary" id="calcParcelSummary">1 parcel · 5.0 kg actual</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn-add-parcel" id="btnCopyLastCalcParcel" title="Add another box with the same dimensions as the last one">⧉ Copy last box</button>
-              <button type="button" class="btn-add-parcel" id="btnAddCalcParcel">＋ Add another parcel</button>
+              <button type="button" class="btn-add-parcel" id="btnCopyLastCalcParcel" title="Add another box with the same dimensions as the last one">Copy Last Box</button>
+              <button type="button" class="btn-add-parcel" id="btnAddCalcParcel">+ Add Parcel</button>
             </div>
           </div>
           <div class="calc-parcels-list" id="calcParcelsList">
@@ -3793,6 +3843,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
       </div>
     </div>
   </main>
+  <div class="mp-cityscape-footer"></div>
+  </div><!-- /.mp-workspace -->
 </div>
 
 <script>
@@ -4137,7 +4189,7 @@ function fetchUpsQuote(key, c){
 }
 
 let P, bands, CAPS, current=null, authEnabled=false, ACTIVE=[];
-const CARRIER_LOGOS={dpd:'https://app.heyvoila.io/courier-service-logos/dpd.jpg',ups:'https://app.heyvoila.io/courier-service-logos/ups.jpg'};
+const CARRIER_LOGOS={dpd:'/images/logos/dpd.svg',ups:'/images/logos/ups.svg',dhl:'/images/logos/dhl.svg',yodel:'/images/logos/yodel.svg',inpost:'/images/logos/inpost.svg'};
 function carrierLogo(carrier){const k=(carrier||'').toLowerCase();const src=CARRIER_LOGOS[k]||('/carrier-'+k+'.svg');
   return '<img class="ds-card-clogo" src="'+src+'" data-k="'+k+'" data-c="'+k.toUpperCase()+'" alt="'+k+'"/>';}
 function markupPct(svc, country){
@@ -4787,7 +4839,7 @@ function calc(){
     const d=document.createElement('div');
     if(loading){
       d.className='ds-card ds-card-loading';
-      d.innerHTML='<div class="ups-loader-wrap"><img class="ups-loading-logo" src="https://app.heyvoila.io/courier-service-logos/ups.jpg" alt="UPS" /></div>';
+      d.innerHTML='<div class="ups-loader-wrap"><img class="ups-loading-logo" src="/images/logos/ups.svg" alt="UPS" /></div>';
       R.appendChild(d); return;
     }
     const isOnly=(sells.length===1);
@@ -4991,6 +5043,7 @@ function screen(id){
     $(id).style.display='block';
   }
   $('hdr').style.display=authed?'flex':'none';
+  if ($('adminTopbar')) $('adminTopbar').style.display=authed?'flex':'none';
   if(!authed){
     $('pwPanel').style.display='none';
     $('editCardModal').style.display='none';
@@ -5445,9 +5498,25 @@ const jdel=p=>fetch(p,{method:'DELETE'});
 function applyChrome(){
   const admin=(current&&current.role==='admin');
   $('adminNavGroup').style.display=(!authEnabled||admin)?'':'none';
-  $('whoName').textContent=current?(current.name||current.email):'Guest';
-  $('whoRole').textContent=current?(current.role||'staff').toUpperCase():'STAFF';
+  $('whoName').textContent=current?(current.name||current.email):'Admin';
+  $('whoRole').textContent=current?(current.role||'staff').toUpperCase():'ADMIN';
   $('banner').style.display=authEnabled?'none':'flex';
+  const tickAdmClock=()=>{
+    const now=new Date();
+    if($('admCurrentDate'))$('admCurrentDate').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/London'});
+    if($('admLondonClock'))$('admLondonClock').textContent=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});
+  };
+  tickAdmClock();
+  if(!window.__admClockTimer)window.__admClockTimer=setInterval(tickAdmClock,15000);
+  if($('admGlobalSearch')&&!$('admGlobalSearch').dataset.wired){
+    $('admGlobalSearch').dataset.wired='1';
+    $('admGlobalSearch').addEventListener('input',(e)=>{
+      const q=e.target.value;
+      if($('cards')&&$('cards').style.display!=='none'&&$('custSearch')){$('custSearch').value=q;$('custSearch').dispatchEvent(new Event('input'));}
+      else if($('quotes')&&$('quotes').style.display!=='none'&&$('qSearch')){$('qSearch').value=q;$('qSearch').dispatchEvent(new Event('input'));}
+      else if($('returns')&&$('returns').style.display!=='none'&&$('retHistorySearch')){$('retHistorySearch').value=q;$('retHistorySearch').dispatchEvent(new Event('input'));}
+    });
+  }
 }
 
 async function loadConfigAndApp(){
@@ -7576,7 +7645,7 @@ async function openAdminTrackingModal(trackingNumber) {
   body.innerHTML = `
     <div style="padding:40px 20px;text-align:center;color:var(--mv-ink-55)">
       <div class="ups-loader-wrap" style="margin-bottom:12px">
-        <img class="ups-loading-logo" src="https://app.heyvoila.io/courier-service-logos/ups.jpg" alt="UPS" style="width:36px;height:36px;border-radius:6px;filter:grayscale(100%);opacity:0.6;animation:spin-ups 1.8s infinite linear" />
+        <img class="ups-loading-logo" src="/images/logos/ups.svg" alt="UPS" style="width:36px;height:36px;border-radius:6px;filter:grayscale(100%);opacity:0.6;animation:spin-ups 1.8s infinite linear" />
       </div>
       <div style="font-size:14px;font-weight:800;color:var(--mv-ink);margin-bottom:4px">Connecting to UPS Tracking API…</div>
       <div style="font-size:12px;color:var(--mv-ink-55)">Querying live network scans, milestone telemetry, and piece statuses</div>

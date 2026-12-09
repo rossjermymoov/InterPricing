@@ -165,7 +165,7 @@ body.mp-shell-body {
   padding: 4px 0;
 }
 
-/* ===== RIGHT COSMIC WORKSPACE & NIGHT-SKY ARTWORK ===== */
+/* ===== RIGHT COSMIC WORKSPACE & OFFICIAL MOOV SKYLINE ARTWORK ===== */
 .mp-workspace {
   flex: 1;
   min-width: 0;
@@ -173,66 +173,18 @@ body.mp-shell-body {
   flex-direction: column;
   position: relative;
   overflow-x: hidden;
-  background-color: #181e2c;
+  background-color: #131726;
   background-image:
-    radial-gradient(1.5px 1.5px at 7% 14%, rgba(255, 255, 255, 0.42) 50%, transparent 100%),
-    radial-gradient(1px 1px at 19% 6%, rgba(255, 255, 255, 0.32) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 33% 19%, rgba(29, 251, 157, 0.4) 50%, transparent 100%),
-    radial-gradient(1px 1px at 49% 9%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 64% 21%, rgba(255, 255, 255, 0.28) 50%, transparent 100%),
-    radial-gradient(1px 1px at 81% 11%, rgba(255, 255, 255, 0.38) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 92% 26%, rgba(29, 251, 157, 0.32) 50%, transparent 100%),
-    linear-gradient(180deg, #131824 0%, #1a2232 45%, #161c2a 100%);
+    linear-gradient(180deg, rgba(16, 21, 34, 0.34) 0%, rgba(16, 21, 34, 0.20) 55%, rgba(16, 21, 34, 0.28) 100%),
+    url('/images/moov-skyline-bg.jpg');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
-/* Signature Glowing Rose-to-Mint Planet Orb */
-.mp-workspace::before {
-  content: '';
-  position: absolute;
-  top: 56px;
-  right: 8%;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(190, 90, 134, 0.46) 0%, rgba(72, 184, 128, 0.58) 56%, rgba(29, 251, 157, 0.68) 100%);
-  opacity: 0.72;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Subtle Cityscape Footer Silhouette */
 .mp-cityscape-footer {
-  margin-top: auto;
-  position: relative;
-  z-index: 1;
-  height: 24px;
-  width: 100%;
-  opacity: 0.5;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(29,251,157,0.12) 0%, rgba(190,24,93,0.16) 50%, rgba(14,165,233,0.12) 100%);
-  display: flex;
-  align-items: flex-end;
-}
-.mp-cityscape-footer::after {
-  content: '';
-  width: 100%;
-  height: 14px;
-  background: repeating-linear-gradient(
-    90deg,
-    #0c101a 0px,
-    #0c101a 22px,
-    transparent 22px,
-    transparent 30px,
-    #0c101a 30px,
-    #0c101a 56px,
-    transparent 56px,
-    transparent 68px,
-    #0c101a 68px,
-    #0c101a 86px,
-    transparent 86px,
-    transparent 96px
-  );
+  display: none !important;
 }
 
 /* ===== TOP PERSONALIZED GREETING HEADER BAR ===== */
