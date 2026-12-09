@@ -779,20 +779,19 @@ body.mp-shell-body {
   opacity: 1;
 }
 
-/* Number Inputs: Authentic Figma #1DFB9D Mint Right Stepper Cap with Up/Down Arrows */
+/* Plain Number Inputs: Clean Slate-Grey Stadium Pill (NO fake painted cap that overlaps text!) */
 .mp-workspace .calc-card input[type="number"],
 .mp-workspace .imp .panel:not(#iresults) input[type="number"],
 .mp-workspace .sd-input[type="number"],
 .mp-dark-card input[type="number"] {
   -moz-appearance: textfield;
-  padding-right: 36px !important;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='13' viewBox='0 0 9 13'%3E%3Cpath d='M9 5.5L4.5 0L0 5.5C0 5.5 2.5 4.4 4.5 4.4C6.5 4.4 9 5.5 9 5.5ZM9 7.5L4.5 13L0 7.5C0 7.5 2.5 8.6 4.5 8.6C6.5 8.6 9 7.5 9 7.5Z' fill='%23171B2D'/%3E%3C/svg%3E"),
-    linear-gradient(to left, #1DFB9D 0, #1DFB9D 29px, rgba(253, 255, 255, 0.20) 29px, rgba(253, 255, 255, 0.20) 100%) !important;
-  background-repeat: no-repeat, no-repeat !important;
-  background-position: right 10px center, 0 0 !important;
-  background-size: 9px 13px, 100% 100% !important;
-  background-color: transparent !important;
+  text-align: left !important;
+  padding: 0 14px !important;
+  background-image: none !important;
+  background-color: rgba(253, 255, 255, 0.20) !important;
+}
+.mp-workspace .calc-card .rc-parcel-row .f input {
+  text-align: left !important;
 }
 .mp-workspace .calc-card input[type="number"]::-webkit-outer-spin-button,
 .mp-workspace .calc-card input[type="number"]::-webkit-inner-spin-button,
@@ -802,6 +801,74 @@ body.mp-shell-body {
 .mp-dark-card input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* Real Interactive Clickable Up/Down Stepper Pill for Weights & Dimensions */
+.mp-stepper-wrap {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 34px;
+  border-radius: 9999px;
+  background: rgba(253, 255, 255, 0.20);
+  border: 1px solid transparent;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.mp-stepper-wrap:focus-within {
+  border-color: #1DFB9D;
+  box-shadow: 0 0 0 2px rgba(29, 251, 157, 0.26);
+}
+.mp-stepper-wrap > input[type="number"] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  padding: 0 8px 0 13px !important;
+  text-align: left !important;
+  color: #FDFFFF !important;
+}
+.mp-stepper-wrap > input[type="number"]:focus {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.mp-stepper-btns {
+  flex: 0 0 28px;
+  width: 28px;
+  background: #1DFB9D;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid rgba(23, 27, 45, 0.12);
+}
+.mp-step-btn {
+  flex: 1;
+  width: 100%;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  color: #171B2D !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1;
+  user-select: none;
+  transition: background 0.12s ease;
+}
+.mp-step-btn:hover {
+  background: rgba(23, 27, 45, 0.14) !important;
+}
+.mp-step-btn:active {
+  background: rgba(23, 27, 45, 0.24) !important;
+}
+.mp-step-btn + .mp-step-btn {
+  border-top: 1px solid rgba(23, 27, 45, 0.15) !important;
 }
 
 /* Select Dropdowns & Country Combobox Inputs: Authentic Figma #1DFB9D Mint Right Dropdown Cap */
@@ -911,38 +978,80 @@ input[type="radio"] {
   accent-color: #1DFB9D !important;
 }
 
+/* Parcels Header & Volumetric / Chargeable / Priced-On Telemetry Strip */
+.mp-workspace .rc-parcels-box {
+  border-top: 1px solid rgba(223, 224, 235, 0.14) !important;
+}
+.mp-workspace .rc-parcels-title {
+  color: #FDFFFF !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: 0.1px !important;
+}
+.mp-workspace .rc-parcels-summary {
+  color: #1DFB9D !important;
+  background: rgba(29, 251, 157, 0.14) !important;
+  border: 1px solid rgba(29, 251, 157, 0.45) !important;
+  font-weight: 700 !important;
+}
+.mp-workspace .toggles {
+  border-top: 1px solid rgba(223, 224, 235, 0.14) !important;
+}
+
 .mp-workspace .meta-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  margin-top: 18px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
 }
 .mp-workspace .meta-chip {
-  background: rgba(253, 255, 255, 0.10) !important;
-  border: 1px solid rgba(223, 224, 235, 0.2) !important;
-  border-radius: 9999px !important;
-  padding: 5px 14px !important;
+  background: rgba(15, 19, 32, 0.72) !important;
+  border: 1px solid rgba(223, 224, 235, 0.22) !important;
+  border-left: 1px solid rgba(223, 224, 235, 0.22) !important;
+  border-radius: 14px !important;
+  padding: 12px 16px !important;
   color: #DDE2FF !important;
-  font-size: 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
 }
 .mp-workspace .meta-chip .m-lab {
   color: #9FA2B4 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.15px !important;
 }
 .mp-workspace .meta-chip b {
   color: #FFFFFF !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
 }
 .mp-workspace .meta-chip.highlight {
   border-color: #1DFB9D !important;
-  background: rgba(29, 251, 157, 0.12) !important;
+  background: rgba(29, 251, 157, 0.11) !important;
+}
+.mp-workspace .meta-chip.highlight .m-lab {
+  color: #1DFB9D !important;
 }
 .mp-workspace .meta-chip.highlight b {
   color: #1DFB9D !important;
 }
 .mp-workspace .dimcallout {
   background: rgba(29, 251, 157, 0.10) !important;
-  border: 1px solid rgba(29, 251, 157, 0.35) !important;
+  border: 1px solid rgba(29, 251, 157, 0.4) !important;
+  border-left: 3px solid #1DFB9D !important;
   color: #DDE2FF !important;
   border-radius: 12px !important;
+}
+.mp-workspace .dimcallout .big {
+  color: #1DFB9D !important;
+  text-transform: none !important;
+  letter-spacing: 0.1px !important;
 }
 
 .rc-parcel-badge,
@@ -1817,6 +1926,37 @@ button.print:hover:not(:disabled),
   font-size: 13px;
   font-weight: 700;
   color: #1DFB9D;
+}
+
+/* Admin Carrier Quote Cards (.ds-card inside dark .ds-section) Stay Crisp White */
+.mp-workspace .ds-results .ds-card {
+  background: #FFFFFF !important;
+  color: #171B2D !important;
+  border: 1.5px solid #DFE0EB !important;
+  border-radius: 14px !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22) !important;
+}
+.mp-workspace .ds-results .ds-card.win {
+  border-color: #1DFB9D !important;
+  box-shadow: 0 0 0 1px #1DFB9D, 0 10px 24px rgba(0, 0, 0, 0.25) !important;
+}
+.mp-workspace .ds-results .ds-card .ds-card-car,
+.mp-workspace .ds-results .ds-card .ds-card-svc,
+.mp-workspace .ds-results .ds-card .ds-card-row {
+  color: #171B2D !important;
+}
+.mp-workspace .ds-results .ds-card .ds-card-price {
+  color: #32286F !important;
+  font-family: var(--font-family) !important;
+}
+.mp-workspace #verdict {
+  color: #DDE2FF !important;
+}
+.mp-workspace .rawpre {
+  background: #0F1320 !important;
+  color: #DDE2FF !important;
+  border: 1px solid rgba(29, 251, 157, 0.3) !important;
+  border-radius: 12px !important;
 }
 
 /* Drop-Off Shop Right Drawer: Dark Header + Clean Cards */

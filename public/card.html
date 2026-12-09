@@ -2291,30 +2291,30 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 <div id="state" class="state" style="color:#cbd5e1">Loading Moov Parcel Portal…</div>
 
 <div id="app" class="mp-shell" style="display:none">
-  <!-- LEFT SLIM ICON RAIL (Moov Parcel Portal Shell) -->
+  <!-- LEFT SLIM ICON RAIL (Authentic Figma Moov Ninja Sidebar) -->
   <aside class="mp-rail">
     <a href="#" class="mp-rail-logo" onclick="setView('rates');return false;" title="Moov Parcel">
-      <img src="/images/moov-logo.svg" alt="MOOV Parcel"/>
+      <img src="/images/figma/moov-parcel-logo.svg" alt="Moov Parcel" width="80" height="80"/>
     </a>
     <nav class="tabs mp-rail-nav" id="viewTabs">
       <button type="button" data-view="rates" class="active">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <img src="/images/figma/icon-orders.svg" alt="" class="mp-figma-nav-icon" width="25" height="19"/>
         <span>Get Quote</span>
       </button>
       <button type="button" data-view="bookings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        <img src="/images/figma/icon-shipments.svg" alt="" class="mp-figma-nav-icon" width="25" height="25"/>
         <span>Shipments</span>
       </button>
       <button type="button" data-view="import">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <img src="/images/figma/icon-packing.svg" alt="" class="mp-figma-nav-icon" width="25" height="18"/>
         <span>Imports</span>
       </button>
       <button type="button" data-view="returns" id="tabReturnsBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        <img src="/images/figma/icon-returns.svg" alt="" class="mp-figma-nav-icon" width="20" height="20"/>
         <span>Returns</span>
       </button>
       <button type="button" data-view="sameday" id="tabSamedayBtn" style="display:none">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <img src="/images/figma/icon-collections.svg" alt="" class="mp-figma-nav-icon" width="25" height="18"/>
         <span>Same-Day</span>
       </button>
     </nav>
@@ -2322,60 +2322,29 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 
   <!-- RIGHT COSMIC WORKSPACE -->
   <div class="mp-workspace">
-    <!-- Top Personalized Greeting & Telemetry Bar -->
+    <!-- Top Personalized Greeting & Search Bar (Clean & Focused) -->
     <header class="mp-topbar">
       <div class="mp-topbar-left">
         <div>
           <div class="mp-greeting-title">
             <span id="mpWelcomeText">Welcome</span>
-            <span class="mp-role-pill">Customer Portal</span>
           </div>
           <div class="mp-greeting-date" id="mpCurrentDate">—</div>
         </div>
         <div class="mp-clock-box">
           <div class="mp-clock-time" id="mpLondonClock">--:--</div>
-          <div class="mp-clock-tz">London, +0000</div>
+          <div class="mp-clock-tz">London, GMT</div>
         </div>
       </div>
 
       <div class="mp-search-pill">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="mpGlobalCardSearch" placeholder="Search country, tracking 1Z, PRN or city…" autocomplete="off"/>
+        <img src="/images/figma/icon-search.svg" alt="" width="15" height="15"/>
+        <input type="text" id="mpGlobalCardSearch" placeholder="Search country, tracking 1Z, PRN or postcode…" autocomplete="off"/>
       </div>
 
       <div class="mp-topbar-right">
         <button type="button" class="mp-pill-mint" onclick="setView('rates')">Get a Quote</button>
-        <div class="create-menu-wrap" style="position:relative">
-          <button type="button" class="mp-pill-dark-mint" id="btnCreateMenu">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span>Book Shipment</span>
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </button>
-          <div id="createDropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:#101521;border:1.5px solid #1DFB9D;border-radius:14px;box-shadow:0 16px 38px rgba(0,0,0,0.55);width:235px;z-index:100;overflow:hidden">
-            <button type="button" class="create-opt" onclick="triggerCreateNav('import')" style="width:100%;text-align:left;padding:11px 14px;background:transparent;border:0;color:#f8fafc;font-size:13px;font-weight:700;display:flex;align-items:center;gap:11px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.07)">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <div>
-                <div id="createOptImportTitle">Import Booking (PVA)</div>
-                <div id="createOptImportSub" style="font-size:10.5px;color:#94a3b8;font-weight:400">UPS supplier collection to UK</div>
-              </div>
-            </button>
-            <button type="button" class="create-opt" onclick="triggerCreateNav('returns')" style="width:100%;text-align:left;padding:11px 14px;background:transparent;border:0;color:#f8fafc;font-size:13px;font-weight:700;display:flex;align-items:center;gap:11px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.07)">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-              <div>
-                <div>Return Label</div>
-                <div style="font-size:10.5px;color:#94a3b8;font-weight:400">UPS &amp; DPD live returns</div>
-              </div>
-            </button>
-            <button type="button" class="create-opt" onclick="triggerCreateNav('sameday')" style="width:100%;text-align:left;padding:11px 14px;background:transparent;border:0;color:#f8fafc;font-size:13px;font-weight:700;display:flex;align-items:center;gap:11px;cursor:pointer">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-              <div>
-                <div>Dedicated Same-Day</div>
-                <div style="font-size:10.5px;color:#94a3b8;font-weight:400">Point-to-point courier vans</div>
-              </div>
-            </button>
-          </div>
-        </div>
-        <h1 id="title" class="mp-org-label" style="margin:0">Enterprise Logistics</h1>
+        <span id="title" style="display:none"></span>
       </div>
     </header>
 
@@ -2472,10 +2441,10 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             </div>
 
             <!-- Side-by-Side Stops Container -->
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mv-purple)">2. ROUTE &amp; TIMINGS</span>
-              <button type="button" class="btn-moov-action secondary" onclick="addSdCustDeliveryStation()" style="height:28px;padding:0 10px;font-size:11px">
-                <span>➕ Add Drop</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span style="font-size:13.5px;font-weight:700;color:#FDFFFF">Route &amp; Timings</span>
+              <button type="button" class="btn-moov-action secondary" onclick="addSdCustDeliveryStation()" style="height:30px;padding:0 14px;font-size:11.5px">
+                <span>+ Add Another Drop</span>
               </button>
             </div>
             <div id="sdCustStopsContainer">
@@ -2483,8 +2452,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 <!-- Collection Stop -->
                 <div class="sd-stop-card pickup" id="sdCustStation1">
                   <div class="sd-stop-head">
-                    <span class="sd-stop-tag pickup">📍 Collection Stop #1 (Origin)</span>
-                    <span style="font-size:10.5px;color:var(--mv-ink-55)">Pickup Site</span>
+                    <span class="sd-stop-tag pickup">Ship From · Collection</span>
+                    <span style="font-size:11px;color:#9FA2B4">Pickup Site</span>
                   </div>
                   <div class="sd-inputs-row">
                     <div>
@@ -2535,8 +2504,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 <!-- Delivery Stop -->
                 <div class="sd-stop-card drop" id="sdCustStation2">
                   <div class="sd-stop-head">
-                    <span class="sd-stop-tag drop">🏁 Delivery Stop #2 (Destination)</span>
-                    <span style="font-size:10.5px;color:var(--mv-ink-55)">Drop Site</span>
+                    <span class="sd-stop-tag drop">Ship To · Delivery</span>
+                    <span style="font-size:11px;color:#9FA2B4">Drop Site</span>
                   </div>
                   <div class="sd-inputs-row">
                     <div>
@@ -2587,21 +2556,21 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             </div>
 
             <!-- Integrated Cargo & Freight Card -->
-            <div style="background:#ffffff;border:1px solid var(--mv-hairline-2);padding:14px 16px;margin-top:14px">
-              <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mv-purple);margin-bottom:10px">
-                3. FREIGHT &amp; CARGO SPECIFICATION
+            <div class="mp-dark-subcard" style="margin-top:14px">
+              <div style="font-size:14px;font-weight:700;color:#FDFFFF;margin-bottom:10px">
+                Cargo Details
               </div>
               <div style="display:grid;grid-template-columns:140px 1fr 180px;gap:14px;align-items:end">
                 <div class="sd-field-wrap">
-                  <label class="sd-label">Quantity / Units *</label>
+                  <label class="sd-label">Quantity</label>
                   <input type="number" id="sdCustItemQty" class="sd-input num" value="1" min="1" required/>
                 </div>
                 <div class="sd-field-wrap">
-                  <label class="sd-label">Freight Description / Cargo Type *</label>
+                  <label class="sd-label">Description of Contents</label>
                   <input type="text" id="sdCustItemDesc" class="sd-input" placeholder="e.g. 2 Euro Pallets, Engineering Spares, Print Boxes" value="Pallet of freight" required/>
                 </div>
                 <div class="sd-field-wrap">
-                  <label class="sd-label">Quick Preset</label>
+                  <label class="sd-label">Cargo Type</label>
                   <select class="sd-select" onchange="if(this.value){ $('sdCustItemDesc').value=this.value; }">
                     <option value="">Choose preset…</option>
                     <option value="Pallets of freight">Pallets of freight</option>
@@ -2612,11 +2581,11 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                   </select>
                 </div>
               </div>
-              <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--mv-hairline-2)">
+              <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(223,224,235,0.14)">
                 <div class="sd-field-wrap">
                   <label class="sd-label" style="display:flex;justify-content:space-between;align-items:center">
                     <span>Job Reference / PO Number (Optional)</span>
-                    <span style="font-weight:400;color:var(--mv-ink-55);font-size:10.5px">Submitted as job reference to Crown SDS</span>
+                    <span style="font-weight:400;color:#9FA2B4;font-size:11px">Submitted on electronic dispatch sheet</span>
                   </label>
                   <input type="text" id="sdCustJobRef" class="sd-input" placeholder="e.g. PO-88921, REF-1002, BATCH-A" maxlength="60"/>
                 </div>
@@ -2624,49 +2593,49 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             </div>
           </div>
 
-          <!-- Right Column: Sticky Real-Time Quote & Booking Panel -->
+          <!-- Right Column: Sticky Real-Time Quote & Booking Panel (Figma Confirm Your Booking style) -->
           <div class="sd-quote-panel">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mv-purple)">⚡ LIVE QUOTATION</span>
-              <span style="font-size:10px;font-weight:800;background:rgba(29,251,157,0.2);color:var(--mv-green-deep);padding:2px 6px">DEDICATED</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span style="font-size:15px;font-weight:700;color:#1DFB9D">Live Quotation</span>
+              <span class="mp-tag mp-tag-purple">Dedicated</span>
             </div>
 
             <!-- Route Preview -->
-            <div style="background:var(--mv-bg);border:1px solid var(--mv-hairline-2);padding:8px 10px;margin-bottom:10px">
-              <div id="sdCustRoutePreview" style="font-weight:800;font-size:12px;color:var(--mv-ink);display:flex;align-items:center;gap:6px">
-                <span id="sdCustRouteP1" style="color:var(--mv-purple)">Origin</span> ➔ <span id="sdCustRouteP2" style="color:var(--moov-green-hover)">Destination</span>
+            <div class="mp-dark-subcard" style="padding:12px 14px !important;margin-bottom:12px">
+              <div id="sdCustRoutePreview" style="font-weight:700;font-size:13px;color:#FDFFFF;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <span id="sdCustRouteP1" style="color:#1DFB9D">Origin</span> <span style="color:#9FA2B4">→</span> <span id="sdCustRouteP2" style="color:#1DFB9D">Destination</span>
               </div>
-              <div id="sdCustVanPreview" style="font-size:11px;color:var(--mv-ink-55);margin-top:2px">
-                🚚 SWB Transit (Up to 900kg · 2 Plts)
+              <div id="sdCustVanPreview" style="font-size:11.5px;color:#9FA2B4;margin-top:4px">
+                SWB Transit (Up to 900kg · 2 Pallets)
               </div>
-              <div id="sdCustDistPreview" style="font-size:10.5px;font-weight:700;color:var(--mv-purple);margin-top:4px;display:none">
-                📍 Est. Direct Distance: <span id="sdCustDistValue">--</span> miles
+              <div id="sdCustDistPreview" style="font-size:11px;font-weight:700;color:#1DFB9D;margin-top:5px;display:none">
+                Est. Direct Distance: <span id="sdCustDistValue">--</span> miles
               </div>
             </div>
 
             <!-- Quote Reference -->
-            <div style="font-size:11px;color:var(--mv-ink-55);margin-bottom:4px">
-              Quotation Ref: <b id="sdCustQuoteRefDisplay" style="color:var(--mv-ink)">MOOV-AUTO</b>
+            <div style="font-size:11.5px;color:#9FA2B4;margin-bottom:4px">
+              Quotation Ref: <b id="sdCustQuoteRefDisplay" style="color:#FDFFFF">MOOV-AUTO</b>
             </div>
 
             <!-- Big Price -->
-            <div id="sdCustQuotePriceDisplay" class="sd-price-big">£0.00</div>
+            <div id="sdCustQuotePriceDisplay" class="sd-price-big" style="margin:8px 0 14px">£0.00</div>
 
             <!-- Action Buttons -->
             <button type="submit" id="btnSdCustGetQuote" class="btn-moov-action primary" style="width:100%;height:38px;font-size:13px;margin-bottom:8px">
-              <span>⚡ Calculate Delivery Price</span>
+              <span>See Results</span>
             </button>
 
-            <button type="button" id="btnSdCustBookQuote" class="btn-moov-action primary" style="width:100%;height:40px;font-size:13.5px;display:none;background:var(--moov-green);border-color:var(--moov-green);color:var(--moov-navy);font-weight:900" onclick="handleOpenSdCustConfirmModal()">
-              <span>🚀 Book Dedicated Courier Now</span>
+            <button type="button" id="btnSdCustBookQuote" class="btn-moov-action primary" style="width:100%;height:40px;font-size:13.5px;display:none" onclick="handleOpenSdCustConfirmModal()">
+              <span>Confirm &amp; Book Courier</span>
             </button>
 
             <!-- Feature Badges -->
-            <div style="margin-top:12px;border-top:1px solid var(--mv-hairline-2);padding-top:10px;font-size:11px;color:var(--mv-ink-55);line-height:1.6">
-              <div>✓ Guaranteed dedicated same-day dispatch</div>
-              <div>✓ Direct vehicle journey (no consolidation depots)</div>
-              <div>✓ Live GPS telemetry &amp; electronic signature POD</div>
-              <div>✓ Goods in Transit insured</div>
+            <div style="margin-top:14px;border-top:1px solid rgba(223,224,235,0.14);padding-top:12px;font-size:11.5px;color:#9FA2B4;line-height:1.7">
+              <div><span style="color:#1DFB9D;font-weight:700">✓</span> Dedicated same-day vehicle</div>
+              <div><span style="color:#1DFB9D;font-weight:700">✓</span> Direct route (zero hub consolidation)</div>
+              <div><span style="color:#1DFB9D;font-weight:700">✓</span> Live GPS tracking &amp; e-POD</div>
+              <div><span style="color:#1DFB9D;font-weight:700">✓</span> Full Goods in Transit cover</div>
             </div>
           </div>
         </div>
@@ -2676,23 +2645,18 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 
   <!-- Main Rates View (Full Width) -->
   <div class="rates-container" id="ratesView">
-    <!-- Orders (100) Style Floating Hero Row -->
+    <!-- Clean Floating Page Header Row -->
     <div class="mp-page-hero">
       <div class="mp-page-hero-left">
         <h2 class="mp-page-title">International Quotes</h2>
-        <span class="mp-count-pill">Live Tariff</span>
-        <a id="btnDownloadCardXlsx" class="mp-circle-icon-btn" href="#" target="_blank" title="Download Full Tariff (.xlsx)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-        </a>
+        <a id="btnDownloadCardXlsx" href="#" style="display:none !important" aria-hidden="true"></a>
       </div>
       <div class="mp-page-hero-right">
         <button type="button" class="mp-pill-dark-mint" onclick="setView('import')">
           <span>Import &amp; PVA Quoting</span>
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </button>
         <button type="button" class="mp-pill-dark-mint" onclick="setView('returns')">
           <span>Book Return Label</span>
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </button>
       </div>
     </div>
@@ -2722,11 +2686,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
         <div class="calc-card">
           <div class="calc-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
             <div>
-              <h2 style="display:flex;align-items:center;gap:9px">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                <span>Shipping Rate Calculator</span>
-              </h2>
-              <span class="calc-sub">Compare door-to-door export services with your agreed rates &amp; fuel included</span>
+              <h2>Get a Quote</h2>
+              <span class="calc-sub">Enter destination, dimensions and weight to compare live door-to-door rates</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px">
               <span class="mp-tag mp-tag-purple">UPS</span>
@@ -2799,15 +2760,15 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 </div>
                 <div class="f">
                   <label>Length (cm)</label>
-                  <input id="L" type="number" min="0" step="1" placeholder="L" class="rp-l"/>
+                  <input id="L" type="number" min="0" step="1" value="35" placeholder="L" class="rp-l"/>
                 </div>
                 <div class="f">
                   <label>Width (cm)</label>
-                  <input id="W" type="number" min="0" step="1" placeholder="W" class="rp-w"/>
+                  <input id="W" type="number" min="0" step="1" value="25" placeholder="W" class="rp-w"/>
                 </div>
                 <div class="f">
                   <label>Height (cm)</label>
-                  <input id="H" type="number" min="0" step="1" placeholder="H" class="rp-h"/>
+                  <input id="H" type="number" min="0" step="1" value="20" placeholder="H" class="rp-h"/>
                 </div>
                 <div class="rc-parcel-actions">
                   <button type="button" class="rc-parcel-dup" title="Copy this box's dimensions">⧉ Copy</button>
@@ -2834,11 +2795,12 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           <div id="staticNotice" class="static-notice">
             <b>Agreed Tariff Rates:</b> Showing baseline prices from your agreed rate card. Enter a destination postcode when connected to live carrier telemetry to check extended area surcharges.
           </div>
+        </div>
 
-          <!-- Rate Cards -->
-          <div class="cards" id="cards"></div>
-
-          <div class="note" id="cnote"></div>
+        <!-- Authentic Figma Live Quote Results Floating White Table Shell -->
+        <div class="mp-quote-results-shell">
+          <div id="cards"></div>
+          <div class="note" id="cnote" style="margin-top:10px;color:#DDE2FF;font-size:12px"></div>
         </div>
 
         <div class="notes" id="notesBox"></div>
@@ -3025,23 +2987,21 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           <!-- 1. Destination / Return To -->
           <div class="calc-head">
             <div>
-              <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--mv-green-deep);margin-bottom:3px">1. RETURNS DESTINATION (UK RECEIVER)</div>
-              <h2 style="font-size:16px;font-weight:800;margin:0;color:var(--mv-ink)">Returning To Your Registered Address</h2>
-              <span class="calc-sub">Returned shipments are delivered back to your UK premises.</span>
+              <h2>Return Destination (UK Warehouse)</h2>
+              <span class="calc-sub">Returned shipments are delivered back to your registered UK premises</span>
             </div>
           </div>
-          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:3px solid var(--moov-green);padding:12px 16px;margin-bottom:18px;border-radius:6px">
-            <div style="font-weight:800;font-size:14px;color:var(--mv-ink)" id="retDestCompany">Registered Customer Warehouse</div>
-            <div style="font-size:12.5px;color:var(--mv-ink-55);margin-top:2px" id="retDestAddress">Loading rate card address…</div>
-            <div style="font-size:11px;color:var(--mv-green-deep);font-weight:700;margin-top:4px">✓ Address verified from customer rate card</div>
+          <div class="mp-dark-subcard" style="margin-bottom:18px;border-left:3px solid #1DFB9D !important">
+            <div style="font-weight:700;font-size:14px;color:#FDFFFF" id="retDestCompany">Registered Customer Warehouse</div>
+            <div style="font-size:12.5px;color:#DDE2FF;margin-top:3px" id="retDestAddress">Loading rate card address…</div>
+            <div style="font-size:11px;color:#1DFB9D;font-weight:700;margin-top:5px">✓ Verified from customer rate card</div>
           </div>
 
           <!-- 2. Sender / Origin Address -->
-          <div class="calc-head" style="margin-top:24px">
+          <div class="calc-head" style="margin-top:20px">
             <div>
-              <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--mv-purple);margin-bottom:3px">2. SENDER / SHOPPER LOCATION (RETURNING FROM)</div>
-              <h2 style="font-size:16px;font-weight:800;margin:0;color:var(--mv-ink)">Customer Collection Address</h2>
-              <span class="calc-sub">Select the sender's country (international or domestic) and contact details.</span>
+              <h2>Ships From Details (Return Sender)</h2>
+              <span class="calc-sub">Enter the shopper or overseas sender's collection address and contact details</span>
             </div>
           </div>
 
@@ -3101,56 +3061,54 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             </div>
 
             <!-- 3. Return Label / Dispatch Method Selection -->
-            <div class="calc-head" style="margin-top:24px">
+            <div class="calc-head" style="margin-top:22px">
               <div>
-                <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--mv-purple);margin-bottom:3px">3. RETURN LABEL &amp; COLLECTION METHOD</div>
-                <h2 style="font-size:16px;font-weight:800;margin:0;color:var(--mv-ink)">Choose How The Return Is Dispatched</h2>
-                <span class="calc-sub">Select whether a UPS driver brings the label or the customer prints it.</span>
+                <h2>Return Label &amp; Collection Method</h2>
+                <span class="calc-sub">Choose whether a UPS driver brings the label or the sender prints/receives a digital label</span>
               </div>
             </div>
 
             <div class="return-method-grid">
               <div class="return-method-card selected" id="retMethodDriver" onclick="setReturnMethod('driver_brings_label')">
                 <div>
-                  <div style="margin-bottom:6px;color:#059669"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
-                  <div style="font-weight:800;font-size:13.5px;color:var(--mv-ink)">Driver Brings Label</div>
-                  <div style="font-size:10.5px;font-weight:700;color:var(--moov-green-deep);margin-top:1px">UPS Returns Plus (+£5.65)</div>
+                  <div style="margin-bottom:8px;color:#1DFB9D"><img src="/images/figma/icon-collections.svg" alt="" width="24" height="17" style="filter:brightness(2.1)"/></div>
+                  <div style="font-weight:700;font-size:13.5px;color:#FDFFFF">Driver Brings Label</div>
+                  <div style="font-size:11px;font-weight:700;color:#1DFB9D;margin-top:2px">UPS Returns Plus (+£5.65)</div>
                 </div>
-                <div style="font-size:11.5px;color:#64748b;margin-top:8px;line-height:1.4">
-                  UPS dispatches driver to sender's address with physical pre-printed label in hand. No customer printer required.
+                <div style="font-size:11.5px;color:#B4B8C8;margin-top:8px;line-height:1.45">
+                  UPS dispatches a driver to the sender's address with the physical label in hand. No printer needed.
                 </div>
               </div>
 
               <div class="return-method-card" id="retMethodPrint" onclick="setReturnMethod('print_label')">
                 <div>
-                  <div style="margin-bottom:6px;color:#334155"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div>
-                  <div style="font-weight:800;font-size:13.5px;color:var(--mv-ink)">Customer Prints Label</div>
-                  <div style="font-size:10.5px;font-weight:700;color:#64748b;margin-top:1px">Instant PDF &amp; Thermal (+£1.75)</div>
+                  <div style="margin-bottom:8px;color:#1DFB9D"><img src="/images/figma/icon-address.svg" alt="" width="20" height="20" style="filter:brightness(2.1)"/></div>
+                  <div style="font-weight:700;font-size:13.5px;color:#FDFFFF">Customer Prints Label</div>
+                  <div style="font-size:11px;font-weight:700;color:#1DFB9D;margin-top:2px">Instant PDF &amp; Thermal (+£1.75)</div>
                 </div>
-                <div style="font-size:11.5px;color:#64748b;margin-top:8px;line-height:1.4">
-                  Generate instant digital shipping label. Download as PDF or thermal label for customer to tape to box.
+                <div style="font-size:11.5px;color:#B4B8C8;margin-top:8px;line-height:1.45">
+                  Generate an instant digital shipping label as A4 PDF or 4"×6" thermal label for box attachment.
                 </div>
               </div>
 
               <div class="return-method-card" id="retMethodEmail" onclick="setReturnMethod('electronic_label')">
                 <div>
-                  <div style="margin-bottom:6px;color:#334155"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
-                  <div style="font-weight:800;font-size:13.5px;color:var(--mv-ink)">Electronic Return Link</div>
-                  <div style="font-size:10.5px;font-weight:700;color:#64748b;margin-top:1px">UPS ERL Direct Email (+£1.75)</div>
+                  <div style="margin-bottom:8px;color:#1DFB9D"><img src="/images/figma/icon-mail.svg" alt="" width="23" height="16"/></div>
+                  <div style="font-weight:700;font-size:13.5px;color:#FDFFFF">Electronic Return Link</div>
+                  <div style="font-size:11px;font-weight:700;color:#1DFB9D;margin-top:2px">UPS Direct Email (+£1.75)</div>
                 </div>
-                <div style="font-size:11.5px;color:#64748b;margin-top:8px;line-height:1.4">
-                  UPS automatically emails the sender a secure digital link to print their return label and drop off.
+                <div style="font-size:11.5px;color:#B4B8C8;margin-top:8px;line-height:1.45">
+                  UPS emails the sender a direct link to print their return label and drop off locally.
                 </div>
               </div>
             </div>
 
             <!-- 4. Commercial Invoice & Customs Details (Visible for International Returns) -->
-            <div id="retCustomsSection" style="margin-top:24px">
+            <div id="retCustomsSection" style="margin-top:22px">
               <div class="calc-head">
                 <div>
-                  <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--mv-green-deep);margin-bottom:3px">4. COMMERCIAL INVOICE &amp; CUSTOMS DECLARATION</div>
-                  <h2 style="font-size:16px;font-weight:800;margin:0;color:var(--mv-ink)">International Customs Return Details</h2>
-                  <span class="calc-sub">Electronic paperless invoice submitted directly to UPS customs servers.</span>
+                  <h2>Product &amp; Customs Declaration</h2>
+                  <span class="calc-sub">Electronic paperless invoice transmitted directly to UPS customs servers</span>
                 </div>
               </div>
 
@@ -3188,24 +3146,23 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 </div>
               </div>
 
-              <div style="margin-top:8px;font-size:11px;color:var(--moov-green-deep);display:flex;align-items:center;gap:6px">
-                <span>🛡️</span>
-                <span><b>DDP with Returned Goods Relief (RGR CPC 61 23):</b> Full electronic Paperless EDI transmission to UPS customs. Zero import duty &amp; VAT on repatriation. Shopper pays £0.</span>
+              <div style="margin-top:10px;font-size:11.5px;color:#1DFB9D;display:flex;align-items:center;gap:8px;background:rgba(29,251,157,0.08);border:1px solid rgba(29,251,157,0.35);border-radius:10px;padding:8px 12px">
+                <span><b>DDP with Returned Goods Relief (RGR CPC 61 23):</b> Electronic Paperless EDI transmission to UPS customs. Zero import duty &amp; VAT on repatriation.</span>
               </div>
 
-              <!-- Line Items Table -->
-              <div style="margin-top:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px">
+              <!-- Line Items Table (Figma Product Information dark subcard) -->
+              <div class="mp-dark-subcard" style="margin-top:14px">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-                  <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mv-ink)">Customs Line Items</span>
-                  <button type="button" class="btn-moov-action secondary" onclick="addReturnItemRow()" style="height:26px;padding:0 10px;font-size:11px">
-                    <span>＋ Add Item Line</span>
+                  <span style="font-size:13.5px;font-weight:700;color:#FDFFFF">Product Information</span>
+                  <button type="button" class="btn-moov-action secondary" onclick="addReturnItemRow()" style="height:28px;padding:0 12px;font-size:11.5px">
+                    <span>+ Add Product</span>
                   </button>
                 </div>
                 <div style="overflow-x:auto">
-                  <table class="return-items-table">
+                  <table class="return-items-table" style="width:100%;border-collapse:collapse">
                     <thead>
                       <tr>
-                        <th style="width:38%">Item Description</th>
+                        <th style="width:38%">Product Title</th>
                         <th style="width:20%">HS / Tariff Code</th>
                         <th style="width:12%">Qty</th>
                         <th style="width:15%">Value (£)</th>
@@ -3215,51 +3172,49 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                     </thead>
                     <tbody id="retItemsBody">
                       <tr class="ret-item-row">
-                        <td><input type="text" class="sd-input ret-item-desc" placeholder="e.g. Cotton Trousers" value="Merchandise Return" required style="height:32px;font-size:12px"/></td>
-                        <td><input type="text" class="sd-input ret-item-hs" placeholder="e.g. 6204.6200" value="6204.6200" style="height:32px;font-size:12px"/></td>
-                        <td><input type="number" class="sd-input ret-item-qty" min="1" value="1" style="height:32px;font-size:12px;text-align:center" oninput="updateReturnCustomsTotal()"/></td>
-                        <td><input type="number" class="sd-input ret-item-val" min="1" step="0.5" value="50" style="height:32px;font-size:12px;text-align:right" oninput="updateReturnCustomsTotal()"/></td>
-                        <td><input type="text" class="sd-input ret-item-origin" value="GB" maxlength="2" style="height:32px;font-size:12px;text-align:center;text-transform:uppercase"/></td>
-                        <td><button type="button" onclick="removeReturnItemRow(this)" style="background:transparent;border:0;color:#ef4444;font-size:16px;cursor:pointer">&times;</button></td>
+                        <td style="padding:6px 4px"><input type="text" class="sd-input ret-item-desc" placeholder="e.g. Cotton Trousers" value="Merchandise Return" required/></td>
+                        <td style="padding:6px 4px"><input type="text" class="sd-input ret-item-hs" placeholder="e.g. 6204.6200" value="6204.6200"/></td>
+                        <td style="padding:6px 4px"><input type="number" class="sd-input ret-item-qty" min="1" value="1" oninput="updateReturnCustomsTotal()"/></td>
+                        <td style="padding:6px 4px"><input type="number" class="sd-input ret-item-val" min="1" step="0.5" value="50" oninput="updateReturnCustomsTotal()"/></td>
+                        <td style="padding:6px 4px"><input type="text" class="sd-input ret-item-origin" value="GB" maxlength="2" style="text-align:center;text-transform:uppercase"/></td>
+                        <td style="padding:6px 4px;text-align:center"><button type="button" onclick="removeReturnItemRow(this)" style="background:transparent;border:0;color:#D91C73;font-size:18px;font-weight:700;cursor:pointer">&times;</button></td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
-                <div style="display:flex;justify-content:flex-end;margin-top:10px;font-size:12.5px;color:var(--mv-ink)">
-                  <span>Total Declared Customs Value: <b id="retCustomsTotalDisplay">£50.00</b></span>
+                <div style="display:flex;justify-content:flex-end;margin-top:10px;font-size:12.5px;color:#DDE2FF">
+                  <span>Declared Customs Value: <b id="retCustomsTotalDisplay" style="color:#1DFB9D">£50.00</b></span>
                 </div>
               </div>
             </div>
 
             <!-- 5. Package Specs -->
-            <div class="calc-head" style="margin-top:24px">
+            <div class="calc-head" style="margin-top:22px">
               <div>
-                <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--mv-purple);margin-bottom:3px">5. PARCEL WEIGHT &amp; DIMENSIONS</div>
-                <h2 style="font-size:16px;font-weight:800;margin:0;color:var(--mv-ink)">Return Package Specifications</h2>
+                <h2>Set Parcel Dimensions &amp; Weight</h2>
               </div>
             </div>
 
             <div class="calc-grid">
               <div class="f small">
-                <label>Weight (kg)</label>
+                <label>Set Weight (kg)</label>
                 <input type="number" id="retPkgWeight" min="0.1" max="70" step="0.1" value="1.5" required/>
               </div>
               <div class="f small">
-                <label>Length (cm)</label>
+                <label>Set Length (cm)</label>
                 <input type="number" id="retPkgL" min="1" max="150" step="1" value="30"/>
               </div>
               <div class="f small">
-                <label>Width (cm)</label>
+                <label>Set Width (cm)</label>
                 <input type="number" id="retPkgW" min="1" max="150" step="1" value="20"/>
               </div>
               <div class="f small">
-                <label>Height (cm)</label>
+                <label>Set Height (cm)</label>
                 <input type="number" id="retPkgH" min="1" max="150" step="1" value="15"/>
               </div>
               <div class="f" style="flex:2 1 200px;align-self:flex-end">
-                <button type="submit" id="btnGetReturnQuotes" class="btn-moov-action primary" style="width:100%;height:38px;font-size:13px">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                  <span>Get Live Return Rates</span>
+                <button type="submit" id="btnGetReturnQuotes" class="btn-moov-action primary" style="width:100%;height:36px;font-size:13px">
+                  <span>See Results</span>
                 </button>
               </div>
             </div>
@@ -3268,21 +3223,22 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
         </div>
       </div>
 
-      <!-- Right Column: Live Courier Quotes & Booking -->
+      <!-- Right Column: Live Courier Quotes & Booking (Figma Create Label card) -->
       <div style="flex:1;min-width:320px">
         <div class="calc-card" style="margin-bottom:20px;position:sticky;top:16px">
           <div class="calc-head">
             <div>
-              <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--mv-purple);margin-bottom:3px">6. LIVE RETURN QUOTATION</div>
-              <h2 style="font-size:16px;font-weight:800;margin:0;color:var(--mv-ink)">Carrier Rates &amp; Booking</h2>
-              <span class="calc-sub">Live negotiated UPS rates with fuel &amp; Return Service included.</span>
+              <h2>Create Return Label</h2>
+              <span class="calc-sub">Live negotiated UPS rates with fuel &amp; return service included</span>
             </div>
           </div>
 
-          <div id="retServicesPlaceholder" style="padding:40px 20px;text-align:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;color:#64748b">
-            <div style="font-size:26px;margin-bottom:8px">📦 ⇄ 🚚</div>
-            <div style="font-weight:800;color:var(--mv-ink);font-size:14px">No Return Quotes Fetched Yet</div>
-            <div style="font-size:12px;margin-top:4px">Enter the return sender address, select your collection method, and click "Get Live Return Rates".</div>
+          <div id="retServicesPlaceholder" class="mp-dark-subcard" style="padding:36px 22px !important;text-align:center">
+            <div style="width:48px;height:48px;border-radius:50%;background:rgba(29,251,157,0.12);border:1px solid #1DFB9D;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px">
+              <img src="/images/figma/icon-returns.svg" alt="" width="20" height="20" style="filter:brightness(2.15)"/>
+            </div>
+            <div style="font-weight:700;color:#FDFFFF;font-size:14.5px">Ready to Quote Return</div>
+            <div style="font-size:12px;color:#9FA2B4;margin-top:5px;line-height:1.5">Enter the sender address, choose your return method, and click <b style="color:#1DFB9D">See Results</b>.</div>
           </div>
 
           <div id="retServicesContainer" style="display:none;flex-direction:column;gap:12px">
@@ -3290,11 +3246,11 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           </div>
 
           <!-- Final Create & Print Action -->
-          <div style="margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0">
-            <button type="button" id="btnBookReturnLabel" class="btn-moov-action primary" style="width:100%;height:44px;font-size:14px" disabled onclick="handleBookReturnLabel()">
-              <span>✓ Book Return Shipment</span>
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(223,224,235,0.14)">
+            <button type="button" id="btnBookReturnLabel" class="btn-moov-action primary" style="width:100%;height:42px;font-size:13.5px" disabled onclick="handleBookReturnLabel()">
+              <span>Book Return Shipment</span>
             </button>
-            <div style="font-size:11.5px;color:#64748b;text-align:center;margin-top:8px" id="retBookingNotice">
+            <div style="font-size:11.5px;color:#9FA2B4;text-align:center;margin-top:8px" id="retBookingNotice">
               Dispatches driver with pre-printed label or generates instant printable return paperwork.
             </div>
           </div>
@@ -3528,271 +3484,266 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
     </div>
   </div>
 
-  <!-- Import Shipment & Collection Booking Modal -->
-  <div id="importBookModal" class="modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(17,24,39,0.7);z-index:200;align-items:center;justify-content:center;padding:16px;overflow-y:auto">
-    <div style="background:#fff;border-radius:12px;width:100%;max-width:620px;max-height:92vh;overflow-y:auto;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);position:relative">
-      <div style="padding:18px 24px;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#0f131f;color:#fff;z-index:10">
+  <!-- Import Shipment & Collection Booking Modal (Figma Confirm Your Booking 10373:17456) -->
+  <div id="importBookModal" class="modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,19,31,0.78);z-index:200;align-items:center;justify-content:center;padding:16px;overflow-y:auto">
+    <div class="mp-dark-card" style="width:100%;max-width:650px;max-height:92vh;overflow-y:auto;padding:0 !important;position:relative">
+      <div style="padding:18px 24px;border-bottom:1px solid rgba(29,251,157,0.25);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#151B2D;color:#FDFFFF;z-index:10;border-radius:18px 18px 0 0">
         <div>
-          <h2 style="margin:0;font-size:18px;font-weight:700;color:#fff" id="ibModalTitle">Book Import Shipment</h2>
-          <div style="font-size:12.5px;color:#1DFB9D;margin-top:2px" id="ibModalSub">Direct overseas collection &amp; paperless clearance via UPS</div>
+          <h2 style="margin:0;font-size:17px;font-weight:700;color:#1DFB9D !important" id="ibModalTitle">Confirm Your Booking</h2>
+          <div style="font-size:12px;color:#DDE2FF;margin-top:2px" id="ibModalSub">Direct overseas collection &amp; paperless clearance via UPS</div>
         </div>
-        <button type="button" id="closeIbModal" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:50%;width:30px;height:30px;font-size:20px;cursor:pointer;color:#cbd5e1;line-height:1">&times;</button>
+        <button type="button" id="closeIbModal" style="background:#171B2D;border:1px solid #1DFB9D;border-radius:50%;width:28px;height:28px;font-size:15px;cursor:pointer;color:#FFFFFF;line-height:1">&times;</button>
       </div>
       
       <!-- Modal Body (Form view) -->
-      <div id="ibFormView" style="padding:24px">
+      <div id="ibFormView" style="padding:22px 24px">
         <!-- Section 1: Electronic Customs Documents -->
         <div>
-          <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink);margin-bottom:8px">1. Customs Documents &amp; Paperless Trade (EDI vs INV)</div>
-          <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.4">
-            Upload your Commercial Invoice PDF here to generate paperless <b>EDI</b> labels automatically. If omitted, standard <b>INV</b> labels are generated and 3 physical signed copies must be handed to the courier driver upon collection.
+          <div style="font-size:14.5px;font-weight:700;color:#FDFFFF;margin-bottom:4px">Customs Documents &amp; Paperless Trade</div>
+          <div style="font-size:12px;color:#9FA2B4;margin-bottom:12px;line-height:1.45">
+            Attach your Commercial Invoice PDF for electronic <b style="color:#1DFB9D">Paperless EDI</b> clearance (or omit to print physical <b style="color:#FDFFFF">INV</b> copies).
           </div>
           
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-            <!-- Commercial Invoices (Multiple supported) -->
-            <div id="ciDropBox" style="border:1.5px dashed var(--line-strong);border-radius:8px;padding:14px;background:#f9fafb;text-align:center;position:relative">
-              <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px">Commercial Invoices (Optional)</div>
-              <div style="font-size:11px;color:var(--muted);margin-bottom:10px" id="ciFileStatus">Select 1 or more · PDF, PNG, JPG (Max 5MB each)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div id="ciDropBox" class="mp-dropzone-dark">
+              <div style="font-size:12.5px;font-weight:700;color:#FDFFFF;margin-bottom:4px">Commercial Invoices</div>
+              <div style="font-size:11px;color:#9FA2B4;margin-bottom:10px" id="ciFileStatus">Select 1 or more · PDF, PNG, JPG</div>
               <input type="file" id="ciFileInput" accept=".pdf,.png,.jpg,.jpeg" multiple style="display:none"/>
-              <button type="button" class="btn ghost" id="ciFileBtn" style="font-size:12px;padding:6px 12px;background:#fff;border:1px solid #cbd5e1;color:var(--ink)">+ Choose / Add File(s)</button>
+              <button type="button" class="btn ghost" id="ciFileBtn">+ Add File(s)</button>
             </div>
-            <!-- Packing Slips (Multiple supported) -->
-            <div id="psDropBox" style="border:1.5px dashed var(--line-strong);border-radius:8px;padding:14px;background:#f9fafb;text-align:center;position:relative">
-              <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px">Packing Slips (Optional)</div>
-              <div style="font-size:11px;color:var(--muted);margin-bottom:10px" id="psFileStatus">Select 1 or more · PDF, PNG, JPG (Max 5MB each)</div>
+            <div id="psDropBox" class="mp-dropzone-dark">
+              <div style="font-size:12.5px;font-weight:700;color:#FDFFFF;margin-bottom:4px">Packing Slips</div>
+              <div style="font-size:11px;color:#9FA2B4;margin-bottom:10px" id="psFileStatus">Select 1 or more · PDF, PNG, JPG</div>
               <input type="file" id="psFileInput" accept=".pdf,.png,.jpg,.jpeg" multiple style="display:none"/>
-              <button type="button" class="btn ghost" id="psFileBtn" style="font-size:12px;padding:6px 12px;background:#fff;border:1px solid #cbd5e1;color:var(--ink)">+ Choose / Add File(s)</button>
+              <button type="button" class="btn ghost" id="psFileBtn">+ Add File(s)</button>
             </div>
           </div>
 
           <!-- Declared Customs Value -->
-          <div style="margin-top:14px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px 14px">
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px">
-              <label for="ibGoodsValue" style="font-size:12px;font-weight:700;color:var(--ink);margin:0">
-                Declared Goods Value for Customs <span style="color:#b91c1c;font-weight:800">*</span>
+          <div class="mp-modal-subbox" style="margin-top:14px">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+              <label for="ibGoodsValue" style="margin:0;font-weight:600">
+                Declared Goods Value for Customs <span style="color:#1DFB9D">*</span>
               </label>
-              <span style="font-size:11px;color:#059669;font-weight:700;background:#ecfdf5;padding:2px 8px;border-radius:4px;border:1px solid #a7f3d0">Customs declaration only</span>
+              <span class="mp-tag mp-tag-teal">Customs Declaration</span>
             </div>
-            <div style="display:flex;align-items:center;gap:10px">
-              <select id="ibCurrency" style="width:104px;height:36px;border:1px solid var(--line-strong);border-radius:6px;padding:0 8px;font-size:13px;font-weight:700;background:#fff;color:var(--ink)">
+            <div style="display:grid;grid-template-columns:125px 1fr;gap:10px">
+              <select id="ibCurrency">
                 <option value="EUR" selected>EUR (€)</option>
                 <option value="GBP">GBP (£)</option>
                 <option value="USD">USD ($)</option>
               </select>
-              <input type="number" id="ibGoodsValue" min="0.01" step="0.01" placeholder="e.g. 250.00" style="flex:1;height:36px;border:1px solid var(--line-strong);border-radius:6px;padding:0 10px;font-size:13.5px;font-weight:600" required/>
-            </div>
-            <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4">
-              Required for UK Customs clearance, HMRC declaration, and the Commercial Invoice. <b>Note:</b> This is used strictly for customs valuation (not for courier carriage insurance).
+              <input type="number" id="ibGoodsValue" min="0.01" step="0.01" placeholder="Enter customs value (e.g. 250.00)" required/>
             </div>
           </div>
 
           <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-top:12px">
             <div class="f">
-              <label style="font-size:11px">Description of Goods (Optional)</label>
-              <input type="text" id="ibDescription" placeholder="e.g. Apparel, Electrical parts" maxlength="35"/>
+              <label>Description of Contents</label>
+              <input type="text" id="ibDescription" placeholder="e.g. Apparel, Spares" maxlength="35"/>
             </div>
             <div class="f">
-              <label style="font-size:11px">HS / Tariff Code (Optional)</label>
+              <label>HS Code</label>
               <input type="text" id="ibHsCode" placeholder="e.g. 62046200" maxlength="12"/>
             </div>
             <div class="f">
-              <label style="font-size:11px">Supplier Invoice No. (Optional)</label>
+              <label>Invoice Reference</label>
               <input type="text" id="ibInvoiceNumber" placeholder="e.g. INV-2026-001" maxlength="35"/>
             </div>
           </div>
         </div>
 
         <!-- Section 2: Incoterms, VAT Deferral (PVA) & Customs Duty Billing -->
-        <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:18px">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-            <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink)">2. Incoterms, Import VAT (PVA) &amp; Customs IDs</div>
-            <span id="ibIncotermsBadge" style="font-size:11px;font-weight:800;background:#ecfdf5;color:#065f46;padding:3px 8px;border-radius:4px;border:1px solid #a7f3d0">Standard: DDP Door-to-Door</span>
-          </div>
-          <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.4">
-            Choose whether to <b>defer Import VAT onto the customer's own UK PVA statement (DAP · CDS Code G)</b> so no VAT is paid upfront at the border, or bill duties &amp; VAT immediately under DDP.
+        <div style="margin-top:20px;border-top:1px solid rgba(223,224,235,0.14);padding-top:18px">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+            <div style="font-size:14.5px;font-weight:700;color:#FDFFFF">Import VAT &amp; Duty Settlement</div>
+            <span id="ibIncotermsBadge" class="mp-tag mp-tag-emerald">Standard: DDP Door-to-Door</span>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
-            <label style="display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;padding:10px 12px;border:1.5px solid #a7f3d0;background:#f0fdf4;border-radius:8px">
-              <input type="radio" name="ibDutyBilling" id="ibDutyPva" value="pva" style="accent-color:var(--green-dark);width:16px;height:16px;margin-top:2px;flex-shrink:0"/>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+            <label class="mp-duty-option-card">
+              <input type="radio" name="ibDutyBilling" id="ibDutyPva" value="pva" style="width:16px;height:16px;margin-top:2px;flex-shrink:0"/>
               <div>
-                <div>Defer Import VAT to Customer's PVA Account <span style="font-size:11px;font-weight:800;color:#065f46;background:#d1fae5;padding:1px 6px;border-radius:4px;margin-left:4px">DAP · HMRC CDS Code G</span></div>
-                <div style="font-size:11.5px;font-weight:500;color:#047857;margin-top:2px">MOOV still pays UPS shipping/collection. Customer is Importer of Record so 20% Import VAT goes onto her monthly HMRC PVA statement (£0 VAT paid upfront).</div>
+                <div style="font-size:13px;font-weight:700;color:#FDFFFF">Defer Import VAT to Customer PVA Account <span class="mp-tag mp-tag-teal" style="margin-left:6px">DAP · HMRC CDS Code G</span></div>
+                <div style="font-size:11.5px;color:#B4B8C8;margin-top:3px;line-height:1.4">Freight stays on MOOV UPS account. 20% UK Import VAT defers onto the importer's monthly HMRC PVA statement (£0 VAT paid upfront).</div>
               </div>
             </label>
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;padding:4px 2px">
-              <input type="radio" name="ibDutyBilling" id="ibDutyShipper" value="shipper" checked style="accent-color:var(--green-dark);width:16px;height:16px"/>
-              <span>Bill duties &amp; VAT to our UPS account (DDP Door-to-Door — pays VAT upfront)</span>
+            <label class="mp-duty-option-card">
+              <input type="radio" name="ibDutyBilling" id="ibDutyShipper" value="shipper" checked style="width:16px;height:16px;margin-top:2px;flex-shrink:0"/>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:#FDFFFF">Bill Duties &amp; VAT to Our UPS Account <span class="mp-tag mp-tag-purple" style="margin-left:6px">DDP Door-to-Door</span></div>
+                <div style="font-size:11.5px;color:#B4B8C8;margin-top:2px">Duties and import VAT are settled upfront on the shipper's UPS account.</div>
+              </div>
             </label>
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;padding:4px 2px">
-              <input type="radio" name="ibDutyBilling" id="ibDutyThirdParty" value="thirdParty" style="accent-color:var(--green-dark);width:16px;height:16px"/>
-              <span>Bill duties &amp; taxes to a 3rd party UPS account</span>
+            <label class="mp-duty-option-card">
+              <input type="radio" name="ibDutyBilling" id="ibDutyThirdParty" value="thirdParty" style="width:16px;height:16px;margin-top:2px;flex-shrink:0"/>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:#FDFFFF">Bill Duties &amp; Taxes to a 3rd Party UPS Account</div>
+              </div>
             </label>
           </div>
 
-          <!-- Importer UK EORI, UK VAT & Legal Company Name -->
-          <div id="ibImporterCustomsFields" style="background:#f8fafc;border:1px solid var(--line-strong);border-radius:8px;padding:13px 14px;margin-top:8px">
-            <div style="font-size:11.5px;font-weight:800;color:var(--ink);margin-bottom:8px">🇬🇧 UK Importer of Record Details (Must match HMRC VAT / CDS registration)</div>
+          <!-- Importer UK EORI, UK VAT & Legal Company Name (Figma Ships From Details style) -->
+          <div id="ibImporterCustomsFields" class="mp-modal-subbox" style="margin-top:10px">
+            <div style="font-size:13px;font-weight:700;color:#1DFB9D;margin-bottom:10px">UK Importer of Record (HMRC CDS Registration)</div>
             <div class="f" style="margin-bottom:10px">
-              <label style="font-size:11px">VAT-Registered Legal Company Name <span style="color:#b91c1c;font-weight:800">*</span></label>
+              <label>VAT-Registered Legal Company Name <span style="color:#1DFB9D">*</span></label>
               <input type="text" id="ibImporterCompany" placeholder="Exact legal company name on UK VAT certificate" maxlength="60"/>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
               <div class="f">
-                <label style="font-size:11px">Customer UK EORI Number <span style="color:#b91c1c;font-weight:800">*</span></label>
-                <input type="text" id="ibUkEori" placeholder="e.g. GB123456789000" maxlength="18" style="font-family:monospace;font-weight:700"/>
+                <label>UK EORI Number <span style="color:#1DFB9D">*</span></label>
+                <input type="text" id="ibUkEori" placeholder="GB123456789000" maxlength="18" style="font-family:'JetBrains Mono',monospace"/>
               </div>
               <div class="f">
-                <label style="font-size:11px">Customer UK VAT Number <span id="ibVatReqStar" style="color:#b91c1c;font-weight:800;display:none">*</span></label>
-                <input type="text" id="ibUkVat" placeholder="e.g. GB123456789" maxlength="15" style="font-family:monospace;font-weight:700"/>
+                <label>UK VAT Number <span id="ibVatReqStar" style="color:#1DFB9D;display:none">*</span></label>
+                <input type="text" id="ibUkVat" placeholder="GB123456789" maxlength="15" style="font-family:'JetBrains Mono',monospace"/>
               </div>
             </div>
-            <div id="ibPvaInfoBox" style="display:none;margin-top:10px;padding:10px 12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:6px;font-size:11.5px;color:#065f46;line-height:1.45">
-              <b>✓ PVA Protection Active:</b> Sends UPS PLD code <b>0359 (UK PVA)</b> + <b>DAP / HMRC CDS Code G</b> on both the electronic manifest &amp; Commercial Invoice.
-              <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #6ee7b7;display:grid;grid-template-columns:1.3fr 1fr;gap:10px">
+            <div id="ibPvaInfoBox" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid rgba(29,251,157,0.25);font-size:11.5px;color:#DDE2FF;line-height:1.45">
+              <div style="color:#1DFB9D;font-weight:700;margin-bottom:8px">✓ PVA Active: Transmits UPS PLD Code 0359 + DAP / HMRC CDS Code G</div>
+              <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px">
                 <div class="f">
-                  <label style="font-size:10.5px;color:#065f46">Customer's Own UPS Account (Optional)</label>
-                  <input type="text" id="ibPvaCustUpsAcct" placeholder="Optional 6-digit UPS acct" maxlength="10" style="background:#fff;height:30px;font-size:12px"/>
+                  <label>Importer's Own UPS Account (Optional)</label>
+                  <input type="text" id="ibPvaCustUpsAcct" placeholder="Optional 6-digit UPS acct" maxlength="10"/>
                 </div>
                 <div class="f">
-                  <label style="font-size:10.5px;color:#065f46">Customer Postcode (if acct entered)</label>
-                  <input type="text" id="ibPvaCustUpsPostcode" placeholder="e.g. SW1A 1AA" maxlength="12" style="background:#fff;height:30px;font-size:12px"/>
+                  <label>Account Postcode</label>
+                  <input type="text" id="ibPvaCustUpsPostcode" placeholder="e.g. SW1A 1AA" maxlength="12"/>
                 </div>
               </div>
-              <div style="margin-top:4px;font-size:11px;color:#047857">If she has her own UPS account number, entering it above routes any non-VAT Customs Duty straight to her UPS account too (leave blank for standard Receiver/DAP).</div>
             </div>
           </div>
 
-          <div id="ibThirdPartyFields" style="display:none;background:#f9fafb;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:10px">
+          <div id="ibThirdPartyFields" class="mp-modal-subbox" style="display:none;margin-top:10px">
             <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px">
               <div class="f">
-                <label style="font-size:11px">3rd Party UPS Account *</label>
+                <label>3rd Party UPS Account *</label>
                 <input type="text" id="ibThirdPartyAcct" placeholder="e.g. 123456" maxlength="10"/>
               </div>
               <div class="f">
-                <label style="font-size:11px">Account Postcode</label>
+                <label>Account Postcode</label>
                 <input type="text" id="ibThirdPartyPostcode" placeholder="e.g. SW1A 1AA"/>
               </div>
               <div class="f">
-                <label style="font-size:11px">Account Country</label>
+                <label>Account Country</label>
                 <input type="text" id="ibThirdPartyCountry" value="GB" maxlength="2"/>
               </div>
             </div>
-            <div style="font-size:11px;color:var(--muted);margin-top:6px">UPS will bill import duties &amp; taxes directly to this 3rd party account number.</div>
           </div>
         </div>
 
         <!-- Section 3: Courier Collection Details -->
-        <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:18px">
-          <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink);margin-bottom:8px">3. Courier Collection Details</div>
+        <div style="margin-top:20px;border-top:1px solid rgba(223,224,235,0.14);padding-top:18px">
+          <div style="font-size:14.5px;font-weight:700;color:#FDFFFF;margin-bottom:8px">Courier Collection Schedule</div>
           
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;margin-bottom:12px">
-            <input type="checkbox" id="ibSchedulePickup" checked style="width:16px;height:16px;accent-color:var(--green-dark)"/>
-            Schedule UPS driver pickup from supplier address
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#DDE2FF;cursor:pointer;margin-bottom:12px">
+            <input type="checkbox" id="ibSchedulePickup" checked style="width:16px;height:16px"/>
+            <span>Schedule UPS driver pickup from overseas supplier address</span>
           </label>
 
           <div id="ibPickupFields" style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px">
             <div class="f">
-              <label style="font-size:11px">Pickup Date *</label>
+              <label>Collection Date *</label>
               <input type="date" id="ibPickupDate"/>
             </div>
             <div class="f">
-              <label style="font-size:11px">Ready Time</label>
+              <label>Ready Time</label>
               <input type="time" id="ibReadyTime" value="10:00"/>
             </div>
             <div class="f">
-              <label style="font-size:11px">Close Time</label>
+              <label>Close Time</label>
               <input type="time" id="ibCloseTime" value="17:00"/>
             </div>
           </div>
 
           <div class="f" style="margin-top:12px">
-            <label style="font-size:11px">Collection Instructions for Driver (Optional)</label>
-            <input type="text" id="ibInstructions" placeholder="e.g. Loading bay entrance, phone contact upon arrival"/>
+            <label>Collection Instructions (Optional)</label>
+            <input type="text" id="ibInstructions" placeholder="e.g. Loading bay entrance, contact warehouse reception"/>
           </div>
         </div>
 
         <!-- Submit / Error message -->
-        <div id="ibErrorMsg" style="display:none;padding:12px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:6px;font-size:13px;margin-top:14px"></div>
+        <div id="ibErrorMsg" style="display:none;padding:12px 14px;background:rgba(217,28,115,0.16);border:1px solid #D91C73;color:#FFFFFF;border-radius:12px;font-size:12.5px;margin-top:14px"></div>
 
-        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;border-top:1px solid var(--line);padding-top:16px">
-          <button type="button" class="btn ghost" id="ibCancelBtn" style="padding:10px 20px;border-radius:9999px">Cancel</button>
-          <button type="button" class="btn primary" id="ibSubmitBtn" style="padding:10px 26px;font-weight:700;border-radius:9999px">Confirm &amp; Book Shipment</button>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;border-top:1px solid rgba(223,224,235,0.14);padding-top:16px">
+          <button type="button" class="btn ghost" id="ibCancelBtn" style="padding:10px 20px">Cancel</button>
+          <button type="button" class="btn primary" id="ibSubmitBtn" style="padding:10px 26px">Confirm &amp; Book Shipment</button>
         </div>
       </div>
 
       <!-- Modal Body (Success Confirmation view) -->
-      <div id="ibSuccessView" style="display:none;padding:32px 28px;text-align:center">
-        <div style="width:60px;height:60px;border-radius:50%;background:#ecfdf5;border:2px solid #a7f3d0;color:#059669;display:inline-flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;margin-bottom:14px;box-shadow:0 4px 14px rgba(5,150,105,0.18)">✓</div>
-        <h3 style="margin:0 0 6px;font-size:21px;font-weight:800;color:var(--ink)">Shipment Booked Successfully!</h3>
-        <p style="margin:0 0 22px;font-size:13.5px;color:var(--muted)">Your UPS import consignment and courier pickup have been booked.</p>
+      <div id="ibSuccessView" style="display:none;padding:28px 26px;text-align:center">
+        <div style="width:54px;height:54px;border-radius:50%;background:rgba(29,251,157,0.16);border:1.5px solid #1DFB9D;color:#1DFB9D;display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin-bottom:12px">✓</div>
+        <h3 style="margin:0 0 6px;font-size:20px;font-weight:700;color:#FDFFFF">Shipment Booked Successfully</h3>
+        <p style="margin:0 0 20px;font-size:13px;color:#9FA2B4">Your UPS import consignment and courier collection are confirmed.</p>
 
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;text-align:left;margin-bottom:22px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;font-size:13px">
-            <span style="color:var(--muted);font-weight:600">UPS Master Tracking:</span>
-            <span style="font-family:monospace;font-weight:800;font-size:14.5px;color:var(--ink);background:#fff;padding:4px 10px;border-radius:6px;border:1px solid #cbd5e1;letter-spacing:0.04em" id="ibResTracking">—</span>
+        <div class="mp-modal-subbox" style="text-align:left;margin-bottom:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(223,224,235,0.14);font-size:13px">
+            <span style="color:#9FA2B4">UPS Master Tracking</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;color:#1DFB9D" id="ibResTracking">—</span>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;font-size:13px">
-            <span style="color:var(--muted);font-weight:600">Pickup Confirmation (PRN):</span>
-            <span style="font-weight:800;font-size:13.5px;color:#059669;background:#ecfdf5;padding:4px 10px;border-radius:6px;border:1px solid #a7f3d0" id="ibResPrn">—</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(223,224,235,0.14);font-size:13px">
+            <span style="color:#9FA2B4">Pickup Confirmation (PRN)</span>
+            <span class="mp-tag mp-tag-teal" id="ibResPrn">—</span>
           </div>
-          <div style="font-size:13px">
-            <div style="color:var(--muted);font-weight:600;margin-bottom:4px">Customs Clearance Status:</div>
-            <div id="ibResCustoms" style="font-weight:700;color:var(--ink)">—</div>
+          <div style="font-size:12.5px">
+            <div style="color:#9FA2B4;margin-bottom:4px">Customs Clearance Status</div>
+            <div id="ibResCustoms" style="font-weight:600;color:#FDFFFF">—</div>
           </div>
         </div>
 
-        <!-- PVA UPS UK Brokerage Pre-Alert Helper (Shown when booked with PVA) -->
-        <div id="ibPvaPreAlertBox" style="display:none;background:#ecfdf5;border:1.5px solid #34d399;border-radius:10px;padding:14px 16px;text-align:left;margin-bottom:18px">
-          <div style="font-weight:800;font-size:13px;color:#065f46;margin-bottom:4px">🇬🇧 PVA Active (HMRC CDS Code G) — Recommended 30-Second UPS UK Pre-Alert</div>
-          <div style="font-size:12px;color:#047857;line-height:1.45;margin-bottom:10px">
-            Send the PVA Commercial Invoice PDF &amp; tracking number to <b>pva@ups.com</b> before the parcel lands in the UK so UPS UK Brokerage logs her Standing PVA Authority on file:
+        <!-- PVA UPS UK Brokerage Pre-Alert Helper -->
+        <div id="ibPvaPreAlertBox" class="mp-modal-subbox" style="display:none;text-align:left;margin-bottom:16px;border-color:#1DFB9D !important">
+          <div style="font-weight:700;font-size:13px;color:#1DFB9D;margin-bottom:4px">PVA Active (HMRC CDS Code G) — UPS UK Brokerage Pre-Alert</div>
+          <div style="font-size:12px;color:#DDE2FF;line-height:1.45;margin-bottom:10px">
+            Forward the PVA Commercial Invoice PDF &amp; tracking number to <b>pva@ups.com</b> so UPS UK Brokerage logs Standing PVA Authority on file:
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <a id="ibPvaMailtoBtn" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;font-size:12px;font-weight:800;background:#059669;color:#fff;border-radius:6px">
-              📧 Open pva@ups.com Email
+            <a id="ibPvaMailtoBtn" href="#" class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;font-size:12px">
+              Open pva@ups.com Email
             </a>
-            <button type="button" id="ibPvaCopyBtn" style="padding:8px 12px;font-size:12px;font-weight:800;background:#fff;color:#065f46;border:1px solid #6ee7b7;border-radius:6px;cursor:pointer">
-              📋 Copy Pre-Alert Text
+            <button type="button" id="ibPvaCopyBtn" class="btn ghost" style="padding:8px 12px;font-size:12px">
+              Copy Pre-Alert Text
             </button>
           </div>
         </div>
 
         <!-- Label & Sharing Actions -->
-        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
-          <button type="button" class="btn primary" id="ibEmailLabelsBtn" style="width:100%;padding:12px 18px;font-size:13.5px;font-weight:700;border-radius:9999px">
+        <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px">
+          <button type="button" class="btn primary" id="ibEmailLabelsBtn" style="width:100%;padding:11px 18px;font-size:13px">
             Email Labels &amp; Collection Details to Supplier
           </button>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <button type="button" class="btn ghost" id="ibPrintThermalBtn" style="padding:10px 14px;font-weight:700;font-size:12.5px;background:#fff;border:1px solid #cbd5e1;color:var(--ink);border-radius:8px">
-              🖨️ Print Labels (Thermal 4"×6")
+            <button type="button" class="btn ghost" id="ibPrintThermalBtn">
+              Print Labels (Thermal 4"×6")
             </button>
-            <button type="button" class="btn ghost" id="ibPrintA4Btn" style="padding:10px 14px;font-weight:700;font-size:12.5px;background:#fff;border:1px solid #cbd5e1;color:var(--ink);border-radius:8px">
-              📄 Print Labels (A4 Paper)
+            <button type="button" class="btn ghost" id="ibPrintA4Btn">
+              Print Labels (A4 Paper)
             </button>
           </div>
-          <button type="button" class="btn ghost" id="ibPostUploadDocBtn" style="width:100%;padding:10px 14px;font-weight:800;font-size:12.5px;background:#eff6ff;border:1.5px solid #60a5fa;color:#1e3a8a;border-radius:8px">
-            📤 Upload Your Customs Invoice PDF (Post-Shipment UPS Paperless Push)
+          <button type="button" class="btn ghost" id="ibPostUploadDocBtn" style="width:100%">
+            Upload Additional Customs Invoice PDF (Paperless Push)
           </button>
-          <button type="button" class="btn ghost" id="ibOpenInvoiceBtn" style="width:100%;padding:10px 14px;font-weight:800;font-size:12.5px;background:#f8fafc;border:1px solid #94a3b8;color:var(--ink);border-radius:8px">
-            🧾 Open / Save Generated Commercial Invoice PDF (Customs &amp; PVA Copy)
+          <button type="button" class="btn ghost" id="ibOpenInvoiceBtn" style="width:100%">
+            Download Commercial Invoice PDF (Customs &amp; PVA Copy)
           </button>
-          <button type="button" class="btn ghost" id="ibInspectAuditBtn" style="width:100%;padding:8px 14px;font-weight:700;font-size:12px;background:#fff;border:1px dashed #94a3b8;color:#334155;border-radius:8px">
-            🔍 Inspect Raw UPS Payload &amp; PVA / EDI Audit JSON
+          <button type="button" class="btn ghost" id="ibInspectAuditBtn" style="width:100%;font-size:11.5px;opacity:0.85">
+            Inspect Raw UPS Payload &amp; PVA / EDI Audit JSON
           </button>
         </div>
 
         <!-- Management / Secondary Actions -->
-        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e2e8f0;padding-top:16px;margin-top:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(223,224,235,0.14);padding-top:14px;margin-top:8px">
           <div style="display:flex;gap:8px">
-            <button type="button" class="btn ghost" id="ibRescheduleBtn" style="padding:8px 14px;font-weight:700;font-size:12px;background:#fff;border:1px solid #cbd5e1;color:var(--ink);border-radius:6px">
-              🔄 Amend Collection
+            <button type="button" class="btn ghost" id="ibRescheduleBtn" style="padding:7px 14px;font-size:12px">
+              Amend Collection
             </button>
-            <button type="button" class="btn danger" id="ibCancelShipmentBtn" style="padding:8px 14px;font-weight:700;font-size:12px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:6px">
-              ❌ Cancel Shipment
+            <button type="button" class="btn danger" id="ibCancelShipmentBtn" style="padding:7px 14px;font-size:12px">
+              Cancel Shipment
             </button>
           </div>
-          <button type="button" class="btn primary" id="ibDoneBtn" style="padding:8px 24px;font-weight:700;font-size:13px;background:#121624;border-color:#121624;color:#fff;border-radius:6px">Done</button>
+          <button type="button" class="btn primary" id="ibDoneBtn" style="padding:8px 24px;font-size:12.5px">Done</button>
         </div>
       </div>
     </div>
@@ -4640,7 +4591,7 @@ function calc() {
   const vol = pkgInfo.totalVol;
   const chg = pkgInfo.totalChg;
 
-  $('volw').textContent = vol ? vol.toFixed(2) + ' kg' : '—';
+  $('volw').textContent = vol ? vol.toFixed(2) + ' kg' : '0.00 kg';
   $('chgw').textContent = chg ? (chg.toFixed(2) + ' kg' + (totalParcels > 1 ? ' (' + totalParcels + ' pcs)' : '')) : '—';
   $('driver').textContent = !chg ? '—' : (pkgInfo.anyVol ? 'Volumetric weight' : 'Actual weight');
 
@@ -4799,40 +4750,52 @@ function calc() {
     } else if (econReasons.length > 0) {
       msg = '<b>UPS Worldwide Economy restriction:</b><br/>' + econReasons.join('<br/>');
     }
-    box.innerHTML = '<div class="note" style="padding:14px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:6px;font-size:12.5px;line-height:1.5">' + msg + '</div>';
+    box.innerHTML = '<div class="mp-dark-card" style="padding:16px 20px !important;border-color:#D91C73 !important;font-size:13px;line-height:1.5">' + msg + '</div>';
     return;
   }
-  rows.forEach(({ s, r, base, fuel, sur, total, loading, live, days }) => {
+
+  const lqWrap = document.createElement('div');
+  lqWrap.className = 'mp-live-quote-wrap';
+  const lqTbl = document.createElement('table');
+  lqTbl.className = 'mp-live-quote-table';
+  lqTbl.innerHTML = `
+    <thead>
+      <tr>
+        <th style="width:140px">Courier</th>
+        <th>Service</th>
+        <th style="width:175px">Delivery Time</th>
+        <th style="width:160px">Breakdown</th>
+        <th style="width:130px">Price</th>
+        <th style="width:155px">Drop-Off</th>
+      </tr>
+    </thead>
+  `;
+  const lqBody = document.createElement('tbody');
+  lqTbl.appendChild(lqBody);
+  lqWrap.appendChild(lqTbl);
+  box.appendChild(lqWrap);
+
+  rows.forEach(({ s, r, base, fuel, sur, total, loading, live, days }, rowIdx) => {
     const carr = (s.carrier || '').toUpperCase();
+    const logoSrc = carr === 'DPD' ? '/images/logos/dpd.svg' : '/images/logos/ups.svg';
     let cleanName = (s.name || '').replace(/\s*Live\s*$/i, '').trim();
     if (carr === 'DPD') {
       cleanName = cleanName.replace(/\s*\((DDP|DDU|DAP)\)\s*$/i, '').trim() + (isDdp ? ' (DDP)' : ' (DDU)');
     }
 
     const road = isRoadService(s.key, cleanName);
-    const icon = road ? ICON_LORRY : ICON_PLANE;
     const isEcon = !!(s.isEconomy || s.key === 'edp' || s.key === 'edu');
-    const transitDaysText = (days != null && days > 0) ? (days + ' business day' + (days === 1 ? '' : 's')) : 'Transit estimate on request';
-    const transitSub = road ? 'Road freight' : (isEcon ? 'Tracked economy' : 'Air express');
-    const clsType = road ? 'road' : 'air';
-
-    const d = document.createElement('div');
-    let cls = 'card ' + s.carrier.toLowerCase();
-    const head = '<div class="chead">' + carrierMark(s.carrier) + '</div>'
-      + '<div class="svc">' + cleanName + '</div>';
+    const transitDaysText = (days != null && days > 0) ? ('Up to ' + days + ' Day' + (days === 1 ? '' : 's')) : (road ? '3–5 Days' : '1–3 Days');
+    const transitSub = road ? 'Road Freight' : (isEcon ? 'Tracked Economy' : 'Air Express');
 
     if (loading) {
-      d.className = cls + ' na loadcard ups-loader-card';
-      d.innerHTML = '<div class="ups-loader-wrap"><img class="ups-loading-logo" src="/images/logos/ups.svg" alt="UPS" /></div>';
-      box.appendChild(d);
+      const trLoad = document.createElement('tr');
+      trLoad.className = 'mp-lq-row';
+      trLoad.innerHTML = `<td colspan="6" style="padding:18px;color:#64748B;font-weight:600">Fetching live UPS tariff rates…</td>`;
+      lqBody.appendChild(trLoad);
       return;
     }
-    if (total == null) {
-      d.className = cls + ' na';
-      d.innerHTML = head + '<div class="price-row"><div class="price">n/a</div><div class="unit">' + ((r && r.note) || 'not available') + '</div></div>';
-      box.appendChild(d);
-      return;
-    }
+    if (total == null) return;
 
     const isOnly = (totals.length === 1);
     const isCheapest = (RC.showBest && total === min);
@@ -4840,92 +4803,87 @@ function calc() {
 
     let badge = '';
     if (isOnly || (isCheapest && isFastest)) {
-      cls += ' win fast';
-      badge = '<span class="badge best-both">BEST &amp; FASTEST</span>';
+      badge = '<span class="mp-lq-badge-mint">Best &amp; Fastest</span>';
     } else if (isCheapest) {
-      cls += ' win';
-      badge = '<span class="badge cheapest">CHEAPEST</span>';
+      badge = '<span class="mp-lq-badge-mint">Cheapest</span>';
     } else if (isFastest && !hasBestAndFastest) {
-      cls += ' fast';
-      badge = '<span class="badge fastest">FASTEST</span>';
+      badge = '<span class="mp-lq-badge-purple">Fastest</span>';
     }
-    d.className = cls;
 
     const bt = live ? null : (typeof (r && r.band) === 'number' ? r.band + ' kg band' : (r && r.band));
-    const surLines = (sur || []).map(x => {
-      let displayName = x.name;
-      let valDisplay = money(x.amt);
-      const nm = String(x.name || '').toLowerCase();
+    const brkChips = [
+      `<span class="mp-lq-brk-item"><span>${live ? 'UPS Base' : ('Base' + (bt ? ' (' + esc(bt) + ')' : ''))}:</span> <b>${money(base)}</b></span>`,
+      `<span class="mp-lq-brk-item"><span>Fuel:</span> <b>${money(fuel)}</b></span>`
+    ];
+    (sur || []).forEach(x => {
+      let lbl = esc(x.name || 'Surcharge');
+      let valStr = money(x.amt);
       if (x.ddpIncluded) {
-        displayName = 'DDP Forwarding Fee <span class="ds-tooltip-wrap" tabindex="0"><span class="ds-tooltip-icon">?</span><span class="ds-tooltip-bubble">UPS does not charge an additional duty forwarding percentage fee on DDP shipments (100% discount applied).</span></span>';
-        valDisplay = '<span style="color:#059669;font-weight:700">Included (£0.00)</span>';
+        lbl = 'DDP Forwarding';
+        valStr = 'Included (£0.00)';
       } else if (x.forwardingPct) {
-        displayName = 'DDP Forwarding Fee (' + (isUsa ? '1.0% USA' : '2.5% ROW') + ') <span class="ds-tooltip-wrap" tabindex="0"><span class="ds-tooltip-icon">?</span><span class="ds-tooltip-bubble">When duties and taxes are assessed at destination, DPD charges ' + (isUsa ? '1.0% (USA)' : '2.5% (ROW)') + ' of forwarded duties/taxes (billed post-clearance).</span></span>';
-        valDisplay = '<span style="font-size:11px;color:var(--mv-ink-55);font-weight:700">' + (isUsa ? '1.0%' : '2.5%') + '</span>';
-      } else if (nm.includes('merchant processing') || String(x.code) === '573') {
-        displayName = 'Merchant Processing Fee <span class="ds-tooltip-wrap" tabindex="0"><span class="ds-tooltip-icon">?</span><span class="ds-tooltip-bubble">UPS electronic merchant transaction processing fee.</span></span>';
-      } else if (nm.includes('international processing') || nm.includes('ip fee') || x.key === 'ip') {
-        displayName = 'International Processing Fee (IP) <span class="ds-tooltip-wrap" tabindex="0"><span class="ds-tooltip-icon">?</span><span class="ds-tooltip-bubble">Standard customs entry and electronic international export documentation fee.</span></span>';
-      } else if (nm.includes('disbursement')) {
-        displayName = 'Disbursement fee <span class="ds-tooltip-wrap" tabindex="0"><span class="ds-tooltip-icon">?</span><span class="ds-tooltip-bubble">Calculated as a minimum of £8.00 or 3% of forwarded customs duties and taxes prepaid upon import.</span></span>';
-      } else if (nm.includes('dpd peak') || (x.peak && nm.includes('dpd'))) {
-        displayName = x.name + ' <span class="ds-tooltip-wrap" tabindex="0"><span class="ds-tooltip-icon">?</span><span class="ds-tooltip-bubble">DPD festive season demand surcharge (16 Nov – 31 Dec): Domestic 30p, DPD Lite 20p, Classic &amp; ROI 75p, Air £1.50.</span></span>';
-      } else if (nm.includes('air ddp admin') || nm.includes('dpd air')) {
-        displayName = x.name + ' <span class="ds-tooltip-wrap" tabindex="0"><span class="ds-tooltip-icon">?</span><span class="ds-tooltip-bubble">£5.00 parcel admin fee included. Post-clearance duty forwarding fee is ' + (isUsa ? '1.0% (USA)' : '2.5%') + ' of forwarded duties/taxes.</span></span>';
-      } else if (nm.includes('dpd road admin') || nm.includes('road admin')) {
-        displayName = x.name + ' <span class="ds-tooltip-wrap" tabindex="0"><span class="ds-tooltip-icon">?</span><span class="ds-tooltip-bubble">£2.50 per shipment admin fee. EU customs fees apply separately.</span></span>';
+        lbl = 'DDP Forwarding';
+        valStr = isUsa ? '1.0% post-clearance' : '2.5% post-clearance';
       }
-      return '<div class="row' + (x.remote ? ' remote' : '') + '"><span>' + displayName + '</span><span>' + valDisplay + '</span></div>';
-    }).join('');
+      brkChips.push(`<span class="mp-lq-brk-item"><span>${lbl}:</span> <b>${valStr}</b></span>`);
+    });
+    if (cdLine) {
+      brkChips.push(`<span class="mp-lq-brk-item"><span>EU Duty (${cdLine.sku} SKU):</span> <b>${eur(cdLine.eur)}</b></span>`);
+    }
 
-    let dpdInfoBoxHtml = '';
+    let dpdTermNote = '';
     if (carr === 'DPD') {
       const isRoad = ['cp', 'ep'].includes(s.key) || road;
       if (isDdp) {
-        if (isRoad) {
-          dpdInfoBoxHtml = '<div class="dpd-info-box road">'
-            + '<div class="dpd-info-head"><span>ℹ️</span> DPD Road Classic DDP Terms</div>'
-            + '<div class="dpd-info-body">£2.50 shipment admin fee is included above. When destination duties &amp; taxes are assessed upon arrival, DPD applies a <b>2.5%</b> duty forwarding charge (billed post-clearance). EU customs duty applies for orders under €150.</div>'
-            + '</div>';
-        } else {
-          const pct = isUsa ? '1.0%' : '2.5%';
-          dpdInfoBoxHtml = '<div class="dpd-info-box air">'
-            + '<div class="dpd-info-head"><span>✈️</span> DPD Air DDP Duty Terms</div>'
-            + '<div class="dpd-info-body">£5.00 parcel admin fee is included in the quote above. When duties &amp; taxes are assessed at destination, DPD charges <b>' + pct + '</b> of the forwarded duty/tax amount (billed post-clearance).</div>'
-            + '</div>';
-        }
-      } else {
-        dpdInfoBoxHtml = '<div class="dpd-info-box road">'
-          + '<div class="dpd-info-head"><span>ℹ️</span> DPD Standard Delivery (DDU / DAP)</div>'
-          + '<div class="dpd-info-body">Destination customs clearance duties and local import taxes will be collected directly from the recipient upon delivery.</div>'
-          + '</div>';
+        dpdTermNote = isRoad
+          ? '<div style="margin-top:8px;font-size:11.5px;color:#475569"><b>DPD Road DDP:</b> £2.50 shipment admin fee included. 2.5% duty forwarding fee applies post-clearance when destination duties/taxes are assessed.</div>'
+          : ('<div style="margin-top:8px;font-size:11.5px;color:#475569"><b>DPD Air DDP:</b> £5.00 parcel admin fee included. ' + (isUsa ? '1.0%' : '2.5%') + ' duty forwarding fee applies post-clearance.</div>');
       }
     }
 
-    const dropBtnActive = (activeDropCarrier === carr) ? ' active' : '';
-    const dropBtnText = (activeDropCarrier === carr) ? '✓ Showing nearest drop shops' : ('📍 Find ' + carr + ' drop shops');
+    const dropBtnText = (activeDropCarrier === carr) ? 'Hide Drop Shops' : 'Drop Shops';
+    const brkId = 'lqBrk_' + rowIdx;
 
-    d.innerHTML = badge + head
-      + '<div class="qeta ' + clsType + '"><span class="veh">' + icon + '</span><span><span class="days">' + transitDaysText + '</span><br><span class="dsub">' + transitSub + '</span></span></div>'
-      + '<div class="price-row"><div class="price">' + money(total) + '</div>'
-      + '<div class="unit">' + (totalParcels > 1 ? (totalParcels + ' parcels · ') : '') + 'total incl. fuel' + ((sur && sur.length) ? ' &amp; surcharges' : '') + '</div></div>'
-      + '<div class="brk">'
-      + '<div class="row"><span>' + (live ? 'UPS base rate' : ('Base rate' + (bt ? ' (' + bt + ')' : ''))) + '</span><span>' + money(base) + '</span></div>'
-      + '<div class="row"><span>Fuel</span><span>' + money(fuel) + '</span></div>'
-      + surLines
-      + '<div class="row tot"><span>Total</span><span>' + money(total) + '</span></div>'
-      + (cdLine ? '<div class="row cust"><span>EU customs duty</span><span>' + eur(cdLine.eur) + '</span></div>'
-        + '<div class="custsub">' + cdLine.sku + ' item' + (cdLine.sku > 1 ? 's' : '') + ' × €' + cdLine.perSku + ' · paid at import</div>' : '')
-      + '</div>'
-      + dpdInfoBoxHtml
-      + '<div class="card-actions">'
-      + '<button type="button" class="btn-drop-finder' + dropBtnActive + '" data-carrier="' + carr + '">' + dropBtnText + '</button>'
-      + '</div>';
-
-    box.appendChild(d);
+    const tr = document.createElement('tr');
+    tr.className = 'mp-lq-row';
+    tr.innerHTML = `
+      <td><span class="mp-lq-logo"><img src="${logoSrc}" alt="${esc(carr)}"/></span></td>
+      <td><div class="mp-lq-service"><span>${esc(cleanName)}</span>${badge}</div></td>
+      <td>
+        <div class="mp-lq-delivery">${transitDaysText}</div>
+        <div class="mp-lq-delivery-sub">${transitSub}</div>
+      </td>
+      <td>
+        <button type="button" class="mp-lq-brk-toggle" data-brk="${brkId}">
+          <span>View Fees</span>
+          <span>▾</span>
+        </button>
+      </td>
+      <td><div class="mp-lq-price">${money(total)}</div></td>
+      <td>
+        <button type="button" class="mp-lq-book-btn btn-drop-finder" data-carrier="${esc(carr)}">${dropBtnText}</button>
+      </td>
+    `;
+    const trBrk = document.createElement('tr');
+    trBrk.className = 'mp-lq-brk-drawer';
+    trBrk.id = brkId;
+    trBrk.style.display = 'none';
+    trBrk.innerHTML = `
+      <td colspan="6">
+        <div class="mp-lq-brk-grid">${brkChips.join('')}</div>
+        ${dpdTermNote}
+      </td>
+    `;
+    lqBody.appendChild(tr);
+    lqBody.appendChild(trBrk);
   });
 
-  wireCarrierMarks(box);
+  box.querySelectorAll('.mp-lq-brk-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const dr = $(btn.dataset.brk);
+      if (dr) dr.style.display = dr.style.display === 'none' ? 'table-row' : 'none';
+    });
+  });
 
   // Wire drop shop buttons
   box.querySelectorAll('.btn-drop-finder').forEach(btn => {
@@ -6578,65 +6536,90 @@ function irender(services) {
   box.innerHTML = '';
   $('iresults').style.display = 'block';
   if (!services.length) {
-    box.innerHTML = '<div class="note">No UPS services returned for this lane — please verify addresses.</div>';
+    box.innerHTML = '<div class="mp-dark-card" style="padding:18px !important;text-align:center">No UPS services returned for this lane — please verify origin and destination addresses.</div>';
     return;
   }
   const isOnly = (services.length === 1);
+  const canBook = (RC && RC.importBookingEnabled !== false);
+
+  const lqWrap = document.createElement('div');
+  lqWrap.className = 'mp-live-quote-wrap';
+  const lqTbl = document.createElement('table');
+  lqTbl.className = 'mp-live-quote-table';
+  lqTbl.innerHTML = `
+    <thead>
+      <tr>
+        <th style="width:140px">Courier</th>
+        <th>Service</th>
+        <th style="width:175px">Delivery Time</th>
+        <th style="width:160px">Breakdown</th>
+        <th style="width:140px">Price</th>
+        <th style="width:145px"></th>
+      </tr>
+    </thead>
+  `;
+  const lqBody = document.createElement('tbody');
+  lqTbl.appendChild(lqBody);
+  lqWrap.appendChild(lqTbl);
+  box.appendChild(lqWrap);
+
   services.slice().sort((a, b) => a.price - b.price).forEach((q, i) => {
     const cleanName = (q.name || '').replace(/\s*Live\s*$/i, '').trim();
     const road = isRoadService(q.code, cleanName);
-    const icon = road ? ICON_LORRY : ICON_PLANE;
-    const cls = road ? 'road' : 'air';
-    const surLines = (q.surcharges || []).map(x => {
+    const badgeHTML = isOnly ? '<span class="mp-lq-badge-mint">Best &amp; Fastest</span>' : (i === 0 ? '<span class="mp-lq-badge-mint">Cheapest</span>' : '');
+    const brkChips = [];
+    if (q.base != null) brkChips.push(`<span class="mp-lq-brk-item"><span>UPS Base:</span> <b>${imoney(q.base)}</b></span>`);
+    if (q.fuel != null) brkChips.push(`<span class="mp-lq-brk-item"><span>Fuel:</span> <b>${imoney(q.fuel)}</b></span>`);
+    (q.surcharges || []).forEach(x => {
       let displayName = x.name;
-      if (String(x.name || '').toLowerCase().includes('disbursement')) {
-        displayName = 'Disbursement fee <span class="ds-tooltip-wrap" tabindex="0"><span class="ds-tooltip-icon">?</span><span class="ds-tooltip-bubble">Calculated as a minimum of £8.00 or 3% of forwarded customs duties and taxes prepaid upon import.</span></span>';
-      } else if (String(x.name || '').toLowerCase().includes('434') || String(x.name || '').toLowerCase().includes('accessorial 434') || String(x.name || '').toLowerCase().includes('accessorial 430')) {
+      if (String(x.name || '').toLowerCase().includes('434') || String(x.name || '').toLowerCase().includes('430')) {
         displayName = 'Peak / Demand Surcharge';
       } else if (String(x.name || '').toLowerCase().startsWith('accessorial ')) {
         const numCode = String(x.name || '').replace(/[^0-9]/g, '');
-        const map = {
-          '430': 'Peak / Demand Surcharge', '431': 'Peak / Demand Surcharge', '432': 'Peak / Demand Surcharge',
-          '433': 'Peak / Demand Surcharge', '434': 'Peak / Demand Surcharge', '435': 'Peak / Demand Surcharge',
-          '436': 'Peak / Demand Surcharge', '437': 'Peak / Demand Surcharge', '438': 'Peak / Demand Surcharge',
-          '439': 'Peak / Demand Surcharge', '441': 'Carbon Neutral Fee', '270': 'Residential Surcharge',
-          '100': 'Additional Handling', '110': 'Large Package Surcharge', '120': 'Over Maximum Limits',
-          '190': 'Delivery Area Surcharge', '195': 'Extended Area Surcharge', '197': 'Remote Area Surcharge',
-          '199': 'Remote Area Surcharge', '400': 'Remote Area Surcharge', '401': 'Extended Area Surcharge',
-          '376': 'Delivery Area Surcharge', '377': 'Large Package Surcharge', '260': 'Signature Required',
-          '250': 'Adult Signature Required', '280': 'Direct Delivery Only', '300': 'Saturday Delivery',
-          '510': 'Lift Gate for Pickup', '511': 'Lift Gate for Delivery', '520': 'Oversize Pallet Surcharge',
-          '573': 'International Processing Fee (US)'
-        };
+        const map = { '430': 'Peak / Demand', '434': 'Peak / Demand', '270': 'Residential', '100': 'Additional Handling', '190': 'Delivery Area', '195': 'Extended Area', '197': 'Remote Area', '573': 'IP Fee' };
         if (map[numCode]) displayName = map[numCode];
       }
-      return '<div class="row' + (x.remote ? ' remote' : '') + '"><span>' + displayName + '</span><span>' + imoney(x.amt) + '</span></div>';
-    }).join('');
-    const brkHTML = (q.base != null || (q.surcharges && q.surcharges.length)) ? (
-      '<div class="brk">'
-      + (q.base != null ? '<div class="row"><span>UPS rate</span><span>' + imoney(q.base) + '</span></div>' : '')
-      + (q.fuel != null ? '<div class="row"><span>Fuel</span><span>' + imoney(q.fuel) + '</span></div>' : '')
-      + surLines
-      + '<div class="row tot"><span>Total</span><span>' + imoney(q.price) + '</span></div>'
-      + '</div>'
-    ) : '';
-    const canBook = (RC && RC.importBookingEnabled !== false);
-    const bookBtn = canBook
-      ? '<button type="button" class="btn primary ibookbtn" data-code="' + esc(q.code) + '" data-name="' + esc(cleanName) + '" data-price="' + q.price + '" style="width:100%;margin-top:14px;padding:10px 14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px">Book Shipment &amp; Collection →</button>'
-      : '<div style="margin-top:14px;padding:10px 14px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;font-size:12px;color:var(--muted);text-align:center;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px"><span>📋</span> Quotation Only · Booking disabled</div>';
-    const badgeHTML = isOnly ? '<span class="badge best-both">BEST &amp; FASTEST</span>' : (i === 0 ? '<span class="badge cheapest">CHEAPEST</span>' : '');
-    const d = document.createElement('div');
-    d.className = 'card ups qcard' + (isOnly || i === 0 ? ' win' : '');
-    const head = '<div class="chead">' + carrierMark('UPS') + '</div><div class="svc">' + cleanName + '</div>';
-    d.innerHTML = badgeHTML
-      + head
-      + '<div class="qeta ' + cls + '"><span class="veh">' + icon + '</span><span><span class="days">' + ieta(q.days) + '</span><br><span class="dsub">' + (road ? 'Road freight' : 'Air express') + '</span></span></div>'
-      + '<div class="price-row"><div class="price">' + imoney(q.price) + '</div><div class="unit">total incl. fuel' + ((q.surcharges && q.surcharges.length) ? ' &amp; surcharges' : '') + '</div></div>'
-      + brkHTML
-      + bookBtn;
-    box.appendChild(d);
+      brkChips.push(`<span class="mp-lq-brk-item"><span>${esc(displayName)}:</span> <b>${imoney(x.amt)}</b></span>`);
+    });
+
+    const brkId = 'iqBrk_' + i;
+    const actionHtml = canBook
+      ? `<button type="button" class="mp-lq-book-btn ibookbtn" data-code="${esc(q.code)}" data-name="${esc(cleanName)}" data-price="${q.price}">Book</button>`
+      : `<span class="mp-tag mp-tag-purple">Quote Only</span>`;
+
+    const tr = document.createElement('tr');
+    tr.className = 'mp-lq-row';
+    tr.innerHTML = `
+      <td><span class="mp-lq-logo"><img src="/images/logos/ups.svg" alt="UPS"/></span></td>
+      <td><div class="mp-lq-service"><span>${esc(cleanName)}</span>${badgeHTML}</div></td>
+      <td>
+        <div class="mp-lq-delivery">${ieta(q.days)}</div>
+        <div class="mp-lq-delivery-sub">${road ? 'Road Freight' : 'Air Express'}</div>
+      </td>
+      <td>
+        ${brkChips.length ? `<button type="button" class="mp-lq-brk-toggle" data-brk="${brkId}"><span>View Fees</span><span>▾</span></button>` : '<span style="font-size:11.5px;color:#64748B">All-in rate</span>'}
+      </td>
+      <td><div class="mp-lq-price">${imoney(q.price)}</div></td>
+      <td>${actionHtml}</td>
+    `;
+    lqBody.appendChild(tr);
+
+    if (brkChips.length) {
+      const trBrk = document.createElement('tr');
+      trBrk.className = 'mp-lq-brk-drawer';
+      trBrk.id = brkId;
+      trBrk.style.display = 'none';
+      trBrk.innerHTML = `<td colspan="6"><div class="mp-lq-brk-grid">${brkChips.join('')}</div></td>`;
+      lqBody.appendChild(trBrk);
+    }
   });
-  wireCarrierMarks(box);
+
+  box.querySelectorAll('.mp-lq-brk-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const dr = $(btn.dataset.brk);
+      if (dr) dr.style.display = dr.style.display === 'none' ? 'table-row' : 'none';
+    });
+  });
 
   box.querySelectorAll('.ibookbtn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -6880,19 +6863,13 @@ function syncIbDutyBillingUi() {
   if (badge) {
     if (isPva) {
       badge.textContent = 'PVA Mode: DAP · HMRC CDS Code G';
-      badge.style.background = '#d1fae5';
-      badge.style.color = '#065f46';
-      badge.style.borderColor = '#34d399';
+      badge.className = 'mp-tag mp-tag-teal';
     } else if (isTp) {
       badge.textContent = '3rd Party Duty Account (DDP)';
-      badge.style.background = '#eff6ff';
-      badge.style.color = '#1e40af';
-      badge.style.borderColor = '#bfdbfe';
+      badge.className = 'mp-tag mp-tag-purple';
     } else {
       badge.textContent = 'Standard: DDP Door-to-Door';
-      badge.style.background = '#ecfdf5';
-      badge.style.color = '#065f46';
-      badge.style.borderColor = '#a7f3d0';
+      badge.className = 'mp-tag mp-tag-emerald';
     }
   }
 }
@@ -8231,6 +8208,15 @@ function renderCustomerBookings(shipments) {
     const isRescheduled = x.status === 'rescheduled';
     const isDelivered = x.status === 'delivered';
 
+    const stRaw = String(x.status || 'booked').toLowerCase().replace(/[\s_-]+/g, '');
+    const statusLabel = stRaw === 'cancelled' ? 'Cancelled'
+      : (stRaw === 'delivered' ? 'Delivered'
+      : (stRaw === 'intransit' || stRaw === 'transit' ? 'In Transit'
+      : (stRaw === 'outfordelivery' ? 'Out for Delivery'
+      : (stRaw === 'collected' ? 'Collected'
+      : (stRaw === 'athub' ? 'At Hub'
+      : (stRaw === 'rescheduled' ? 'Rescheduled' : 'Booked'))))));
+    const statusPillCls = isCancelled ? 'mp-status-berry' : (isRescheduled || stRaw === 'outfordelivery' ? 'mp-status-amber' : 'mp-status-mint');
     const dotCls = isCancelled ? 'mp-dot-berry' : (isRescheduled ? 'mp-dot-amber' : 'mp-dot-mint');
     const itemCircleCls = totalParcels <= 1 ? 'mp-item-1' : (totalParcels === 2 ? 'mp-item-2' : 'mp-item-3');
     const carrierRaw = String(x.carrier || (String(x.service_name || '').toLowerCase().includes('dpd') ? 'DPD' : (isSameday ? 'MOOV' : 'UPS'))).toUpperCase();
@@ -8257,7 +8243,7 @@ function renderCustomerBookings(shipments) {
       card.innerHTML = `
         <tr class="mp-order-row" onclick="toggleShipmentCard('${x.id}', event)" style="cursor:pointer">
           <td style="text-align:center"><input type="checkbox" onclick="event.stopPropagation()"/></td>
-          <td style="text-align:center"><span class="mp-dot-status ${dotCls}" id="custShipBadge_${x.id}" title="${esc(x.status || 'Booked')}"></span></td>
+          <td style="text-align:center"><span id="custShipBadge_${x.id}"><span class="mp-status-pill ${statusPillCls}">${statusLabel}</span></span></td>
           <td>${tagsHtml}</td>
           <td style="text-align:center;white-space:nowrap">
             <div style="font-weight:500;color:#1e293b">${datePart}</div>
@@ -8366,25 +8352,25 @@ function renderCustomerBookings(shipments) {
     card.innerHTML = `
       <tr class="mp-order-row" onclick="toggleShipmentCard('${x.id}', event)" style="cursor:pointer">
         <td style="text-align:center"><input type="checkbox" onclick="event.stopPropagation()"/></td>
-        <td style="text-align:center"><span id="custShipBadge_${x.id}"><span class="mp-dot-status ${dotCls}" title="${esc(x.status || 'Booked')}"></span></span></td>
+        <td style="text-align:center"><span id="custShipBadge_${x.id}"><span class="mp-status-pill ${statusPillCls}">${statusLabel}</span></span></td>
         <td>${tagsHtml}</td>
         <td style="text-align:center;white-space:nowrap">
-          <div style="font-weight:500;color:#1e293b">${datePart}</div>
-          <div style="font-size:11.5px;color:#64748b">${timePart}</div>
+          <div style="font-weight:600;color:#171B2D">${datePart}</div>
+          <div style="font-size:11px;color:#64748B">${timePart}</div>
         </td>
         <td style="text-align:center">
           <div class="mp-carrier-stack">
-            <span style="font-weight:600;font-size:12px;color:#0f172a">${esc(carrierRaw)}</span>
+            <span style="font-weight:700;font-size:12px;color:#171B2D">${esc(carrierRaw)}</span>
             <img src="${carrierLogoSrc}" alt="${esc(carrierRaw)}"/>
           </div>
         </td>
         <td style="text-align:center">
-          <div style="font-family:'JetBrains Mono',monospace;font-weight:600;color:#0f172a">${esc(x.tracking_number || '—')}</div>
+          <div><span class="mp-track-link">${esc(x.tracking_number || '—')}</span></div>
           ${orderRefNum ? `<div class="mp-ref-sub">#${esc(String(orderRefNum).replace(/^#/, ''))}</div>` : (x.prn ? `<div class="mp-ref-sub">PRN ${esc(x.prn)}</div>` : '')}
         </td>
-        <td style="text-align:center;font-weight:500;max-width:165px">${esc(x.service_name || 'Courier Service')}</td>
+        <td style="text-align:center;font-weight:600;max-width:165px">${esc(x.service_name || 'Courier Service')}</td>
         <td style="text-align:center;font-weight:500;max-width:175px">${routeDisplay}</td>
-        <td style="text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;color:#0f172a">£${Number(x.sell_price || 0).toFixed(2)}</td>
+        <td style="text-align:center;font-weight:800;font-size:13.5px;color:#32286F">£${Number(x.sell_price || 0).toFixed(2)}</td>
         <td style="text-align:center"><span class="mp-item-circle ${itemCircleCls}" title="${totalWeight} kg total">${totalParcels}</span></td>
         <td style="text-align:center">
           <div class="mp-iso-stack">
@@ -9392,7 +9378,7 @@ function updateSdCustRoutePreview() {
     '7.5T': '7.5T Truck (Tail-lift · 2.5T)',
     'Artic': '44T Artic (Trailer · 26 Pallets)'
   };
-  if ($('sdCustVanPreview')) $('sdCustVanPreview').textContent = '🚚 ' + (vanMap[van] || van);
+  if ($('sdCustVanPreview')) $('sdCustVanPreview').textContent = (vanMap[van] || van);
 }
 
 function addSdCustDeliveryStation() {
@@ -9407,8 +9393,8 @@ function addSdCustDeliveryStation() {
   card.style.marginTop = '12px';
   card.innerHTML = `
     <div class="sd-stop-head">
-      <span class="sd-stop-tag drop">🏁 Additional Drop Stop #${sdCustDropIndex}</span>
-      <button type="button" class="btn-micro-pill" onclick="this.closest('.sd-stop-card').remove(); updateSdCustRoutePreview();" style="color:var(--moov-red);border-color:var(--moov-red)">Remove Drop ✕</button>
+      <span class="sd-stop-tag drop">Additional Drop #${sdCustDropIndex}</span>
+      <button type="button" class="btn-moov-action danger" onclick="this.closest('.sd-stop-card').remove(); updateSdCustRoutePreview();" style="height:26px;padding:0 10px;font-size:11px">Remove</button>
     </div>
     <div class="sd-inputs-row">
       <div>
@@ -9909,6 +9895,63 @@ async function boot() {
 
   $('notesBox').textContent = RC.notes || '';
   $('foot').textContent = 'Prices indicative and subject to final confirmation. Excludes VAT. Volumetric divisor ' + (RC.divisor || 5000) + '.';
+
+  // Wire real clickable ▲ / ▼ steppers ONLY on parcel weight, dimension & quantity inputs
+  // (Leaving Value #V and SKUs #SK as clean plain pill inputs with no stepper cap on the end)
+  function enhanceMoovSteppers(scope) {
+    const root = scope || document;
+    const selector = [
+      '.rp-qty', '.rp-wt', '.rp-l', '.rp-w', '.rp-h',
+      '.ip-q', '.ip-w', '.ip-l', '.ip-wi', '.ip-h',
+      '#retPkgWeight', '#retPkgL', '#retPkgW', '#retPkgH',
+      '.ret-item-qty', '#sdCustItemQty'
+    ].join(',');
+    root.querySelectorAll(selector).forEach(inp => {
+      if (!inp || inp.closest('.mp-stepper-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'mp-stepper-wrap';
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+
+      const btns = document.createElement('div');
+      btns.className = 'mp-stepper-btns';
+      btns.innerHTML =
+        '<button type="button" class="mp-step-btn up" tabindex="-1" aria-label="Increase">' +
+          '<svg width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="#171B2D"/></svg>' +
+        '</button>' +
+        '<button type="button" class="mp-step-btn dn" tabindex="-1" aria-label="Decrease">' +
+          '<svg width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="#171B2D"/></svg>' +
+        '</button>';
+      wrap.appendChild(btns);
+
+      const stepInput = (dir) => {
+        const stepAttr = parseFloat(inp.getAttribute('step'));
+        const isWeight = inp.classList.contains('rp-wt') || inp.classList.contains('ip-w') || inp.id === 'retPkgWeight';
+        const step = (!isNaN(stepAttr) && stepAttr > 0) ? (isWeight ? 0.5 : stepAttr) : (isWeight ? 0.5 : 1);
+        const minAttr = parseFloat(inp.getAttribute('min'));
+        const min = !isNaN(minAttr) ? minAttr : 0;
+        const maxAttr = parseFloat(inp.getAttribute('max'));
+        const cur = parseFloat(inp.value) || 0;
+        let next = Math.round((cur + dir * step) * 100) / 100;
+        if (next < min) next = min;
+        if (!isNaN(maxAttr) && next > maxAttr) next = maxAttr;
+        inp.value = String(next);
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+
+      btns.querySelector('.mp-step-btn.up').addEventListener('click', (e) => { e.preventDefault(); stepInput(1); });
+      btns.querySelector('.mp-step-btn.dn').addEventListener('click', (e) => { e.preventDefault(); stepInput(-1); });
+    });
+  }
+
+  enhanceMoovSteppers(document);
+  ['rcParcelsList', 'iparcels', 'retItemsBody'].forEach(cid => {
+    const el = $(cid);
+    if (el && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => enhanceMoovSteppers(el)).observe(el, { childList: true, subtree: true });
+    }
+  });
 
   try { calc(); } catch (err) { console.error('[card] calc error:', err); }
   try { initImportTab(); } catch (err) { console.error('[card] initImportTab error:', err); }

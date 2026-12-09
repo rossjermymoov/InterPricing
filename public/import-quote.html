@@ -4,7 +4,7 @@
 <title>Request an Import Quote — MOOV Parcel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/moov-theme.css"/>
 <style>
 :root{
@@ -38,69 +38,68 @@
   --ink: var(--moov-navy);
 }
 *,*::before,*::after{box-sizing:border-box;}
-body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background-color:#131726;background-image:linear-gradient(180deg,rgba(16,21,34,0.34) 0%,rgba(16,21,34,0.20) 55%,rgba(16,21,34,0.28) 100%),url('/images/moov-skyline-bg.jpg');background-size:cover;background-position:center bottom;background-repeat:no-repeat;background-attachment:fixed;min-height:100vh;line-height:1.55}
-.wrap{max-width:1120px;margin:0 auto;padding:12px 24px 80px}
-.hero{background:rgba(15,19,31,0.94);backdrop-filter:blur(10px);color:#fff;padding:20px 30px 24px;border-bottom:1px solid rgba(255,255,255,0.08)}
-.hero .inner{max-width:1120px;margin:0 auto}
+body{margin:0;font-family:'Mulish',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#FDFFFF;background-color:#171B2D;background-image:linear-gradient(180deg,rgba(23,27,45,0.52) 0%,rgba(23,27,45,0.52) 100%),url('/images/figma/tokyo-skyline.png');background-size:cover;background-position:center bottom;background-repeat:no-repeat;background-attachment:fixed;min-height:100vh;line-height:1.55}
+.wrap{max-width:1160px;margin:0 auto;padding:14px 24px 80px}
+.hero{background:rgba(23,27,45,0.82);backdrop-filter:blur(12px);color:#fff;padding:16px 30px 20px;border-bottom:1px solid rgba(223,224,235,0.22)}
+.hero .inner{max-width:1160px;margin:0 auto}
 .hero .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .brandlogo{display:flex;align-items:center;gap:12px}
-.modetoggle{display:inline-flex;background:#101521;border:1.25px solid #1DFB9D;border-radius:9999px;padding:3px;gap:4px}
-.modetoggle button{border:0;background:transparent;color:#cbd5e1;font-weight:700;font-size:12.5px;padding:6px 18px;border-radius:9999px;cursor:pointer;font-family:inherit;transition:all .15s ease}
-.modetoggle button.active{background:linear-gradient(135deg,#1DFB9D 0%,#10d482 100%);color:#0f131f;font-weight:800}
-.hero h1{font-size:28px;font-weight:700;margin:18px 0 4px;letter-spacing:-.02em;color:#1DFB9D}
-.hero p{margin:0;color:#cbd5e1;font-size:14px;max-width:720px}
+.modetoggle{display:inline-flex;background:#171B2D;border:1px solid #1DFB9D;border-radius:9999px;padding:3px;gap:4px}
+.modetoggle button{border:0;background:transparent;color:#DDE2FF;font-weight:700;font-size:12.5px;padding:6px 18px;border-radius:9999px;cursor:pointer;font-family:inherit;transition:all .15s ease}
+.modetoggle button.active{background:#1DFB9D;color:#171B2D;font-weight:800}
+.hero h1{font-size:25px;font-weight:700;margin:14px 0 4px;color:#1DFB9D}
+.hero p{margin:0;color:#DDE2FF;font-size:13.5px;max-width:720px}
 
-.panel{background:#ffffff;border:1.5px solid rgba(29,251,157,0.75);border-radius:14px;padding:22px 24px;margin-top:18px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.panel{background:#171B2D;border:1px solid #1DFB9D;border-radius:18px;padding:22px 24px;margin-top:18px;box-shadow:0 12px 30px rgba(0,0,0,.36);color:#FDFFFF}
 .panel:first-of-type{margin-top:14px}
-.phead{display:flex;align-items:center;gap:10px;margin:0 0 14px}
-.phead .n{width:26px;height:26px;border-radius:50%;flex:none;background:#0f131f;color:#1DFB9D;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px}
-.phead h2{font-size:15px;margin:0}
-.phead .sub{font-size:12.5px;color:var(--muted);margin-left:auto}
+.phead{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid rgba(223,224,235,0.14)}
+.phead .n{width:26px;height:26px;border-radius:50%;flex:none;background:rgba(29,251,157,0.16);border:1px solid #1DFB9D;color:#1DFB9D;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px}
+.phead h2{font-size:16px;margin:0;color:#FDFFFF}
+.phead .sub{font-size:12px;color:#9FA2B4;margin-left:auto}
 
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}}
-.subcard{border:1px solid var(--line);padding:16px;background:#fff}
-.subcard.origin{border-top:4px solid var(--moov-red)}
-.subcard.dest{border-top:4px solid var(--moov-green)}
-.subcard h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.subcard{border:1px solid rgba(29,251,157,0.35);border-radius:16px;padding:16px 18px;background:rgba(255,255,255,0.04)}
+.subcard h3{font-size:14px;font-weight:700;color:#FDFFFF;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .subcard h3 .dot{width:8px;height:8px;border-radius:50%}
-.origin h3 .dot{background:var(--moov-red)} .dest h3 .dot{background:var(--moov-green)}
+.origin h3 .dot{background:#6F4B9F} .dest h3 .dot{background:#1DFB9D}
 
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .frow.one{grid-template-columns:1fr}
 .frow.small{grid-template-columns:repeat(4,1fr)}
 .f{display:flex;flex-direction:column;margin-top:11px}
 .f:first-child,.frow .f{margin-top:0}
-.f label{font-size:10.5px;font-weight:800;color:var(--moov-slate);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
-.f input,.f select{padding:9px 11px;border:1px solid var(--moov-border);font-size:14.5px;background:#fff;color:var(--ink);width:100%}
-.f input:focus,.f select:focus{outline:2px solid var(--moov-green-hover);border-color:var(--moov-green-hover)}
+.f label{font-size:12px;font-weight:500;color:#FDFFFF;margin-bottom:5px}
+.f input,.f select{height:34px;padding:0 14px;border:1px solid transparent;border-radius:9999px;font-family:inherit;font-size:13px;background:rgba(253,255,255,0.20);color:#FDFFFF;width:100%}
+.f select{-webkit-appearance:none;appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7' fill='none'%3E%3Cpath d='M1.5 1.5L5.5 5.5L9.5 1.5' stroke='%23171B2D' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(to left,#1DFB9D 0,#1DFB9D 32px,rgba(253,255,255,0.20) 32px,rgba(253,255,255,0.20) 100%);background-repeat:no-repeat,no-repeat;background-position:right 10.5px center,0 0;background-size:11px 7px,100% 100%;background-color:transparent}
+.f select option{background:#171B2D;color:#FDFFFF}
+.f input::placeholder{color:#B4B8C8}
+.f input:focus,.f select:focus{outline:none;border-color:#1DFB9D}
 .stack{display:flex;flex-direction:column;gap:11px}
 
 /* packages */
 .parcels{display:flex;flex-direction:column;gap:12px}
-.parcel{border:1px solid var(--line);padding:14px;background:#fafbfc;position:relative}
-.parcel .plabel{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--brand);margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.parcel .plabel .badge{background:var(--moov-navy);color:var(--moov-green);padding:2px 8px;font-size:10px}
+.parcel{border:1px solid rgba(29,251,157,0.35);border-radius:16px;padding:14px 16px;background:rgba(255,255,255,0.04);position:relative}
+.parcel .plabel{font-size:12.5px;font-weight:700;color:#FDFFFF;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.parcel .plabel .badge{background:rgba(29,251,157,0.16);border:1px solid #1DFB9D;border-radius:9999px;color:#1DFB9D;padding:2px 10px;font-size:11px}
 .pgrid{display:grid;grid-template-columns:120px 120px 1fr 1fr 1fr;gap:11px;align-items:end}
 .pgrid .f{margin-top:0}
 @media(max-width:640px){.pgrid{grid-template-columns:1fr 1fr}}
-.dupParcel{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--brand);padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer}
-.dupParcel:hover{background:rgba(29,251,157,.12);border-color:var(--moov-green-hover)}
+.dupParcel{margin-left:auto;border:1px solid rgba(29,251,157,0.45);border-radius:9999px;background:#171B2D;color:#FDFFFF;padding:4px 11px;font-size:11.5px;font-weight:600;cursor:pointer}
+.dupParcel:hover{background:rgba(29,251,157,.16);color:#1DFB9D}
 .parcel-top-actions{position:absolute;top:10px;right:10px;display:flex;gap:6px;align-items:center}
-.rmParcel{border:1px solid var(--line);background:#fff;color:var(--moov-red);width:28px;height:28px;cursor:pointer;font-size:16px;line-height:1}
-.rmParcel:hover{background:rgba(205,29,105,.08);border-color:var(--moov-red)}
+.rmParcel{border:1px solid #D91C73;border-radius:50%;background:rgba(217,28,115,0.14);color:#D91C73;width:28px;height:28px;cursor:pointer;font-size:15px;line-height:1}
 .parcel-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
-.addParcel{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--moov-slate);background:#fff;color:var(--brand);padding:10px 14px;font-weight:800;font-size:13.5px;cursor:pointer}
-.addParcel:hover{background:rgba(29,251,157,.1);border-color:var(--moov-green-hover)}
-.psummary{margin-top:12px;font-size:13px;color:var(--moov-slate);font-weight:700}
-.psummary b{color:var(--brand)}
+.addParcel{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1px solid #1DFB9D;border-radius:9999px;background:#171B2D;color:#FDFFFF;padding:8px 16px;font-weight:600;font-size:12.5px;cursor:pointer}
+.addParcel:hover{background:rgba(29,251,157,.15);color:#1DFB9D}
+.psummary{margin-top:12px;font-size:13px;color:#DDE2FF;font-weight:600}
+.psummary b{color:#1DFB9D}
 
 .actions{display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;border:0;padding:12px 22px;font-weight:800;cursor:pointer;font-size:14px}
-.btn.primary{background:var(--moov-green);color:var(--moov-navy)}
-.btn.primary:hover{background:var(--moov-green-hover);color:#fff}
-.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--brand)}
-.hint{font-size:12.5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:9999px;padding:10px 24px;font-family:inherit;font-weight:700;cursor:pointer;font-size:13.5px}
+.btn.primary{background:#1DFB9D;color:#171B2D}
+.btn.ghost{background:#171B2D;border:1px solid #1DFB9D;color:#FDFFFF}
+.hint{font-size:12.5px;color:#9FA2B4}
 
 /* results */
 #results{display:none;margin-top:20px}
@@ -137,7 +136,7 @@ body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Ro
 <body>
 <div class="hero"><div class="inner">
   <div class="top">
-    <div class="brandlogo"><img src="/images/moov-logo.svg" alt="MOOV Parcel" style="height:26px;width:auto;display:block"/></div>
+    <div class="brandlogo"><img src="/images/figma/moov-parcel-logo.svg" alt="Moov Parcel" width="70" height="70"/></div>
     <div class="modetoggle" id="modeToggle">
       <button type="button" data-mode="import" class="active">Import</button>
       <button type="button" data-mode="export">Export</button>
