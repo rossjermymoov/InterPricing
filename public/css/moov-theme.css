@@ -1097,7 +1097,7 @@ body.mp-shell-body {
 }
 .mp-nt-stage-area {
   position: relative;
-  padding: 46px 18px 8px;
+  padding: 8px 18px 8px;
 }
 .mp-nt-icons-row {
   display: grid;
@@ -1135,20 +1135,7 @@ body.mp-shell-body {
   transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mp-nt-ninja-runner {
-  position: absolute;
-  top: -40px;
-  transform: translateX(-50%);
-  width: 40px;
-  height: 44px;
-  z-index: 5;
-  pointer-events: none;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
-  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: mpNinjaBob 2.2s ease-in-out infinite;
-}
-@keyframes mpNinjaBob {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(-3px); }
+  display: none !important;
 }
 .mp-nt-nodes-row {
   display: grid;

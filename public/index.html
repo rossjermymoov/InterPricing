@@ -1733,7 +1733,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
   border: 1px solid var(--mv-hairline-2);
 }
 </style>
-<link rel="stylesheet" href="/css/moov-theme.css?v=9"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=10"/>
 </head>
 <body class="mp-shell-body">
 <div class="mv-app mp-shell">
@@ -3091,7 +3091,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <div class="mp-step-kicker"><span class="mp-step-num">1</span><span>Customer &amp; Contact Details</span></div>
             <div class="ds-field-wrap">
               <label class="ds-label">Customer / Company Name *</label>
-              <input id="custName" type="text" class="ds-input" placeholder="e.g. Buffalo Systems, Xplore Brands, Bessette"/>
+              <input id="custName" type="text" class="ds-input" placeholder="e.g. Buffalo Systems, Bessette"/>
             </div>
             <div class="ds-field-wrap" style="margin-top:12px">
               <label class="ds-label">Contact Person</label>
@@ -3683,22 +3683,12 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 
             <div class="ds-field-wrap" style="margin-bottom:14px">
               <label class="ds-label" style="margin-bottom:8px">Customer Account</label>
-              <div class="mp-selector-cards" id="retAccountCards" style="margin-bottom:10px">
+              <div class="mp-selector-cards" id="retAccountCards" style="grid-template-columns:1fr 1fr;margin-bottom:10px">
                 <div class="mp-sel-card active" data-acct="buffalo">
                   <div class="mp-sel-card-title">
                     <span>Buffalo Systems</span>
                   </div>
                   <div class="mp-sel-card-sub">Sheffield · S8 0XQ</div>
-                  <div style="display:flex;gap:5px;margin-top:2px">
-                    <span class="mp-courier-logo-pill"><img src="/images/logos/dpd.svg" alt="DPD"/></span>
-                    <span class="mp-courier-logo-pill"><img src="/images/logos/yodel.svg" alt="Yodel"/></span>
-                  </div>
-                </div>
-                <div class="mp-sel-card" data-acct="xplore">
-                  <div class="mp-sel-card-title">
-                    <span>Xplore Brands</span>
-                  </div>
-                  <div class="mp-sel-card-sub">Loughborough · LE12 7RA</div>
                   <div style="display:flex;gap:5px;margin-top:2px">
                     <span class="mp-courier-logo-pill"><img src="/images/logos/dpd.svg" alt="DPD"/></span>
                     <span class="mp-courier-logo-pill"><img src="/images/logos/yodel.svg" alt="Yodel"/></span>
@@ -3717,7 +3707,6 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               </div>
               <select id="retCustomerSelect" class="ds-select">
                 <option value="buffalo">Buffalo Systems (Buffalo Systems Ltd S8 0XQ)</option>
-                <option value="xplore">Xplore Brands (Xplore Brands LE12 7RA)</option>
                 <option value="bessette">Bessette (Bessette LTD W4 4PH)</option>
               </select>
             </div>
@@ -3851,7 +3840,6 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <select id="retHistoryFilterCustomer" class="ds-select" style="width:175px">
               <option value="all">All Accounts</option>
               <option value="buffalo">Buffalo Systems</option>
-              <option value="xplore">Xplore Brands</option>
               <option value="bessette">Bessette</option>
             </select>
             <input id="retHistorySearch" type="text" class="ds-input" placeholder="Search tracking, sender, postcode..." style="width:240px"/>
@@ -6561,7 +6549,7 @@ async function openCollection() {
 }
 
 // ==========================================
-// RETURN LABELS GENERATOR (Buffalo, Xplore, Bessette)
+// RETURN LABELS GENERATOR (Buffalo, Bessette)
 // ==========================================
 let returnsConfigData = null;
 let currentReturnsPayload = null;
@@ -6651,9 +6639,9 @@ function updateReturnsCustomerView() {
   const custId = $('retCustomerSelect') ? $('retCustomerSelect').value : 'buffalo';
   const cust = returnsConfigData?.customers?.find(c => c.id === custId);
 
-  // Set default service
-  if (cust && cust.default_service && $('retServiceSelect')) {
-    $('retServiceSelect').value = cust.default_service;
+  // Set default service (DPD by default for both Buffalo & Bessette)
+  if ($('retServiceSelect')) {
+    $('retServiceSelect').value = (cust && cust.default_service) || 'DPD';
     $('retServiceSelect').dispatchEvent(new Event('change', { bubbles: true }));
   }
   syncReturnsSelectorCards();
@@ -7004,9 +6992,9 @@ function renderReturnsHistoryTable(list) {
     const dateStr = b.created_at ? new Date(b.created_at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
     const custBadge = b.customer_id === 'buffalo'
       ? `<span class="mp-tag mp-tag-teal">Buffalo Systems</span>`
-      : b.customer_id === 'xplore'
-      ? `<span class="mp-tag mp-tag-emerald">Xplore Brands</span>`
-      : `<span class="mp-tag mp-tag-purple">Bessette</span>`;
+      : b.customer_id === 'bessette'
+      ? `<span class="mp-tag mp-tag-purple">Bessette</span>`
+      : `<span class="mp-tag">${retEscapeHtml(b.customer_name || b.customer_id || 'Account')}</span>`;
 
     const isDpdRet = String(b.service_code).toUpperCase().includes('DPD');
     const courierBadge = isDpdRet
@@ -7272,23 +7260,6 @@ const STAGES = [
   { name: 'Delivered', desc: 'Signed', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' },
 ];
 
-const renderAdmNinjaSvg = () => `<svg viewBox="0 0 44 48" width="40" height="44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <ellipse cx="22" cy="44.5" rx="11" ry="2.5" fill="rgba(29,251,157,0.32)"/>
-  <path d="M9 14.5C6.5 13 3.5 14 2 16.5C4.8 16.8 7 16.2 9.2 17" stroke="#1DFB9D" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M8.5 17.5C5.8 17.2 3.8 18.8 2.8 21C5.4 20.6 7.3 19.6 9.2 19.4" stroke="#1DFB9D" stroke-width="2" stroke-linecap="round"/>
-  <path d="M16 30L13 39.5" stroke="#171B2D" stroke-width="4.6" stroke-linecap="round"/>
-  <path d="M16 30L13 39.5" stroke="#FDFFFF" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M27 30L31 38.5" stroke="#171B2D" stroke-width="4.6" stroke-linecap="round"/>
-  <path d="M27 30L31 38.5" stroke="#FDFFFF" stroke-width="2.2" stroke-linecap="round"/>
-  <rect x="14" y="21" width="16" height="11.5" rx="5.5" fill="#232942" stroke="#1DFB9D" stroke-width="1.6"/>
-  <path d="M15 26.5H29" stroke="#1DFB9D" stroke-width="1.8"/>
-  <circle cx="22" cy="14" r="10.5" fill="#232942" stroke="#1DFB9D" stroke-width="1.8"/>
-  <path d="M11.8 11.8H32.2" stroke="#1DFB9D" stroke-width="2.6" stroke-linecap="round"/>
-  <rect x="14.5" y="12.5" width="15" height="5.6" rx="2.8" fill="#0F1322"/>
-  <circle cx="19" cy="15.3" r="1.5" fill="#1DFB9D"/>
-  <circle cx="25.5" cy="15.3" r="1.5" fill="#1DFB9D"/>
-</svg>`;
-
 const renderAdmStages = (stageIdx, stageInfo) => {
   const effStage = Math.max(1, Math.min(7, Number(stageIdx) || 1));
   const pPct = Math.min(100, Math.round(((effStage - 1) / 6) * 100));
@@ -7304,7 +7275,6 @@ const renderAdmStages = (stageIdx, stageInfo) => {
     '</div>' +
     '<div class="mp-nt-bar-outer">' +
       '<div class="mp-nt-bar-fill" style="width:' + fillWidth + '"></div>' +
-      '<div class="mp-nt-ninja-runner" style="left:' + pPct + '%">' + renderAdmNinjaSvg() + '</div>' +
     '</div>' +
     '<div class="mp-nt-nodes-row">' +
       STAGES.map((st, i) => {
