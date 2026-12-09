@@ -794,6 +794,32 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
   white-space: nowrap;
   margin-top: 16px;
 }
+.calc-parcel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.calc-parcel-dup {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: var(--moov-navy);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: all .12s ease;
+}
+.calc-parcel-dup:hover {
+  background: rgba(29, 251, 157, 0.16);
+  border-color: var(--moov-green-hover);
+}
 .calc-parcel-rm {
   height: 36px;
   width: 34px;
@@ -2859,7 +2885,10 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               <span>📦 Parcels</span>
               <span class="calc-parcels-summary" id="calcParcelSummary">1 parcel · 5.0 kg actual</span>
             </div>
-            <button type="button" class="btn-add-parcel" id="btnAddCalcParcel">＋ Add another parcel</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn-add-parcel" id="btnCopyLastCalcParcel" title="Add another box with the same dimensions as the last one">⧉ Copy last box</button>
+              <button type="button" class="btn-add-parcel" id="btnAddCalcParcel">＋ Add another parcel</button>
+            </div>
           </div>
           <div class="calc-parcels-list" id="calcParcelsList">
             <div class="calc-parcel-row" data-pidx="0">
@@ -2884,7 +2913,10 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 <label class="ds-label">Height (cm)</label>
                 <input id="H" type="number" min="0" step="1" placeholder="H" class="ds-input num cp-h"/>
               </div>
-              <div style="width:34px"></div>
+              <div class="calc-parcel-actions">
+                <button type="button" class="calc-parcel-dup" title="Copy this box's dimensions">⧉ Copy</button>
+                <span style="width:34px;display:inline-block"></span>
+              </div>
             </div>
           </div>
         </div>
@@ -3949,9 +3981,11 @@ function renumberCalcParcels(){
   });
 }
 
-function addCalcParcel(){
+function addCalcParcel(opts){
   const list = $('calcParcelsList');
   if (!list) return;
+  const copyFrom = (opts && opts.copyFrom) || null;
+  const insertAfter = (opts && opts.insertAfter) || null;
   const idx = calcParcelSeq++;
   const wrap = document.createElement('div');
   wrap.className = 'calc-parcel-row';
@@ -3963,9 +3997,25 @@ function addCalcParcel(){
     '<div class="ds-field-wrap"><label class="ds-label">Length (cm)</label><input type="number" min="0" step="1" placeholder="L" class="ds-input num cp-l"/></div>' +
     '<div class="ds-field-wrap"><label class="ds-label">Width (cm)</label><input type="number" min="0" step="1" placeholder="W" class="ds-input num cp-w"/></div>' +
     '<div class="ds-field-wrap"><label class="ds-label">Height (cm)</label><input type="number" min="0" step="1" placeholder="H" class="ds-input num cp-h"/></div>' +
-    '<button type="button" class="calc-parcel-rm" title="Remove parcel">×</button>';
-  list.appendChild(wrap);
+    '<div class="calc-parcel-actions">' +
+      '<button type="button" class="calc-parcel-dup" title="Copy this box\'s dimensions">⧉ Copy</button>' +
+      '<button type="button" class="calc-parcel-rm" title="Remove parcel">×</button>' +
+    '</div>';
+  if (copyFrom) {
+    ['.cp-wt', '.cp-l', '.cp-w', '.cp-h'].forEach(sel => {
+      const src = copyFrom.querySelector(sel);
+      const dst = wrap.querySelector(sel);
+      if (src && dst) dst.value = src.value;
+    });
+  }
+  if (insertAfter && insertAfter.parentNode === list) {
+    insertAfter.after(wrap);
+  } else {
+    list.appendChild(wrap);
+  }
   wrap.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calc));
+  const dup = wrap.querySelector('.calc-parcel-dup');
+  if (dup) dup.addEventListener('click', () => addCalcParcel({ copyFrom: wrap, insertAfter: wrap, focusWeight: true }));
   const rm = wrap.querySelector('.calc-parcel-rm');
   if (rm) rm.addEventListener('click', () => {
     wrap.remove();
@@ -3974,6 +4024,15 @@ function addCalcParcel(){
   });
   renumberCalcParcels();
   calc();
+  if (opts && opts.focusWeight) {
+    const wtInp = wrap.querySelector('.cp-wt');
+    if (wtInp) { wtInp.focus(); wtInp.select(); }
+  }
+}
+function copyLastCalcParcel(){
+  const rows = [...document.querySelectorAll('#calcParcelsList .calc-parcel-row')];
+  const last = rows[rows.length - 1] || null;
+  addCalcParcel({ copyFrom: last, focusWeight: true });
 }
 
 function getCalcParcels(divisor = 5000){
@@ -4881,7 +4940,15 @@ function bootCalc(){
     cList.forEach(c=>csel.appendChild(new Option(c,c)));
     csel.value=cList.includes('USA')?'USA':cList[0];
     ['country','postcode','qty','wt','L','W','H','goodsValue','SK','metric'].forEach(id=>{if($(id))$(id).addEventListener('input',calc);});
-    if ($('btnAddCalcParcel')) $('btnAddCalcParcel').addEventListener('click', addCalcParcel);
+    if ($('btnAddCalcParcel')) $('btnAddCalcParcel').addEventListener('click', () => addCalcParcel());
+    if ($('btnCopyLastCalcParcel')) $('btnCopyLastCalcParcel').addEventListener('click', copyLastCalcParcel);
+    const firstDup = document.querySelector('#calcParcelsList .calc-parcel-row .calc-parcel-dup');
+    if (firstDup) {
+      firstDup.addEventListener('click', () => {
+        const row = firstDup.closest('.calc-parcel-row');
+        if (row) addCalcParcel({ copyFrom: row, insertAfter: row, focusWeight: true });
+      });
+    }
     $('country').addEventListener('change', () => {
       if ($('postcode')) {
         $('postcode').placeholder = ($('country').value === 'United Kingdom') ? 'e.g. SW1A 1AA' : 'e.g. 90210';

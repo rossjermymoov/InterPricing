@@ -1,0 +1,748 @@
+/* ============================================================================
+   MOOV PARCEL UNIFIED DESIGN SYSTEM (moov-theme.css)
+   - Slim dark icon rail (#121723) + official MOOV Parcel mint SVG branding
+   - Personalized top greeting bar (#0f131d) + live London clock + pill search
+   - Cosmic night-sky workspace backdrop (subtle starfield + rose-to-mint orb)
+   - Stadium-pill button grammar (mint solid CTAs + dark mint-outlined pills)
+   - Mint-framed (#1DFB9D) crisp white cards & #0f131f dark-headed tables
+   ============================================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+:root {
+  --moov-green:          #1DFB9D;
+  --moov-green-bright:   #18e68e;
+  --moov-green-hover:    #059669;
+  --moov-green-deep:     #047857;
+  --moov-navy:           #121723;
+  --moov-navy-deep:      #0f131f;
+  --moov-cosmos-bg:      #171d2b;
+  --moov-berry:          #be185d;
+  --moov-berry-bright:   #d91c73;
+  --moov-indigo:         #4f46e5;
+  --moov-border-light:   #e2e8f0;
+  --moov-text-dark:      #0f172a;
+  --moov-text-muted:     #64748b;
+  --font-family:         'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body.mp-shell-body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family);
+  background-color: #121723;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== APP SHELL: SLIM LEFT ICON RAIL + RIGHT COSMIC WORKSPACE ===== */
+.mp-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #121723;
+}
+
+.mp-rail,
+.mv-rail.mp-rail-styled {
+  width: 98px !important;
+  flex: 0 0 98px !important;
+  background: #121723 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0 14px !important;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 60;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.mp-rail::-webkit-scrollbar,
+.mv-rail.mp-rail-styled::-webkit-scrollbar {
+  display: none;
+}
+
+.mp-rail-logo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px 16px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  text-decoration: none;
+}
+.mp-rail-logo img {
+  width: 68px;
+  height: auto;
+  display: block;
+}
+
+/* Stacked Icon + Label Rail Buttons (Works for both #viewTabs button and .mv-rail-item) */
+.mp-rail-nav,
+.mp-rail .tabs {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100%;
+  gap: 2px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+.mp-rail-nav button,
+.mp-rail .tabs button,
+.mv-rail.mp-rail-styled .mv-rail-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 11px 6px !important;
+  border: 0 !important;
+  border-left: 3px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #94a3b8 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  box-shadow: none !important;
+}
+
+.mp-rail-nav button svg,
+.mp-rail .tabs button svg,
+.mv-rail.mp-rail-styled .mv-rail-item svg {
+  width: 21px;
+  height: 21px;
+  color: #1DFB9D;
+  stroke: #1DFB9D;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.mp-rail-nav button:hover,
+.mp-rail .tabs button:hover,
+.mv-rail.mp-rail-styled .mv-rail-item:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #ffffff !important;
+}
+.mp-rail-nav button:hover svg,
+.mp-rail .tabs button:hover svg,
+.mv-rail.mp-rail-styled .mv-rail-item:hover svg {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 0 6px rgba(29, 251, 157, 0.45));
+}
+
+.mp-rail-nav button.active,
+.mp-rail .tabs button.active,
+.mv-rail.mp-rail-styled .mv-rail-item.active {
+  background: #1d2536 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border-left-color: #1DFB9D !important;
+}
+
+.mv-rail.mp-rail-styled .mv-rail-group-label {
+  display: none;
+}
+.mv-rail.mp-rail-styled .mv-rail-group + .mv-rail-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.mv-rail.mp-rail-styled .mv-rail-scroll {
+  width: 100%;
+  padding: 4px 0;
+}
+
+/* ===== RIGHT COSMIC WORKSPACE & NIGHT-SKY ARTWORK ===== */
+.mp-workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+  background-color: #181e2c;
+  background-image:
+    radial-gradient(1.5px 1.5px at 7% 14%, rgba(255, 255, 255, 0.42) 50%, transparent 100%),
+    radial-gradient(1px 1px at 19% 6%, rgba(255, 255, 255, 0.32) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 33% 19%, rgba(29, 251, 157, 0.4) 50%, transparent 100%),
+    radial-gradient(1px 1px at 49% 9%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 64% 21%, rgba(255, 255, 255, 0.28) 50%, transparent 100%),
+    radial-gradient(1px 1px at 81% 11%, rgba(255, 255, 255, 0.38) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 92% 26%, rgba(29, 251, 157, 0.32) 50%, transparent 100%),
+    linear-gradient(180deg, #131824 0%, #1a2232 45%, #161c2a 100%);
+}
+
+/* Signature Glowing Rose-to-Mint Planet Orb */
+.mp-workspace::before {
+  content: '';
+  position: absolute;
+  top: 56px;
+  right: 8%;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(190, 90, 134, 0.46) 0%, rgba(72, 184, 128, 0.58) 56%, rgba(29, 251, 157, 0.68) 100%);
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Subtle Cityscape Footer Silhouette */
+.mp-cityscape-footer {
+  margin-top: auto;
+  position: relative;
+  z-index: 1;
+  height: 24px;
+  width: 100%;
+  opacity: 0.5;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(29,251,157,0.12) 0%, rgba(190,24,93,0.16) 50%, rgba(14,165,233,0.12) 100%);
+  display: flex;
+  align-items: flex-end;
+}
+.mp-cityscape-footer::after {
+  content: '';
+  width: 100%;
+  height: 14px;
+  background: repeating-linear-gradient(
+    90deg,
+    #0c101a 0px,
+    #0c101a 22px,
+    transparent 22px,
+    transparent 30px,
+    #0c101a 30px,
+    #0c101a 56px,
+    transparent 56px,
+    transparent 68px,
+    #0c101a 68px,
+    #0c101a 86px,
+    transparent 86px,
+    transparent 96px
+  );
+}
+
+/* ===== TOP PERSONALIZED GREETING HEADER BAR ===== */
+.mp-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(15, 19, 30, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: #ffffff;
+}
+
+.mp-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.mp-greeting-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.2;
+}
+
+.mp-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  color: #93c5fd;
+}
+
+.mp-greeting-date {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.mp-clock-box {
+  padding-left: 18px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: right;
+  line-height: 1.25;
+}
+.mp-clock-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.mp-clock-tz {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.mp-search-pill {
+  flex: 1 1 240px;
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #252b39;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  padding: 7px 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.mp-search-pill:focus-within {
+  border-color: #1DFB9D;
+  box-shadow: 0 0 0 2px rgba(29, 251, 157, 0.2);
+}
+.mp-search-pill svg {
+  width: 15px;
+  height: 15px;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+.mp-search-pill input {
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-family: inherit;
+  width: 100%;
+}
+.mp-search-pill input::placeholder {
+  color: #94a3b8;
+}
+
+.mp-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mp-org-label {
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f8fafc;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== UNIFIED MOOV PARCEL STADIUM PILL BUTTON GRAMMAR ===== */
+/* 1. Vibrant Mint Solid Pill CTA (e.g. "Get a Quote", "Book Now", Primary Submit) */
+.mp-pill-mint,
+.ds-btn-primary,
+.btn-moov-action.primary,
+button.print,
+.qcard.win .pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 9999px !important;
+  background: linear-gradient(135deg, #1DFB9D 0%, #10d482 100%) !important;
+  color: #0d131f !important;
+  border: 1.5px solid #1DFB9D !important;
+  font-family: var(--font-family);
+  font-weight: 700 !important;
+  font-size: 12.5px;
+  padding: 8px 18px;
+  cursor: pointer;
+  text-decoration: none !important;
+  box-shadow: 0 3px 12px rgba(29, 251, 157, 0.22);
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+.mp-pill-mint:hover,
+.ds-btn-primary:hover,
+.btn-moov-action.primary:hover,
+button.print:hover,
+.qcard.win .pick:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(29, 251, 157, 0.34);
+  color: #0d131f !important;
+}
+
+/* 2. Dark Stadium Pill with Glowing Mint Outline (For Dark Hero Headers / Filters) */
+.mp-pill-dark-mint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 9999px !important;
+  background: #101521 !important;
+  color: #ffffff !important;
+  border: 1.25px solid #1DFB9D !important;
+  font-family: var(--font-family);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 7px 16px;
+  cursor: pointer;
+  text-decoration: none !important;
+  transition: all 0.15s ease;
+}
+.mp-pill-dark-mint:hover {
+  background: rgba(29, 251, 157, 0.15) !important;
+  box-shadow: 0 0 12px rgba(29, 251, 157, 0.25);
+  color: #ffffff !important;
+}
+
+/* 3. Clean Secondary Outline Pill (Inside White Cards & Modals) */
+.ds-btn-secondary,
+.btn-moov-action.secondary,
+.btn-moov-refresh,
+.btn-micro-pill,
+.btn-rc-add-parcel,
+.btn-add-parcel,
+.addP,
+.drop-map-btn,
+.rawcopy,
+.btn.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9999px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1.25px solid #cbd5e1 !important;
+  font-family: var(--font-family);
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.ds-btn-secondary:hover,
+.btn-moov-action.secondary:hover,
+.btn-moov-refresh:hover,
+.btn-micro-pill:hover,
+.btn-rc-add-parcel:hover,
+.btn-add-parcel:hover,
+.addP:hover,
+.drop-map-btn:hover,
+.rawcopy:hover,
+.btn.ghost:hover {
+  border-color: #059669 !important;
+  background: #ecfdf5 !important;
+  color: #065f46 !important;
+}
+
+/* 4. Berry / Rose Danger Pill */
+.ds-btn-danger,
+.btn-moov-action.danger {
+  border-radius: 9999px !important;
+  background: #fff1f2 !important;
+  color: #be123c !important;
+  border: 1.25px solid #fda4af !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+.ds-btn-danger:hover,
+.btn-moov-action.danger:hover {
+  background: #ffe4e6 !important;
+  border-color: #e11d48 !important;
+  color: #9f1239 !important;
+}
+
+/* Preset & Filter Chips -> Stadium Pills */
+.ds-chip {
+  border-radius: 9999px !important;
+  padding: 5px 13px !important;
+  font-weight: 600 !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #475569 !important;
+  transition: all 0.14s ease;
+}
+.ds-chip:hover {
+  border-color: #059669 !important;
+  color: #0f172a !important;
+}
+.ds-chip.active {
+  background: #0f131f !important;
+  border-color: #1DFB9D !important;
+  color: #1DFB9D !important;
+  font-weight: 700 !important;
+}
+
+/* ===== PAGE HEADERS ON COSMIC DARK BACKDROP ===== */
+.mp-workspace .ds-pagehead {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+}
+.mp-workspace .ds-kicker {
+  color: #1DFB9D !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.12em !important;
+}
+.mp-workspace .ds-h1 {
+  color: #1DFB9D !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+.mp-workspace .ds-pagehead > .ds-blurb,
+.mp-workspace .ds-pagehead div > .ds-blurb {
+  color: #cbd5e1 !important;
+  font-size: 13.5px !important;
+}
+
+/* ===== MINT-FRAMED CRISP WHITE CARDS & TABLES ===== */
+.mp-workspace .calc-card,
+.mp-workspace .ds-section,
+.mp-workspace .imp .panel,
+.mp-workspace .ds-figures {
+  position: relative;
+  z-index: 2;
+  background: #ffffff !important;
+  border: 1.5px solid rgba(29, 251, 157, 0.72) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(29, 251, 157, 0.08) !important;
+}
+
+/* Calm Sentence-Case Section Titles & Form Labels inside White Cards */
+.calc-head h2,
+.ds-section-title {
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+}
+
+.f label,
+.ds-label,
+.sd-label {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+}
+
+.f input,
+.f select,
+.ds-input,
+.ds-select,
+.ds-textarea,
+.sd-input,
+.sd-select {
+  border-radius: 8px !important;
+  border: 1px solid #cbd5e1 !important;
+  background-color: #ffffff;
+  color: #0f172a;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.f input:focus,
+.f select:focus,
+.ds-input:focus,
+.ds-select:focus,
+.ds-textarea:focus,
+.sd-input:focus,
+.sd-select:focus {
+  border-color: #059669 !important;
+  box-shadow: 0 0 0 3px rgba(29, 251, 157, 0.28) !important;
+  outline: none !important;
+}
+
+/* Dark Midnight Table Headers (#0f131f) + Crisp White Body (Matching Orders Screenshot) */
+.ds-table-wrap {
+  border: 1.5px solid #1DFB9D !important;
+  border-radius: 12px !important;
+  overflow-x: auto;
+  background: #ffffff;
+}
+.ds-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ds-table thead th,
+.return-items-table thead th {
+  background: #0f131f !important;
+  color: #ffffff !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  padding: 12px 14px !important;
+  border-bottom: 1px solid #1e293b !important;
+}
+.ds-table tbody td {
+  padding: 12px 14px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  color: #0f172a;
+  font-size: 13px;
+}
+.ds-table tbody tr:hover td {
+  background: #f8fafc !important;
+}
+
+/* Metric Chips & Same-Day Vehicle Cards -> Rounded, Clean, Modern */
+.meta-chips {
+  border-radius: 12px !important;
+  overflow: hidden;
+  border: 1px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+}
+.sd-van-card,
+.sd-stop-card,
+.sd-quote-panel,
+.drop-panel-inner,
+.drop,
+.dimcallout {
+  border-radius: 12px !important;
+}
+
+/* Official Vector Carrier Logo Sizing */
+.mp-carrier-logo {
+  height: 22px;
+  width: auto;
+  max-width: 68px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Berry & Mint Count Circles (From Orders Screenshot) */
+.mp-count-berry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  background: #be185d;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+.mp-count-mint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  background: #1DFB9D;
+  color: #0f131f;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Modals: Polished Rounded-2xl Cards with Dark Moov Header */
+.ds-modal,
+.modalCard {
+  border-radius: 16px !important;
+  overflow: hidden;
+  border: 1.5px solid rgba(29, 251, 157, 0.45) !important;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45) !important;
+}
+.ds-modal-head {
+  background: #0f131f !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 18px 24px !important;
+}
+.ds-modal-head h2 {
+  color: #ffffff !important;
+}
+.ds-modal-head .ds-kicker {
+  color: #1DFB9D !important;
+}
+.ds-modal-head .ds-blurb {
+  color: #94a3b8 !important;
+}
+
+/* Responsive Mobile Rail Collapse */
+@media (max-width: 900px) {
+  .mp-shell,
+  .mv-app {
+    flex-direction: column !important;
+  }
+  .mp-rail,
+  .mv-rail.mp-rail-styled {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    position: sticky;
+    top: 0;
+    flex-direction: row !important;
+    justify-content: space-between;
+    padding: 8px 12px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    overflow-x: auto;
+  }
+  .mp-rail-logo {
+    width: auto;
+    padding: 0 12px 0 4px;
+    margin-bottom: 0;
+    border-bottom: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .mp-rail-nav,
+  .mp-rail .tabs,
+  .mv-rail.mp-rail-styled .mv-rail-scroll,
+  .mv-rail.mp-rail-styled .mv-rail-group {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    width: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    gap: 4px !important;
+  }
+  .mp-rail-nav button,
+  .mp-rail .tabs button,
+  .mv-rail.mp-rail-styled .mv-rail-item {
+    width: auto !important;
+    padding: 6px 10px !important;
+    border-left: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 8px !important;
+    white-space: nowrap;
+  }
+  .mp-rail-nav button.active,
+  .mp-rail .tabs button.active,
+  .mv-rail.mp-rail-styled .mv-rail-item.active {
+    border-bottom-color: #1DFB9D !important;
+  }
+}
