@@ -1733,7 +1733,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
   border: 1px solid var(--mv-hairline-2);
 }
 </style>
-<link rel="stylesheet" href="/css/moov-theme.css?v=10"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=12"/>
 </head>
 <body class="mp-shell-body">
 <div class="mv-app mp-shell">
@@ -1767,11 +1767,11 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           <span>Same-Day</span>
         </div>
         <div class="mv-rail-item" id="navCollection">
-          <img src="/images/figma/icon-packing.svg" alt="" class="mp-figma-nav-icon" width="24" height="18"/>
+          <img src="/images/figma/icon-collections.svg" alt="" class="mp-figma-nav-icon" width="24" height="18"/>
           <span>Collections</span>
         </div>
         <div class="mv-rail-item" id="navQuotes">
-          <img src="/images/figma/icon-batch.svg" alt="" class="mp-figma-nav-icon" width="22" height="22"/>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14a1 1 0 0 1 1 1v17l-2.5-1.8L15 21l-3-1.8L9 21l-2.5-1.8L4 21V4a1 1 0 0 1 1-1z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12.5" y2="16"/></svg>
           <span>Quote Log</span>
         </div>
       </div>
@@ -2078,7 +2078,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <h2 style="margin:4px 0 0;font-size:20px">Create Customer Rate Card (.xlsx)</h2>
             <p class="ds-blurb" style="font-size:12.5px;margin-top:4px">Generate a complete multi-tab Excel tariff with 0.5kg weight bands, zone matrices, surcharges schedule, and country zone guide.</p>
           </div>
-          <button type="button" onclick="closeCreateRateCardModal()" style="font-size:22px;background:none;border:none;cursor:pointer;color:var(--mv-ink-55);line-height:1">&times;</button>
+          <button type="button" onclick="closeCreateRateCardModal()" class="mp-circle-icon-btn" style="flex-shrink:0;font-size:18px" title="Close">&times;</button>
         </div>
         <div class="ds-modal-body">
           <!-- 1. Customer Selection / Mode -->
@@ -2187,7 +2187,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <h2 style="margin:4px 0 0;font-size:20px" id="verModalTitle">Verify Shipment &amp; Actual Billed Charges</h2>
             <p class="ds-blurb" style="font-size:12px;margin-top:4px" id="verModalSub">Recalculate customer pricing using actual courier billed weights, dimensions &amp; accessorials.</p>
           </div>
-          <button type="button" onclick="closeVerifyShipmentModal()" style="font-size:22px;background:none;border:none;cursor:pointer;color:var(--mv-ink-55);line-height:1">&times;</button>
+          <button type="button" onclick="closeVerifyShipmentModal()" class="mp-circle-icon-btn" style="flex-shrink:0;font-size:18px" title="Close">&times;</button>
         </div>
         <div class="ds-modal-body" style="display:flex;flex-direction:column;gap:16px;max-height:70vh;overflow-y:auto">
           <input type="hidden" id="verShipmentId"/>
@@ -2443,7 +2443,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <h2 style="margin:4px 0 0;font-size:20px" id="vfModalTitle">Dictate or Paste Customer Details</h2>
             <p class="ds-blurb" style="font-size:12px;margin-top:4px">Speak naturally or paste raw contact text. The system automatically populates the form.</p>
           </div>
-          <button type="button" id="vfModalClose" style="font-size:22px;background:none;border:none;cursor:pointer;color:var(--mv-ink-55);line-height:1">&times;</button>
+          <button type="button" id="vfModalClose" class="mp-circle-icon-btn" style="flex-shrink:0;font-size:18px" title="Close">&times;</button>
         </div>
         <div class="ds-modal-body" style="display:flex;flex-direction:column;gap:16px">
           <!-- Voice Recorder Section -->
@@ -2519,7 +2519,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <h2 style="margin:4px 0 0;font-size:20px" id="sdTrackTitle">Job Tracking</h2>
             <p class="ds-blurb" style="font-size:12px;margin-top:4px">Real-time GPS telemetry and electronic proof of delivery.</p>
           </div>
-          <button type="button" id="sdTrackCloseBtn" style="font-size:22px;background:none;border:none;cursor:pointer;color:var(--mv-ink-55);line-height:1">&times;</button>
+          <button type="button" id="sdTrackCloseBtn" class="mp-circle-icon-btn" style="flex-shrink:0;font-size:18px" title="Close">&times;</button>
         </div>
         <div class="ds-modal-body" style="display:flex;flex-direction:column;gap:14px">
           <div id="sdMapContainer"></div>
@@ -2542,7 +2542,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <h2 style="margin:4px 0 0;font-size:20px">Add Team Member</h2>
             <p class="ds-blurb" style="font-size:12px;margin-top:4px">Create a new login for a colleague to access Moov Parcel.</p>
           </div>
-          <button type="button" id="addUserModalClose" style="font-size:22px;background:none;border:none;cursor:pointer;color:var(--mv-ink-55);line-height:1">&times;</button>
+          <button type="button" id="addUserModalClose" class="mp-circle-icon-btn" style="flex-shrink:0;font-size:18px" title="Close">&times;</button>
         </div>
         <div class="ds-modal-body" style="display:flex;flex-direction:column;gap:14px">
           <div class="ds-field-wrap">
@@ -2563,9 +2563,9 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           <div class="ds-field-wrap">
             <label class="ds-label" for="addUserPass">Initial Password</label>
             <input id="addUserPass" type="password" class="ds-input" placeholder="Minimum 8 characters" autocomplete="new-password"/>
-            <span style="font-size:11px;color:var(--mv-ink-55);margin-top:4px;display:block">Must be at least 8 characters. The user can change it anytime after logging in.</span>
+            <span style="font-size:11px;color:#9FA2B4;margin-top:4px;display:block">Must be at least 8 characters. The user can change it anytime after logging in.</span>
           </div>
-          <div id="addUserErr" style="color:var(--mv-magenta-deep);font-size:12.5px;font-weight:600;min-height:18px"></div>
+          <div id="addUserErr" style="color:#D91C73;font-size:12.5px;font-weight:600;min-height:18px"></div>
         </div>
         <div class="ds-modal-foot">
           <button class="ds-btn ds-btn-secondary" id="addUserCancelBtn">Cancel</button>
@@ -2587,13 +2587,13 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           
           <!-- Left Column: Vehicle & Routing -->
           <div>
-            <!-- Vehicle Selector -->
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mv-purple)">1. SELECT VEHICLE SIZE</span>
-              <span style="font-size:11.5px;color:var(--mv-ink-55)">Dedicated point-to-point transport</span>
-            </div>
-            <input type="hidden" id="sdSelectedVan" value="SWB"/>
-            <div class="sd-van-grid">
+            <div class="ds-section" style="margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <div class="mp-step-kicker" style="margin:0"><span class="mp-step-num">1</span><span>Select Vehicle Size</span></div>
+                <span style="font-size:11.5px;color:#9FA2B4">Dedicated point-to-point transport</span>
+              </div>
+              <input type="hidden" id="sdSelectedVan" value="SWB"/>
+              <div class="sd-van-grid" style="margin-bottom:0 !important">
               <div class="sd-van-card" data-van="SV">
                 <div class="sd-van-img-wrap">
                   <img src="/images/vehicles/van-sv.svg" alt="Small Van" class="sd-van-img"/>
@@ -2648,22 +2648,24 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                   <div class="sd-van-desc">Trailer · 26 Pallets</div>
                 </div>
               </div>
+              </div>
             </div>
 
             <!-- Side-by-Side Stops Container -->
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mv-purple)">2. ROUTE &amp; TIMINGS</span>
-              <button type="button" class="btn-moov-action secondary" onclick="addSdDeliveryStation()" style="height:28px;padding:0 10px;font-size:11px">
-                <span>➕ Add Drop</span>
-              </button>
-            </div>
+            <div class="ds-section" style="margin-bottom:0">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <div class="mp-step-kicker" style="margin:0"><span class="mp-step-num">2</span><span>Route &amp; Timings</span></div>
+                <button type="button" class="mp-pill-dark-mint" onclick="addSdDeliveryStation()" style="height:30px;padding:0 14px;font-size:11.5px">
+                  <span>+ Add Drop</span>
+                </button>
+              </div>
             <div id="sdStopsContainer">
               <div class="sd-stops-grid">
                 <!-- Collection Stop -->
                 <div class="sd-stop-card pickup" id="sdStation1">
                   <div class="sd-stop-head">
-                    <span class="sd-stop-tag pickup">📍 Collection Stop #1 (Origin)</span>
-                    <span style="font-size:10.5px;color:var(--mv-ink-55)">Pickup Site</span>
+                    <span class="sd-stop-tag pickup">Collection Stop #1 (Origin)</span>
+                    <span style="font-size:10.5px;color:#9FA2B4">Pickup Site</span>
                   </div>
                   <div class="sd-inputs-row">
                     <div>
@@ -2714,8 +2716,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 <!-- Delivery Stop -->
                 <div class="sd-stop-card drop" id="sdStation2">
                   <div class="sd-stop-head">
-                    <span class="sd-stop-tag drop">🏁 Delivery Stop #2 (Destination)</span>
-                    <span style="font-size:10.5px;color:var(--mv-ink-55)">Drop Site</span>
+                    <span class="sd-stop-tag drop">Delivery Stop #2 (Destination)</span>
+                    <span style="font-size:10.5px;color:#9FA2B4">Drop Site</span>
                   </div>
                   <div class="sd-inputs-row">
                     <div>
@@ -2763,6 +2765,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                   </div>
                 </div>
               </div>
+            </div>
             </div>
 
             <!-- Integrated Cargo & Freight Card -->
@@ -3263,14 +3266,14 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <thead>
               <tr>
                 <th>Customer Account</th>
-                <th>Active Couriers</th>
                 <th>Shareable Link</th>
-                <th>Import Markup</th>
-                <th>Same-Day</th>
-                <th>Created By</th>
-                <th class="r">Views</th>
-                <th>Status</th>
-                <th class="r">Actions</th>
+                <th class="c">Export</th>
+                <th class="c">Imports</th>
+                <th class="c">Same-Day</th>
+                <th class="c">Created By</th>
+                <th class="c">Views</th>
+                <th class="c">Status</th>
+                <th class="c">Actions</th>
               </tr>
             </thead>
             <tbody id="cardsTableBody"></tbody>
@@ -3378,21 +3381,21 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           <table class="ds-table">
             <thead>
               <tr>
-                <th>PRN</th>
-                <th>Booked At</th>
-                <th>Pickup Date &amp; Window</th>
+                <th class="c">PRN</th>
+                <th class="c">Booked At</th>
+                <th class="c">Pickup Date &amp; Window</th>
                 <th>Contact / Company</th>
                 <th>Address</th>
-                <th>Parcels &amp; Weight</th>
-                <th>Tracking #</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th class="c">Parcels &amp; Weight</th>
+                <th class="c">Tracking #</th>
+                <th class="c">Status</th>
+                <th class="c">Actions</th>
               </tr>
             </thead>
             <tbody id="colHistoryBody"></tbody>
           </table>
         </div>
-        <div id="colEmpty" style="font-size:12.5px;color:var(--mv-ink-55);margin-top:8px"></div>
+        <div id="colEmpty" style="font-size:12.5px;color:#9FA2B4;margin-top:8px;text-align:center"></div>
       </div>
     </div>
 
@@ -3421,17 +3424,17 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 <th>Customer / Account</th>
                 <th>Supplier / Origin</th>
                 <th>UK Destination</th>
-                <th>Parcels &amp; Weight</th>
-                <th>Collection PRN</th>
-                <th>Status / Docs</th>
-                <th>Booked Date</th>
-                <th style="text-align:right">Actions</th>
+                <th class="c">Parcels &amp; Weight</th>
+                <th class="c">Collection</th>
+                <th class="c">Status / Docs</th>
+                <th class="c">Booked Date</th>
+                <th class="c">Actions</th>
               </tr>
             </thead>
             <tbody id="shipHistoryBody"></tbody>
           </table>
         </div>
-        <div id="shipEmpty" style="font-size:12.5px;color:var(--mv-ink-55);margin-top:8px"></div>
+        <div id="shipEmpty" style="font-size:12.5px;color:#9FA2B4;margin-top:8px;text-align:center"></div>
       </div>
     </div>
 
@@ -3458,10 +3461,10 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
           <div class="ds-section-title" style="margin:0">Quote History</div>
           <div style="display:flex;gap:10px;align-items:center">
-            <input id="qSearch" placeholder="Search customer, country, postcode…" class="ds-input" style="width:260px;padding:5px 0"/>
+            <input id="qSearch" placeholder="Search customer, country, postcode…" class="ds-input" style="width:260px"/>
             <button class="btn-moov-refresh" id="qRefresh">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-              <span>REFRESH</span>
+              <span>Refresh</span>
             </button>
           </div>
         </div>
@@ -3470,19 +3473,20 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           <table class="ds-table">
             <thead>
               <tr>
-                <th style="width:24px"></th>
+                <th class="c" style="width:44px"></th>
                 <th>When</th>
+                <th class="c">Service</th>
                 <th>Customer</th>
-                <th>From → To</th>
-                <th>Shipment</th>
-                <th>Goods</th>
-                <th class="r">Cheapest</th>
+                <th class="c">From → To</th>
+                <th class="c">Shipment</th>
+                <th class="c">Value</th>
+                <th class="c">Cheapest</th>
               </tr>
             </thead>
             <tbody id="qBody"></tbody>
           </table>
         </div>
-        <div id="qEmpty" style="font-size:12.5px;color:var(--mv-ink-55);margin-top:8px"></div>
+        <div id="qEmpty" style="font-size:12.5px;color:#9FA2B4;margin-top:8px;text-align:center"></div>
       </div>
     </div>
 
@@ -3502,7 +3506,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           <div class="ds-table-wrap">
             <table class="ds-table">
               <thead>
-                <tr><th>Courier &amp; Service</th><th>Fuel Cost %</th><th>Fuel Sell %</th></tr>
+                <tr><th>Courier &amp; Service</th><th class="c">Fuel Cost %</th><th class="c">Fuel Sell %</th></tr>
               </thead>
               <tbody id="fuelBody"></tbody>
             </table>
@@ -3519,12 +3523,12 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <thead>
               <tr>
                 <th>Accessorial Surcharge</th>
-                <th>Carrier</th>
-                <th>Trigger</th>
-                <th>List Price (£)</th>
-                <th>Your Discount (%)</th>
-                <th>Your Buy Cost</th>
-                <th>Customer Charge (£)</th>
+                <th class="c">Carrier</th>
+                <th class="c">Trigger</th>
+                <th class="c">List Price (£)</th>
+                <th class="c">Your Discount (%)</th>
+                <th class="c">Your Buy Cost</th>
+                <th class="c">Customer Charge (£)</th>
               </tr>
             </thead>
             <tbody id="accBody"></tbody>
@@ -3553,9 +3557,9 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
         </div>
       </div>
 
-      <div style="margin:24px 0;padding-top:16px;border-top:2px solid var(--mv-divider);display:flex;align-items:center;gap:14px">
+      <div style="margin:24px 0;padding-top:16px;border-top:1px solid rgba(29,251,157,0.28);display:flex;align-items:center;gap:14px">
         <button class="ds-btn ds-btn-primary" id="saveBtn">Save Settings</button>
-        <span id="saveMsg" style="font-weight:700;font-size:13px"></span>
+        <span id="saveMsg" style="font-weight:700;font-size:13px;color:#1DFB9D"></span>
       </div>
 
       <!-- Diagnostic UPS Test -->
@@ -3563,8 +3567,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
         <div class="ds-section-title">UPS Connection Diagnostic</div>
         <p class="ds-blurb" style="font-size:12px;margin-bottom:12px">Test OAuth token and rating against UPS API.</p>
         <button class="ds-btn ds-btn-secondary" id="upsTest">Test UPS Connection</button>
-        <span id="upsMsg" style="margin-left:12px;font-size:12.5px;font-weight:700"></span>
-        <div id="upsResult" style="margin-top:12px;font-size:13px"></div>
+        <span id="upsMsg" style="margin-left:12px;font-size:12.5px;font-weight:700;color:#1DFB9D"></span>
+        <div id="upsResult" style="margin-top:12px;font-size:13px;color:#FDFFFF"></div>
         <textarea id="upsRaw" style="display:none;width:100%;height:160px;font-family:monospace;font-size:11.5px;margin-top:8px" class="rawpre"></textarea>
       </div>
     </div>
@@ -3603,16 +3607,16 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               <tr>
                 <th>Member</th>
                 <th>Email</th>
-                <th>Role</th>
-                <th>Change Role</th>
-                <th>Reset Password</th>
-                <th class="r">Actions</th>
+                <th class="c">Role</th>
+                <th class="c">Change Role</th>
+                <th class="c">Reset Password</th>
+                <th class="c">Actions</th>
               </tr>
             </thead>
             <tbody id="teamBody"></tbody>
           </table>
         </div>
-        <div id="teamMsg" style="font-size:12.5px;margin-top:10px"></div>
+        <div id="teamMsg" style="font-size:12.5px;margin-top:10px;color:#1DFB9D;font-weight:700"></div>
       </div>
     </div>
 
@@ -3761,7 +3765,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               </button>
             </div>
             <p class="ds-blurb" style="font-size:11.5px;margin-bottom:10px">Paste customer info from an order confirmation, email, or chat. Click <b>Auto-Fill Form</b> to populate the fields.</p>
-            <textarea id="retRawText" class="ds-textarea" rows="5" placeholder="Paste customer details here...&#10;e.g.&#10;Hannah Jones&#10;07761597044&#10;hannah.lloyd@live.co.uk&#10;8 Lindisfarne Avenue&#10;Ellesmere Port&#10;CH65 9JF"></textarea>
+            <textarea id="retRawText" class="ds-textarea" rows="5" placeholder="Paste customer name, phone number, email, and address here..."></textarea>
           </div>
         </div>
 
@@ -3773,15 +3777,15 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
               <div class="ds-field-wrap">
                 <label class="ds-label">Customer Name *</label>
-                <input id="retFromName" type="text" class="ds-input" placeholder="e.g. Mansi Mehta"/>
+                <input id="retFromName" type="text" class="ds-input" placeholder="Customer full name"/>
               </div>
               <div class="ds-field-wrap">
                 <label class="ds-label">Phone Number *</label>
-                <input id="retFromPhone" type="text" class="ds-input" placeholder="e.g. 07545 515449"/>
+                <input id="retFromPhone" type="text" class="ds-input" placeholder="Mobile or telephone"/>
               </div>
               <div class="ds-field-wrap" style="grid-column:1 / -1">
                 <label class="ds-label">Email Address *</label>
-                <input id="retFromEmail" type="email" class="ds-input" placeholder="e.g. customer@example.com"/>
+                <input id="retFromEmail" type="email" class="ds-input" placeholder="customer@example.com"/>
               </div>
               <div class="ds-field-wrap" style="grid-column:1 / -1">
                 <label class="ds-label">Company Name (Optional)</label>
@@ -3789,7 +3793,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               </div>
               <div class="ds-field-wrap" style="grid-column:1 / -1">
                 <label class="ds-label">Address Line 1 *</label>
-                <input id="retFromAddr1" type="text" class="ds-input" placeholder="e.g. 34 Wellington Road"/>
+                <input id="retFromAddr1" type="text" class="ds-input" placeholder="Street address"/>
               </div>
               <div class="ds-field-wrap">
                 <label class="ds-label">Address Line 2</label>
@@ -3797,15 +3801,15 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               </div>
               <div class="ds-field-wrap">
                 <label class="ds-label">City / Town *</label>
-                <input id="retFromCity" type="text" class="ds-input" placeholder="e.g. London"/>
+                <input id="retFromCity" type="text" class="ds-input" placeholder="Town or city"/>
               </div>
               <div class="ds-field-wrap">
                 <label class="ds-label">Postcode *</label>
-                <input id="retFromPostcode" type="text" class="ds-input" placeholder="e.g. E17 6LS" style="font-weight:700;text-transform:uppercase"/>
+                <input id="retFromPostcode" type="text" class="ds-input" placeholder="Postcode" style="font-weight:700;text-transform:uppercase"/>
               </div>
               <div class="ds-field-wrap">
                 <label class="ds-label">County / Region</label>
-                <input id="retFromCounty" type="text" class="ds-input" placeholder="e.g. Greater London"/>
+                <input id="retFromCounty" type="text" class="ds-input" placeholder="County / region"/>
               </div>
               <div class="ds-field-wrap">
                 <label class="ds-label">Country ISO</label>
@@ -3854,12 +3858,12 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <thead>
               <tr>
                 <th>Created</th>
-                <th>Account</th>
-                <th>Courier</th>
+                <th class="c">Account</th>
+                <th class="c">Courier</th>
                 <th>Tracking #</th>
                 <th>Sender (From)</th>
                 <th>Destination (To)</th>
-                <th style="text-align:right">Actions</th>
+                <th class="c">Actions</th>
               </tr>
             </thead>
             <tbody id="retHistoryTableBody">
@@ -5150,14 +5154,14 @@ function initSdForm() {
       const van = card.dataset.van;
       $('sdSelectedVan').value = van;
       const names = {
-        'SV': '🚚 Small Van (Up to 400kg · 1 Plt)',
-        'SWB': '🚚 SWB Transit (Up to 900kg · 2 Plts)',
-        'LWB': '🚚 LWB Transit (Up to 1,350kg · 3 Plts)',
-        'XLWB': '🚚 XLWB Transit (Up to 1,200kg · 4 Plts)',
-        '7.5T': '🚛 7.5T Truck (Tail-lift · 2.5T)',
-        'Artic': '🚛 44T Artic (Trailer · 26 Plts)'
+        'SV': 'Small Van (Up to 400kg · 1 Plt)',
+        'SWB': 'SWB Transit (Up to 900kg · 2 Plts)',
+        'LWB': 'LWB Transit (Up to 1,350kg · 3 Plts)',
+        'XLWB': 'XLWB Transit (Up to 1,200kg · 4 Plts)',
+        '7.5T': '7.5T Truck (Tail-lift · 2.5T)',
+        'Artic': '44T Artic (Trailer · 26 Plts)'
       };
-      if ($('sdVanPreview')) $('sdVanPreview').textContent = names[van] || ('🚚 ' + van);
+      if ($('sdVanPreview')) $('sdVanPreview').textContent = names[van] || van;
     };
   });
   updateSdRoutePreview();
@@ -5180,7 +5184,7 @@ function addSdDeliveryStation() {
   div.style.marginTop = '10px';
   div.innerHTML = `
     <div class="sd-stop-head">
-      <span class="sd-stop-tag drop">🏁 Delivery Stop #${sdStationCount - 1}</span>
+      <span class="sd-stop-tag drop">Delivery Stop #${sdStationCount - 1}</span>
       <button type="button" class="rawcopy" onclick="this.closest('.sd-stop-card').remove();" style="padding:1px 6px">✕ Remove</button>
     </div>
     <div class="sd-inputs-row">
@@ -5955,61 +5959,73 @@ function renderCardsTable(cards) {
     const cardUrl = origin + '/card/' + encodeURIComponent(c.token);
     let cfg = {};
     try { cfg = (typeof c.config === 'string') ? JSON.parse(c.config || '{}') : (c.config || {}); } catch (_) {}
-    const importMarkupStr = (cfg.importMarkupPct != null ? (cfg.importMarkupPct + '%') : (cfg.importMarkup != null ? (cfg.importMarkup + '%') : '—'));
 
-    let mkSummary = 'Default';
-    if (cfg.markup) {
-      if (typeof cfg.markup === 'number') mkSummary = cfg.markup + '%';
-      else if (cfg.markup.default != null) mkSummary = 'Global ' + cfg.markup.default + '%';
-      else if (Object.keys(cfg.markup).length) mkSummary = Object.keys(cfg.markup).length + ' custom rates';
+    // Compute concise, genuinely useful Export Markup pill label
+    let exportPillText = '+10%';
+    if (cfg.markup != null) {
+      if (typeof cfg.markup === 'number') {
+        exportPillText = '+' + cfg.markup + '%';
+      } else if (typeof cfg.markup === 'object') {
+        const vals = Object.entries(cfg.markup)
+          .filter(([k, v]) => k !== 'default' && v !== '' && v != null && !isNaN(Number(v)))
+          .map(([, v]) => Number(v));
+        if (vals.length) {
+          const minV = Math.min(...vals);
+          const maxV = Math.max(...vals);
+          exportPillText = (minV === maxV) ? ('+' + minV + '%') : ('+' + minV + '%–' + maxV + '%');
+        } else if (cfg.markup.default != null) {
+          exportPillText = '+' + cfg.markup.default + '%';
+        }
+      }
     }
+    const exportBadge = '<span class="mp-rate-pill mp-rate-pill--purple" title="Export courier markup">' + qesc(exportPillText) + '</span>';
 
-    const sdEnabled = (cfg.samedayEnabled !== false);
-    const sdMarkupStr = sdEnabled ? ((cfg.samedayMarkupPct != null ? cfg.samedayMarkupPct : 15) + '%') : 'Disabled';
-    const sdBadge = sdEnabled
-      ? ('<span class="mp-tag mp-tag-teal">+' + qesc(sdMarkupStr) + '</span>')
-      : ('<span style="font-size:11px;font-weight:600;color:#94a3b8">Off</span>');
-
+    const impPctVal = cfg.importMarkupPct != null ? cfg.importMarkupPct : (cfg.importMarkup != null ? cfg.importMarkup : 25);
     const importBooking = (cfg.importBookingEnabled !== false);
     const importBadge = importBooking
-      ? '<span class="mp-tag mp-tag-emerald">Quotes &amp; Bookings</span>'
-      : '<span class="mp-tag mp-tag-purple">Quotes Only</span>';
+      ? '<span class="mp-rate-pill mp-rate-pill--emerald" title="Import quotes &amp; live bookings enabled">+' + qesc(impPctVal) + '% · Book</span>'
+      : '<span class="mp-rate-pill mp-rate-pill--purple" title="Import quotes only (live booking disabled)">+' + qesc(impPctVal) + '% · Quote</span>';
 
-    const incSvcs = Array.isArray(cfg.services || cfg.includedServices) ? (cfg.services || cfg.includedServices) : ['ux','us','edp','edu','ca','cp','ae','ep'];
-    const hasUps = incSvcs.some(k => ['ux','us','edp','edu'].includes(k));
-    const hasDpd = incSvcs.some(k => ['ca','cp','ae','ep'].includes(k));
-    const hasReturns = (cfg.returnsEnabled !== false);
-    const couriersHtml = '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">'
-      + (hasUps ? '<span class="mp-courier-logo-pill" title="UPS International &amp; Imports"><img src="/images/logos/ups.svg" alt="UPS"/></span>' : '')
-      + (hasDpd || hasReturns ? '<span class="mp-courier-logo-pill" title="DPD International &amp; Returns"><img src="/images/logos/dpd.svg" alt="DPD"/></span>' : '')
-      + (hasReturns ? '<span class="mp-courier-logo-pill" title="Yodel Returns"><img src="/images/logos/yodel.svg" alt="Yodel"/></span>' : '')
-      + (sdEnabled ? '<span class="mp-courier-logo-pill" title="Moov Dedicated Same-Day"><img src="/images/vehicles/van-swb.svg" alt="Same-Day"/></span>' : '')
-      + '</div>';
+    const sdEnabled = (cfg.samedayEnabled !== false);
+    const sdPctVal = cfg.samedayMarkupPct != null ? cfg.samedayMarkupPct : 15;
+    const sdBadge = sdEnabled
+      ? '<span class="mp-rate-pill mp-rate-pill--teal" title="Same-Day dedicated courier enabled">+' + qesc(sdPctVal) + '%</span>'
+      : '<span class="mp-rate-pill mp-rate-pill--muted" title="Same-Day tab hidden on customer portal">Off</span>';
 
-    tr.innerHTML = '<td>' +
-      '<div style="font-weight:800;font-size:13.5px;color:#171B2D">' + qesc(c.customer || '(Unnamed Card)') + '</div>' +
-      (cfg.contactName ? ('<div style="font-size:11.5px;color:#475569">' + qesc(cfg.contactName) + '</div>') : '') +
-      '<div style="font-size:11px;color:#64748b">Created ' + qDT(c.created_at) + ' · <span style="color:#32286F;font-weight:700">' + qesc(mkSummary) + '</span></div>' +
-      '</td>' +
-      '<td>' + couriersHtml + '</td>' +
+    const isActive = (c.enabled !== false);
+    const subParts = [];
+    if (cfg.contactName) subParts.push(qesc(cfg.contactName));
+    if (cfg.deliveryAddress && cfg.deliveryAddress.city) subParts.push(qesc(cfg.deliveryAddress.city));
+    subParts.push(qDT(c.created_at));
+
+    tr.innerHTML =
       '<td>' +
-      '<div style="display:flex;align-items:center;gap:6px">' +
-      '<input type="text" readonly value="' + cardUrl + '" class="ds-input" style="width:205px;font-family:monospace;font-size:11px"/>' +
-      '<button class="btn-moov-action secondary copy-card-btn" data-url="' + cardUrl + '" style="height:30px;padding:0 12px;font-size:11px;border-radius:9999px"><span>Copy Link</span></button>' +
-      '<a href="' + cardUrl + '" target="_blank" class="btn-moov-action secondary" style="height:30px;padding:0 12px;font-size:11px;border-radius:9999px">Open ↗</a>' +
-      '</div>' +
+        '<div style="font-weight:800;font-size:13px;color:#171B2D;line-height:1.25">' + qesc(c.customer || '(Unnamed Card)') + '</div>' +
+        '<div style="font-size:11px;color:#64748B;margin-top:1px;white-space:nowrap">' + subParts.join(' · ') + '</div>' +
       '</td>' +
-      '<td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="color:#32286F">' + qesc(importMarkupStr) + '</b> ' + importBadge + '</div><div style="font-size:11px;color:#64748b;margin-top:2px">' + (cfg.deliveryAddress && cfg.deliveryAddress.city ? qesc(cfg.deliveryAddress.city + ', ' + (cfg.deliveryAddress.country || 'GB')) : 'Standard') + '</div></td>' +
-      '<td>' + sdBadge + '</td>' +
-      '<td>' + qesc(c.creator_name || c.creator_email || '—') + '</td>' +
-      '<td class="r mv-num" style="font-weight:700">' + (c.views || 0) + '</td>' +
-      '<td><span class="mp-status-pill ' + (c.enabled !== false ? 'mp-status-mint' : 'mp-status-berry') + '">' + (c.enabled !== false ? 'Active' : 'Disabled') + '</span></td>' +
-      '<td class="r">' +
-      '<div style="display:flex;gap:6px;justify-content:flex-end;align-items:center">' +
-      '<button class="btn-moov-action primary edit-card-btn" data-id="' + c.id + '" style="height:30px;padding:0 14px;font-size:11.5px">Edit Rate Card</button>' +
-      '<a href="/api/cards/' + c.id + '/ratecard.xlsx" class="btn-moov-action secondary" style="height:30px;padding:0 12px;font-size:11px;border-radius:9999px;text-decoration:none" title="Download Excel Rate Card (.xlsx)"><span>.xlsx</span></a>' +
-      '<button class="btn-moov-action danger del-card-btn" data-id="' + c.id + '" style="height:30px;padding:0 12px;font-size:11px">Delete</button>' +
-      '</div>' +
+      '<td>' +
+        '<div style="display:inline-flex;align-items:center;gap:5px">' +
+          '<input type="text" readonly value="' + cardUrl + '" class="ds-input" style="width:185px;height:26px !important;font-family:\'JetBrains Mono\',monospace;font-size:10.5px !important;padding:0 10px !important"/>' +
+          '<button type="button" class="mp-tbl-btn mp-tbl-btn--light copy-card-btn" data-url="' + cardUrl + '"><span>Copy</span></button>' +
+          '<a href="' + cardUrl + '" target="_blank" class="mp-tbl-btn mp-tbl-btn--light">Open ↗</a>' +
+        '</div>' +
+      '</td>' +
+      '<td class="c">' + exportBadge + '</td>' +
+      '<td class="c">' + importBadge + '</td>' +
+      '<td class="c">' + sdBadge + '</td>' +
+      '<td class="c" style="font-size:11.5px;color:#475569;white-space:nowrap">' + qesc(c.creator_name || c.creator_email || '—') + '</td>' +
+      '<td class="c mv-num" style="font-weight:700">' + (c.views || 0) + '</td>' +
+      '<td class="c">' +
+        '<button type="button" class="mp-status-toggle-pill ' + (isActive ? 'is-active' : 'is-inactive') + ' toggle-card-status-btn" data-id="' + c.id + '" data-enabled="' + (isActive ? '1' : '0') + '" title="Click to set ' + (isActive ? 'Inactive' : 'Active') + '">' +
+          '<span class="mp-st-dot"></span><span>' + (isActive ? 'Active' : 'Inactive') + '</span>' +
+        '</button>' +
+      '</td>' +
+      '<td class="c">' +
+        '<div style="display:inline-flex;gap:5px;justify-content:center;align-items:center">' +
+          '<button type="button" class="mp-tbl-btn mp-tbl-btn--dark edit-card-btn" data-id="' + c.id + '">Edit</button>' +
+          '<a href="/api/cards/' + c.id + '/ratecard.xlsx" class="mp-tbl-btn mp-tbl-btn--light" title="Download Excel Rate Card (.xlsx)">.xlsx</a>' +
+          '<button type="button" class="mp-tbl-btn mp-tbl-btn--danger del-card-btn" data-id="' + c.id + '">Delete</button>' +
+        '</div>' +
       '</td>';
     tb.appendChild(tr);
   });
@@ -6018,7 +6034,29 @@ function renderCardsTable(cards) {
     btn.onclick = () => {
       if (navigator.clipboard) navigator.clipboard.writeText(btn.dataset.url);
       btn.querySelector('span').textContent = 'Copied!';
-      setTimeout(() => { if (btn.querySelector('span')) btn.querySelector('span').textContent = 'Copy Link'; }, 1500);
+      setTimeout(() => { if (btn.querySelector('span')) btn.querySelector('span').textContent = 'Copy'; }, 1500);
+    };
+  });
+
+  tb.querySelectorAll('.toggle-card-status-btn').forEach(btn => {
+    btn.onclick = async () => {
+      const cardId = btn.dataset.id;
+      const curActive = btn.dataset.enabled === '1';
+      const nextActive = !curActive;
+      btn.disabled = true;
+      btn.style.opacity = '0.6';
+      try {
+        const r = await jpatch('/api/cards/' + cardId, { enabled: nextActive });
+        if (!r.ok) {
+          const d = await r.json().catch(() => ({}));
+          alert(d.error || 'Could not toggle rate card status');
+        }
+        await loadCards($('custSearch') ? $('custSearch').value.trim() : '');
+      } catch (e) {
+        alert('Error toggling status: ' + e.message);
+        btn.disabled = false;
+        btn.style.opacity = '';
+      }
     };
   });
 
@@ -6030,7 +6068,7 @@ function renderCardsTable(cards) {
     btn.onclick = async () => {
       if (!confirm('Delete this customer rate card?')) return;
       await jdel('/api/cards/' + btn.dataset.id);
-      await loadCards();
+      await loadCards($('custSearch') ? $('custSearch').value.trim() : '');
     };
   });
 
@@ -7011,10 +7049,10 @@ function renderReturnsHistoryTable(list) {
 
     return `
       <tr style="border-bottom:1px solid var(--mv-hairline-2);transition:background 0.15s">
-        <td style="padding:12px;font-family:monospace;font-size:11.5px;color:var(--mv-subtle);white-space:nowrap">${dateStr}</td>
-        <td style="padding:12px;white-space:nowrap">${custBadge}</td>
-        <td style="padding:12px;white-space:nowrap">${courierBadge}</td>
-        <td style="padding:12px;white-space:nowrap">
+        <td style="padding:10px 12px;font-family:monospace;font-size:11.5px;color:#475569;white-space:nowrap">${dateStr}</td>
+        <td class="c" style="padding:10px 12px;white-space:nowrap">${custBadge}</td>
+        <td class="c" style="padding:10px 12px;white-space:nowrap">${courierBadge}</td>
+        <td style="padding:10px 12px;white-space:nowrap">
           <div style="display:inline-flex;align-items:center;gap:6px">
             <span style="font-family:'JetBrains Mono',monospace;font-weight:900;color:var(--mv-purple);font-size:13px">${trackingText}</span>
             ${b.tracking_number ? `<button type="button" onclick="navigator.clipboard.writeText('${b.tracking_number}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1500)})" title="Copy tracking" style="background:none;border:none;cursor:pointer;font-size:11px;padding:2px">📋</button>` : ''}
@@ -7028,13 +7066,13 @@ function renderReturnsHistoryTable(list) {
           <div style="font-weight:700;color:var(--mv-text)">${retEscapeHtml(dest.company_name || dest.name || 'Warehouse')}</div>
           <div style="font-size:11px;color:var(--mv-subtle)">${retEscapeHtml([dest.city, dest.postcode].filter(Boolean).join(', '))}</div>
         </td>
-        <td style="padding:12px;text-align:right;white-space:nowrap">
-          <div style="display:inline-flex;gap:6px;align-items:center">
-            ${b.branded_html ? `<button type="button" onclick="downloadReturnBookingPdf('${b.id}')" class="btn-moov-action primary" style="height:28px;padding:0 10px;font-size:11.5px;background:var(--moov-green);border-color:var(--moov-green);color:var(--moov-navy);font-weight:900" title="Download 4x6 Moov Thermal PDF">⬇️ Moov PDF</button>` : ''}
-            ${b.branded_html ? `<button type="button" onclick="printReturnBookingById('${b.id}')" class="btn-moov-action secondary" style="height:28px;padding:0 8px;font-size:11.5px" title="Print 4x6 Thermal Label">🖨️ Print</button>` : ''}
-            ${b.branded_html ? `<button type="button" onclick="previewReturnBookingById('${b.id}')" class="btn-moov-action secondary" style="height:28px;padding:0 8px;font-size:11.5px" title="View Thermal Label Preview">👁️ View</button>` : ''}
-            ${b.label_url || b.label_pdf ? `<a href="${pdfDownloadUrl}" download="carrier_pass_${b.tracking_number || b.id}.pdf" style="font-size:11px;color:var(--mv-subtle);text-decoration:underline;margin-left:4px" title="Download Raw Carrier Pass">Carrier Pass</a>` : ''}
-            <button type="button" onclick="deleteReturnBookingById('${b.id}')" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:4px;font-size:13px" title="Delete from history">🗑️</button>
+        <td class="c" style="padding:10px 12px;white-space:nowrap">
+          <div style="display:inline-flex;gap:5px;align-items:center;justify-content:center">
+            ${b.branded_html ? `<button type="button" onclick="downloadReturnBookingPdf('${b.id}')" class="mp-tbl-btn mp-tbl-btn--mint" title="Download 4x6 Moov Thermal PDF">Moov PDF</button>` : ''}
+            ${b.branded_html ? `<button type="button" onclick="printReturnBookingById('${b.id}')" class="mp-tbl-btn mp-tbl-btn--light" title="Print 4x6 Thermal Label">Print</button>` : ''}
+            ${b.branded_html ? `<button type="button" onclick="previewReturnBookingById('${b.id}')" class="mp-tbl-btn mp-tbl-btn--light" title="View Thermal Label Preview">View</button>` : ''}
+            ${b.label_url || b.label_pdf ? `<a href="${pdfDownloadUrl}" download="carrier_pass_${b.tracking_number || b.id}.pdf" class="mp-tbl-btn mp-tbl-btn--light" title="Download Raw Carrier Pass">Pass</a>` : ''}
+            <button type="button" onclick="deleteReturnBookingById('${b.id}')" class="mp-tbl-btn mp-tbl-btn--danger" title="Delete from history">Delete</button>
           </div>
         </td>
       </tr>
@@ -7315,32 +7353,32 @@ function renderShipments(list) {
     const isRescheduled = x.status === 'rescheduled';
     const isDelivered = x.status === 'delivered';
     const statusChip = isCancelled
-      ? '<span style="display:inline-flex;align-items:center;padding:2px 7px;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:3px">CANCELLED</span>'
+      ? '<span class="mp-status-pill mp-status-berry">Cancelled</span>'
       : (isDelivered
-        ? '<span style="display:inline-flex;align-items:center;padding:2px 7px;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:3px">DELIVERED</span>'
+        ? '<span class="mp-status-pill mp-status-mint">Delivered</span>'
         : (isRescheduled
-          ? '<span style="display:inline-flex;align-items:center;padding:2px 7px;background:#f8fafc;color:#334155;border:1px solid #cbd5e1;font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:3px">RESCHEDULED</span>'
-          : '<span style="display:inline-flex;align-items:center;padding:2px 7px;background:#121624;color:#1DFB9D;border:1px solid #334155;font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:3px">' + (isSd ? 'DISPATCHED' : 'MANIFESTED') + '</span>'));
+          ? '<span class="mp-status-pill mp-status-amber">Rescheduled</span>'
+          : '<span class="mp-status-pill mp-status-mint">' + (isSd ? 'Dispatched' : 'Booked') + '</span>'));
 
     const modeBadge = isSd
       ? '<span class="mp-tag mp-tag-teal">Same-Day</span>'
-      : '<span class="mp-tag mp-tag-purple">' + qesc(x.mode || 'Import') + '</span>';
+      : '<span class="mp-tag mp-tag-purple">' + qesc(x.mode ? (x.mode.charAt(0).toUpperCase() + x.mode.slice(1)) : 'Import') + '</span>';
 
     const shipCarrierKey = isSd ? 'sameday' : (x.carrier || x.service_name || 'ups');
     const shipCarrierLogo = courierLogoPill(shipCarrierKey);
 
     const prnStr = isSd
-      ? '<span style="font-size:11.5px;color:#059669;font-weight:700">Direct Driver</span>'
+      ? '<span class="mp-rate-pill mp-rate-pill--teal">Direct Driver</span>'
       : (x.prn
-        ? ('<span style="display:inline-flex;align-items:center;gap:5px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:11px;font-weight:700;padding:3px 9px;border-radius:9999px" title="PRN: ' + qesc(x.prn) + '">Collection Booked</span>')
-        : '<span style="color:#94a3b8;font-size:11.5px">Drop-off</span>');
+        ? ('<span class="mp-rate-pill mp-rate-pill--emerald" title="PRN: ' + qesc(x.prn) + '">Collection Booked</span>')
+        : '<span class="mp-rate-pill mp-rate-pill--muted">Drop-Off</span>');
 
     const docs = x.documents_attached || {};
     const docsStr = isSd
-      ? '<span style="font-size:10px;font-weight:800;color:#059669">e-POD ACTIVE</span>'
+      ? '<span style="font-size:10.5px;font-weight:700;color:#0F5C44">e-POD Active</span>'
       : ((docs.invoice || docs.packingSlip)
-        ? '<span style="font-size:10px;font-weight:800;color:#047857;background:#ecfdf5;padding:2px 6px;letter-spacing:.04em;border:1px solid #a7f3d0;border-radius:3px">PAPERLESS EDI</span>'
-        : '<span style="font-size:10px;color:var(--mv-ink-55)">STANDARD INV</span>');
+        ? '<span style="font-size:10.5px;font-weight:700;color:#0F5C44">Paperless EDI</span>'
+        : '<span style="font-size:10.5px;color:#64748B">Standard Invoice</span>');
 
     const trackingStr = isSd
       ? ('<span style="font-family:monospace;font-size:12px;font-weight:800;color:#121624;background:#f0fdf4;border:1px solid #bbf7d0;padding:2px 6px;border-radius:3px;cursor:pointer" onclick="openSdTrackingModal(\'' + qesc(x.tracking_number) + '\')">' + qesc(x.tracking_number) + '</span>')
@@ -7391,18 +7429,18 @@ function renderShipments(list) {
 
     mainTr.innerHTML = '<td>' + trackingStr + '</td>' +
       '<td><div style="display:flex;align-items:center;gap:8px">' + shipCarrierLogo + '<div><b>' + qesc(x.service_name || x.service_code || 'Service') + '</b><div style="margin-top:3px">' + modeBadge + '</div>' + refBadge + '</div></div></td>' +
-      '<td>' + qesc(x.customer || 'Direct') + '</td>' +
-      '<td style="font-size:12px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + qesc(fromStr) + '">' + qesc(fromStr) + '</td>' +
-      '<td style="font-size:12px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + qesc(toStr) + '">' + qesc(toStr) + '</td>' +
-      '<td>' + weightDisplay + verifiedBadge + '</td>' +
-      '<td>' + prnStr + '</td>' +
-      '<td><span id="admStatusChip_' + x.id + '">' + statusChip + '</span><div style="margin-top:2px">' + docsStr + '</div></td>' +
-      '<td style="white-space:nowrap;font-size:12px">' + qDT(x.created_at) + '</td>' +
-      '<td style="text-align:right;white-space:nowrap">' +
+      '<td><b>' + qesc(x.customer || 'Direct') + '</b></td>' +
+      '<td style="font-size:12px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + qesc(fromStr) + '">' + qesc(fromStr) + '</td>' +
+      '<td style="font-size:12px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + qesc(toStr) + '">' + qesc(toStr) + '</td>' +
+      '<td class="c">' + weightDisplay + verifiedBadge + '</td>' +
+      '<td class="c">' + prnStr + '</td>' +
+      '<td class="c"><span id="admStatusChip_' + x.id + '">' + statusChip + '</span><div style="margin-top:3px">' + docsStr + '</div></td>' +
+      '<td class="c" style="white-space:nowrap;font-size:12px">' + qDT(x.created_at) + '</td>' +
+      '<td class="c" style="white-space:nowrap">' +
         (isSd
-          ? ('<button type="button" class="btn-moov-action primary" style="height:28px;padding:0 10px;font-size:11px" onclick="event.stopPropagation(); openSdTrackingModal(\'' + qesc(x.tracking_number) + '\')">Track Live</button>')
-            : ('<div style="display:inline-flex;gap:8px;align-items:center">' +
-              '<button type="button" class="btn-moov-action ' + (x.is_verified ? 'secondary' : 'primary') + '" style="height:28px;padding:0 12px;font-size:11px;font-weight:700" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')">' + (x.is_verified ? 'Verified' : 'Verify') + '</button>' +
+          ? ('<button type="button" class="mp-tbl-btn mp-tbl-btn--mint" onclick="event.stopPropagation(); openSdTrackingModal(\'' + qesc(x.tracking_number) + '\')">Track Live</button>')
+            : ('<div style="display:inline-flex;gap:6px;align-items:center;justify-content:center">' +
+              '<button type="button" class="mp-tbl-btn ' + (x.is_verified ? 'mp-tbl-btn--light' : 'mp-tbl-btn--mint') + '" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')">' + (x.is_verified ? 'Verified' : 'Verify') + '</button>' +
               '<button type="button" class="mp-kebab-btn btn-inspect-shipment" data-id="' + x.id + '" title="Open shipment actions &amp; journey" onclick="event.stopPropagation(); toggleShipmentDrawer(\'' + x.id + '\')">⋮</button>' +
             '</div>')) +
       '</td>';
@@ -7453,12 +7491,12 @@ function renderShipments(list) {
             '<button type="button" class="btn-moov-action secondary" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')" style="height:28px;font-size:11px;padding:0 10px;background:#fff">Amend Verification</button>' +
           '</div>'
         ) : (
-          '<div style="background:#fffbeb;border:1px solid #fde68a;padding:10px 14px;margin-bottom:14px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">' +
+          '<div style="background:#FFFBEB;border:1px solid #FDE68A;padding:10px 14px;margin-bottom:14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">' +
             '<div>' +
-              '<span style="font-weight:800;color:#92400e;font-size:12px">⚠️ Awaiting Courier Billing Verification</span>' +
-              '<div style="font-size:11.5px;color:#b45309;margin-top:2px">Original Quoted Price: <b>£' + Number(x.sell_price || 0).toFixed(2) + '</b> (Estimated: ' + (x.total_weight_kg || 1) + ' kg)</div>' +
+              '<span style="font-weight:800;color:#92400E;font-size:12px">Awaiting Courier Billing Verification</span>' +
+              '<div style="font-size:11.5px;color:#B45309;margin-top:2px">Original Quoted Price: <b>£' + Number(x.sell_price || 0).toFixed(2) + '</b> (Estimated: ' + (x.total_weight_kg || 1) + ' kg)</div>' +
             '</div>' +
-            '<button type="button" class="btn-moov-action primary" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')" style="height:28px;font-size:11.5px;padding:0 12px;font-weight:800">Verify Shipment</button>' +
+            '<button type="button" class="mp-tbl-btn mp-tbl-btn--mint" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')">Verify Shipment</button>' +
           '</div>'
         )) +
 
@@ -7526,11 +7564,11 @@ function renderShipments(list) {
             const chipEl = $('admStatusChip_' + x.id);
             if (chipEl && stage > 0) {
               if (tData.isDelivered) {
-                chipEl.innerHTML = '<span class="ds-status ds-status--settled"><span class="ds-mark ds-mark--settled"></span>DELIVERED</span>';
+                chipEl.innerHTML = '<span class="mp-status-pill mp-status-mint">Delivered</span>';
               } else if (stage >= 3) {
-                chipEl.innerHTML = '<span class="ds-status ds-status--progress"><span class="ds-mark ds-mark--progress"></span>' + qesc(tData.stageName ? tData.stageName.toUpperCase() : 'IN TRANSIT') + '</span>';
+                chipEl.innerHTML = '<span class="mp-status-pill mp-status-amber">' + qesc(tData.stageName || 'In Transit') + '</span>';
               } else if (tData.isCollected) {
-                chipEl.innerHTML = '<span class="ds-status ds-status--progress"><span class="ds-mark ds-mark--progress"></span>COLLECTED</span>';
+                chipEl.innerHTML = '<span class="mp-status-pill mp-status-mint">Collected</span>';
               }
             }
 
@@ -7593,35 +7631,35 @@ function renderCollections(list) {
   tb.innerHTML = '';
   list.forEach(x => {
     const tr = document.createElement('tr');
-    const prnStr = x.prn ? ('<b style="color:var(--mv-purple);font-family:monospace;font-size:13.5px">' + qesc(x.prn) + '</b>') : '<span class="ds-status--waiting">—</span>';
+    const prnStr = x.prn ? ('<b style="color:#32286F;font-family:\'JetBrains Mono\',monospace;font-size:13px">' + qesc(x.prn) + '</b>') : '<span style="color:#94A3B8">—</span>';
     const statusChip = x.status === 'booked'
-      ? '<span class="ds-status ds-status--settled"><span class="ds-mark ds-mark--settled"></span>BOOKED</span>'
+      ? '<span class="mp-status-pill mp-status-mint">Booked</span>'
       : (x.status === 'cancelled'
-        ? '<span class="ds-status ds-status--attention"><span class="ds-mark ds-mark--attention"></span>CANCELLED</span>'
+        ? '<span class="mp-status-pill mp-status-berry">Cancelled</span>'
         : (x.status === 'rescheduled'
-          ? '<span class="ds-status ds-status--progress"><span class="ds-mark ds-mark--progress"></span>RESCHEDULED</span>'
-          : '<span class="ds-status ds-status--attention"><span class="ds-mark ds-mark--attention"></span>FAILED</span>'));
+          ? '<span class="mp-status-pill mp-status-amber">Rescheduled</span>'
+          : '<span class="mp-status-pill mp-status-berry">Failed</span>'));
     const timeWin = qesc(x.ready_time || '09:00') + ' – ' + qesc(x.close_time || '17:00');
     const weightStr = x.total_weight_kg ? (x.total_weight_kg + ' kg') : '';
-    const parcelsStr = (x.parcels || 1) + ' parcel' + (x.parcels === 1 ? '' : 's') + (weightStr ? (' · ' + weightStr) : '');
-    const trackingStr = x.tracking_number ? ('<span style="font-family:monospace;font-size:12px;font-weight:700">' + qesc(x.tracking_number) + '</span>') : '<span class="ds-status--waiting">—</span>';
+    const parcelsStr = (x.parcels || 1) + ' pc' + (x.parcels === 1 ? '' : 's') + (weightStr ? (' · ' + weightStr) : '');
+    const trackingStr = x.tracking_number ? ('<span style="font-family:\'JetBrains Mono\',monospace;font-size:12px;font-weight:700">' + qesc(x.tracking_number) + '</span>') : '<span style="color:#94A3B8">—</span>';
 
     const actionsHtml = (x.prn && x.status !== 'cancelled')
-      ? ('<div style="display:flex;gap:6px">' +
-          '<button class="ds-btn ds-btn-secondary btn-adm-resched" data-prn="' + qesc(x.prn) + '" data-date="' + qesc(x.pickup_date || '') + '" data-ready="' + qesc(x.ready_time || '10:00') + '" data-close="' + qesc(x.close_time || '17:00') + '" data-special="' + qesc(x.special_instruction || '') + '" style="padding:3px 8px;font-size:11px">Reschedule</button>' +
-          '<button class="ds-btn ds-btn-danger btn-adm-cancel" data-prn="' + qesc(x.prn) + '" style="padding:3px 8px;font-size:11px">Cancel</button>' +
+      ? ('<div style="display:inline-flex;gap:5px;justify-content:center">' +
+          '<button type="button" class="mp-tbl-btn mp-tbl-btn--light btn-adm-resched" data-prn="' + qesc(x.prn) + '" data-date="' + qesc(x.pickup_date || '') + '" data-ready="' + qesc(x.ready_time || '10:00') + '" data-close="' + qesc(x.close_time || '17:00') + '" data-special="' + qesc(x.special_instruction || '') + '">Reschedule</button>' +
+          '<button type="button" class="mp-tbl-btn mp-tbl-btn--danger btn-adm-cancel" data-prn="' + qesc(x.prn) + '">Cancel</button>' +
         '</div>')
-      : '—';
+      : '<span style="color:#94A3B8">—</span>';
 
-    tr.innerHTML = '<td>' + prnStr + '</td>' +
-      '<td style="white-space:nowrap">' + qDT(x.created_at) + '</td>' +
-      '<td style="white-space:nowrap"><b>' + qesc(x.pickup_date || '—') + '</b><div style="font-size:11px;color:var(--mv-ink-55)">' + timeWin + '</div></td>' +
-      '<td><b>' + qesc(x.company_name || x.contact_name || '—') + '</b>' + (x.phone ? ('<div style="font-size:11px;color:var(--mv-ink-55)">' + qesc(x.phone) + '</div>') : '') + '</td>' +
+    tr.innerHTML = '<td class="c">' + prnStr + '</td>' +
+      '<td class="c" style="white-space:nowrap">' + qDT(x.created_at) + '</td>' +
+      '<td class="c" style="white-space:nowrap"><b>' + qesc(x.pickup_date || '—') + '</b><div style="font-size:11px;color:#64748B">' + timeWin + '</div></td>' +
+      '<td><b>' + qesc(x.company_name || x.contact_name || '—') + '</b>' + (x.phone ? ('<div style="font-size:11px;color:#64748B">' + qesc(x.phone) + '</div>') : '') + '</td>' +
       '<td>' + qesc(x.address_line || '') + ', ' + qesc(x.city || '') + ' ' + qesc(x.postal_code || '') + '</td>' +
-      '<td>' + parcelsStr + '</td>' +
-      '<td>' + trackingStr + '</td>' +
-      '<td>' + statusChip + '</td>' +
-      '<td>' + actionsHtml + '</td>';
+      '<td class="c">' + parcelsStr + '</td>' +
+      '<td class="c">' + trackingStr + '</td>' +
+      '<td class="c">' + statusChip + '</td>' +
+      '<td class="c">' + actionsHtml + '</td>';
     tb.appendChild(tr);
   });
   $('colEmpty').textContent = list.length ? '' : 'No collections booked yet.';
@@ -7801,30 +7839,27 @@ async function openAdminTrackingModal(trackingNumber) {
     }
 
     const heroMilestoneCard = `
-      <div style="background:#f8fafc;border:1px solid var(--mv-hairline-2);border-radius:10px;padding:16px 18px;margin-bottom:16px">
+      <div class="mp-ninja-track-card" style="margin-bottom:16px">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px">
           <div>
-            <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--mv-ink-55);letter-spacing:0.05em">Consignment Status</div>
-            <div style="font-size:16px;font-weight:900;color:var(--mv-ink);margin-top:2px;display:flex;align-items:center;gap:8px">
-              <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${isDelivered ? 'var(--mv-green)' : 'var(--mv-purple)'}"></span>
+            <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:#9FA2B4;letter-spacing:0.05em">Consignment Status</div>
+            <div style="font-size:16px;font-weight:800;color:#FDFFFF;margin-top:2px;display:flex;align-items:center;gap:8px">
+              <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#1DFB9D"></span>
               <span>${qesc(stageName)}</span>
-              ${lastLoc && lastLoc !== 'UPS Network' ? `<span style="font-size:12px;font-weight:700;color:var(--mv-ink-70);background:#fff;border:1px solid var(--mv-hairline-2);padding:1px 7px;border-radius:9999px">📍 ${qesc(lastLoc)}</span>` : ''}
+              ${lastLoc && lastLoc !== 'UPS Network' ? `<span style="font-size:11.5px;font-weight:700;color:#1DFB9D;background:rgba(29,251,157,0.14);border:1px solid rgba(29,251,157,0.4);padding:2px 9px;border-radius:9999px">${qesc(lastLoc)}</span>` : ''}
             </div>
           </div>
           <div style="text-align:right">
-            <div style="font-size:10.5px;font-weight:700;color:var(--mv-ink-55);text-transform:uppercase;letter-spacing:.04em">Tracking #</div>
+            <div style="font-size:10.5px;font-weight:700;color:#9FA2B4;text-transform:uppercase;letter-spacing:.04em">Tracking #</div>
             <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
-              <a href="https://www.ups.com/track?tracknum=${encodeURIComponent(trackingNumber)}" target="_blank" rel="noopener" style="font-family:monospace;font-size:13px;font-weight:800;color:var(--mv-purple);text-decoration:none;display:inline-flex;align-items:center;gap:4px">
+              <a href="https://www.ups.com/track?tracknum=${encodeURIComponent(trackingNumber)}" target="_blank" rel="noopener" style="font-family:monospace;font-size:13px;font-weight:800;color:#1DFB9D;text-decoration:none;display:inline-flex;align-items:center;gap:4px">
                 ${qesc(trackingNumber)} ↗
               </a>
-              <button type="button" class="btn-copy-trk" data-trk="${qesc(trackingNumber)}" style="background:#fff;border:1px solid var(--mv-hairline-2);border-radius:4px;padding:2px 6px;font-size:10.5px;cursor:pointer;color:var(--mv-ink-70)" title="Copy tracking number">Copy</button>
+              <button type="button" class="btn-copy-trk mp-pill-dark-mint" data-trk="${qesc(trackingNumber)}" style="height:24px;padding:0 10px;font-size:10.5px" title="Copy tracking number">Copy</button>
             </div>
           </div>
         </div>
-
-        <div class="moov-timeline-wrap" style="background:#fff;border:1px solid var(--mv-hairline-2);border-radius:8px;padding:14px 12px 8px">
-          ${renderAdmStages(stageNum, d)}
-        </div>
+        ${renderAdmStages(stageNum, d)}
       </div>
     `;
 
@@ -8525,9 +8560,9 @@ if ($('colSubmit')) $('colSubmit').onclick = async () => {
     if (!r.ok || !d.ok) {
       $('colMsg').textContent = '';
       card.style.display = 'block';
-      card.innerHTML = '<div style="background:var(--mv-magenta-bg);border:1px solid #fecaca;border-left:3px solid var(--mv-magenta);padding:14px 18px">' +
-        '<div style="font-size:12px;font-weight:800;color:var(--mv-magenta-deep);text-transform:uppercase;letter-spacing:0.06em">COLLECTION BOOKING FAILED</div>' +
-        '<div style="margin-top:6px;font-size:13.5px;color:var(--mv-magenta-deep)"><b>UPS Error:</b> ' + qesc(d.error || 'UPS rejected the pickup request.') + '</div>' +
+      card.innerHTML = '<div class="ds-section" style="border-color:#D91C73 !important;margin-bottom:0">' +
+        '<div style="font-size:12px;font-weight:800;color:#D91C73;text-transform:uppercase;letter-spacing:0.06em">Collection Booking Failed</div>' +
+        '<div style="margin-top:6px;font-size:13.5px;color:#FDFFFF"><b>UPS Error:</b> ' + qesc(d.error || 'UPS rejected the pickup request.') + '</div>' +
         '</div>';
       await loadCollections();
       return;
@@ -8535,14 +8570,14 @@ if ($('colSubmit')) $('colSubmit').onclick = async () => {
 
     $('colMsg').textContent = '';
     card.style.display = 'block';
-    card.innerHTML = '<div style="background:var(--mv-green-bg);border:1px solid #a7f3d0;border-left:3px solid var(--mv-green);padding:14px 18px">' +
-      '<div style="font-size:12px;font-weight:800;color:var(--mv-green-deep);text-transform:uppercase;letter-spacing:0.06em">COLLECTION BOOKED WITH UPS</div>' +
-      '<div style="margin-top:8px;font-size:15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
+    card.innerHTML = '<div class="ds-section" style="margin-bottom:0">' +
+      '<div style="font-size:12px;font-weight:800;color:#1DFB9D;text-transform:uppercase;letter-spacing:0.06em">Collection Booked With UPS</div>' +
+      '<div style="margin-top:8px;font-size:15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#FDFFFF">' +
       '<span><b>Pickup Request Number (PRN):</b></span>' +
-      '<span style="font-family:monospace;font-size:18px;font-weight:800;color:#065f46;background:#d1fae5;padding:3px 10px;letter-spacing:0.03em">' + qesc(d.prn || '(Generated)') + '</span>' +
+      '<span style="font-family:\'JetBrains Mono\',monospace;font-size:17px;font-weight:800;color:#1DFB9D;background:rgba(29,251,157,0.14);border:1px solid #1DFB9D;border-radius:9999px;padding:3px 14px;letter-spacing:0.03em">' + qesc(d.prn || '(Generated)') + '</span>' +
       (d.prn ? '<button class="rawcopy" id="colCopyPrn">Copy PRN</button>' : '') +
       '</div>' +
-      '<div style="margin-top:6px;font-size:12.5px;color:var(--mv-green-deep)">' + (d.rateStatus ? ('Rate status: ' + qesc(d.rateStatus)) : 'Pickup scheduled with courier.') + '</div>' +
+      '<div style="margin-top:6px;font-size:12.5px;color:#9FA2B4">' + (d.rateStatus ? ('Rate status: ' + qesc(d.rateStatus)) : 'Pickup scheduled with courier.') + '</div>' +
       '</div>';
 
     if ($('colCopyPrn')) {
@@ -8629,26 +8664,249 @@ async function loadQuoteLog(q){
   }
 }
 
-function renderQuoteLog(rows){
-  const tb=$('qBody');tb.innerHTML='';
-  rows.forEach(x=>{
-    const isSd = x.service_type === 'sameday';
-    const from=x.sender_country||'—';const to=[x.receiver_country||'',x.receiver_postcode||''].filter(Boolean).join(' ')||'—';
-    const modeBadge = isSd
-      ? '<span style="font-size:9.5px;font-weight:900;color:var(--moov-navy);background:var(--moov-green);padding:1px 5px;margin-right:4px">⚡ SAME-DAY</span>'
-      : '<span style="font-size:9.5px;font-weight:800;color:var(--mv-purple);background:rgba(65,3,204,0.08);padding:1px 5px;margin-right:4px">🌍 INTL</span>';
+const ADMIN_COUNTRY_TO_ISO = {
+  'UNITED KINGDOM':'GB','UK':'GB','GREAT BRITAIN':'GB','ENGLAND':'GB','SCOTLAND':'GB','WALES':'GB','NORTHERN IRELAND':'GB',
+  'FRANCE':'FR','GERMANY':'DE','SWEDEN':'SE','UNITED STATES':'US','USA':'US','U.S.A.':'US','IRELAND':'IE','REPUBLIC OF IRELAND':'IE',
+  'NETHERLANDS':'NL','HOLLAND':'NL','ITALY':'IT','SPAIN':'ES','BELGIUM':'BE','POLAND':'PL','AUSTRIA':'AT','SWITZERLAND':'CH',
+  'NORWAY':'NO','DENMARK':'DK','FINLAND':'FI','PORTUGAL':'PT','CZECHIA':'CZ','CZECH REPUBLIC':'CZ','HUNGARY':'HU','GREECE':'GR',
+  'ROMANIA':'RO','BULGARIA':'BG','CROATIA':'HR','SLOVAKIA':'SK','SLOVENIA':'SI','LITHUANIA':'LT','LATVIA':'LV','ESTONIA':'EE',
+  'LUXEMBOURG':'LU','MALTA':'MT','CYPRUS':'CY','CANADA':'CA','AUSTRALIA':'AU','NEW ZEALAND':'NZ','JAPAN':'JP','CHINA':'CN',
+  'HONG KONG':'HK','SINGAPORE':'SG','SOUTH KOREA':'KR','KOREA':'KR','INDIA':'IN','TURKEY':'TR','UAE':'AE','UNITED ARAB EMIRATES':'AE',
+  'SAUDI ARABIA':'SA','SOUTH AFRICA':'ZA','MEXICO':'MX','BRAZIL':'BR','TAIWAN':'TW','THAILAND':'TH','MALAYSIA':'MY','VIETNAM':'VN',
+  'ISRAEL':'IL','ICELAND':'IS'
+};
 
-    const tr=document.createElement('tr');
-    tr.innerHTML='<td><button class="rawcopy" data-id="'+x.id+'" style="padding:2px 5px">▸</button></td>' +
-      '<td style="white-space:nowrap">' + qDT(x.created_at) + '</td>' +
-      '<td>' + modeBadge + '<b>' + qesc(x.customer||'(direct)') + '</b></td>' +
-      '<td style="white-space:nowrap">' + qesc(from) + ' → ' + qesc(to) + '</td>' +
-      '<td>' + (x.parcels||1) + ' pcs' + (x.weight_kg ? (' · ' + x.weight_kg + 'kg') : '') + '</td>' +
-      '<td style="color:var(--mv-ink-55)">' + (x.goods_value?('£'+Number(x.goods_value).toFixed(0)):'—') + '</td>' +
-      '<td class="r" style="font-weight:800">' + (x.cheapest!=null?('£'+Number(x.cheapest).toFixed(2)):'—') + '</td>';
+function resolveAdminCountryIso(val) {
+  if (!val) return null;
+  const raw = String(val).trim();
+  if (!raw || raw === '—') return null;
+  const up = raw.toUpperCase();
+  if (/^[A-Z]{2}$/.test(up)) return up === 'UK' ? 'GB' : up;
+  if (ADMIN_COUNTRY_TO_ISO[up]) return ADMIN_COUNTRY_TO_ISO[up];
+  if (P && P.nameToIso && P.nameToIso[raw]) return String(P.nameToIso[raw]).toUpperCase();
+  return null;
+}
+
+function renderAdminIsoSvg(iso) {
+  const c = String(iso || '').toUpperCase();
+  const svgs = {
+    GB: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="36" fill="#012169"/><path d="M0,0 L60,36 M60,0 L0,36" stroke="#fff" stroke-width="7"/><path d="M0,0 L60,36 M60,0 L0,36" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V36 M0,18 H60" stroke="#fff" stroke-width="11"/><path d="M30,0 V36 M0,18 H60" stroke="#C8102E" stroke-width="6.5"/></svg>',
+    FR: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="20" height="36" fill="#002395"/><rect x="20" width="20" height="36" fill="#fff"/><rect x="40" width="20" height="36" fill="#ED2939"/></svg>',
+    DE: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="12" fill="#000"/><rect y="12" width="60" height="12" fill="#DD0000"/><rect y="24" width="60" height="12" fill="#FFCE00"/></svg>',
+    SE: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="36" fill="#006AA7"/><rect x="17" width="8" height="36" fill="#FECC02"/><rect y="14" width="60" height="8" fill="#FECC02"/></svg>',
+    US: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="36" fill="#fff"/><path d="M0,3H60 M0,9H60 M0,15H60 M0,21H60 M0,27H60 M0,33H60" stroke="#B22234" stroke-width="3"/><rect width="26" height="19" fill="#3C3B6E"/><circle cx="6" cy="5" r="1.4" fill="#fff"/><circle cx="13" cy="5" r="1.4" fill="#fff"/><circle cx="20" cy="5" r="1.4" fill="#fff"/><circle cx="9.5" cy="9.5" r="1.4" fill="#fff"/><circle cx="16.5" cy="9.5" r="1.4" fill="#fff"/><circle cx="6" cy="14" r="1.4" fill="#fff"/><circle cx="13" cy="14" r="1.4" fill="#fff"/><circle cx="20" cy="14" r="1.4" fill="#fff"/></svg>',
+    IT: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="20" height="36" fill="#009246"/><rect x="20" width="20" height="36" fill="#fff"/><rect x="40" width="20" height="36" fill="#CE2B37"/></svg>',
+    IE: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="20" height="36" fill="#169B62"/><rect x="20" width="20" height="36" fill="#fff"/><rect x="40" width="20" height="36" fill="#FF883E"/></svg>',
+    NL: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="12" fill="#AE1C28"/><rect y="12" width="60" height="12" fill="#fff"/><rect y="24" width="60" height="12" fill="#21468B"/></svg>',
+    ES: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="36" fill="#AA151B"/><rect y="9" width="60" height="18" fill="#F1BF00"/></svg>',
+    BE: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="20" height="36" fill="#000"/><rect x="20" width="20" height="36" fill="#FAE042"/><rect x="40" width="20" height="36" fill="#ED2939"/></svg>',
+    PL: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="18" fill="#fff"/><rect y="18" width="60" height="18" fill="#DC143C"/></svg>',
+    AT: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="12" fill="#ED2939"/><rect y="12" width="60" height="12" fill="#fff"/><rect y="24" width="60" height="12" fill="#ED2939"/></svg>',
+    CH: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="36" fill="#D52B1E"/><rect x="26" y="7" width="8" height="22" fill="#fff"/><rect x="19" y="14" width="22" height="8" fill="#fff"/></svg>',
+    NO: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="36" fill="#BA0C2F"/><rect x="16" width="10" height="36" fill="#fff"/><rect y="13" width="60" height="10" fill="#fff"/><rect x="18.5" width="5" height="36" fill="#00205B"/><rect y="15.5" width="60" height="5" fill="#00205B"/></svg>',
+    DK: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="36" fill="#C8102E"/><rect x="17" width="6" height="36" fill="#fff"/><rect y="15" width="60" height="6" fill="#fff"/></svg>',
+    FI: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="36" fill="#fff"/><rect x="16" width="9" height="36" fill="#003580"/><rect y="13.5" width="60" height="9" fill="#003580"/></svg>',
+    CA: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="36" fill="#fff"/><rect width="15" height="36" fill="#FF0000"/><rect x="45" width="15" height="36" fill="#FF0000"/><circle cx="30" cy="18" r="6" fill="#FF0000"/></svg>',
+    CN: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="36" fill="#EE1C25"/><circle cx="11" cy="11" r="4.2" fill="#FFFF00"/></svg>',
+    JP: '<svg class="mp-flag-img" viewBox="0 0 60 36"><rect width="60" height="36" fill="#fff"/><circle cx="30" cy="18" r="10" fill="#BC002D"/></svg>'
+  };
+  if (svgs[c]) return svgs[c];
+  if (/^[A-Z]{2}$/.test(c)) {
+    return '<img class="mp-flag-img" src="https://flagcdn.com/w40/' + c.toLowerCase() + '.png" alt="' + qesc(c) + '" loading="lazy"/>';
+  }
+  return '';
+}
+
+function renderAdminFlagEndpoint(countryVal, postcodeVal, forceGbForPostcode) {
+  const cleanCountry = String(countryVal || '').trim();
+  const cleanPostcode = String(postcodeVal || '').trim();
+  const iso = forceGbForPostcode ? 'GB' : resolveAdminCountryIso(cleanCountry);
+  if (iso) {
+    const flagVisual = renderAdminIsoSvg(iso);
+    const labelText = forceGbForPostcode ? cleanCountry : cleanPostcode;
+    const tip = [cleanCountry || iso, cleanPostcode].filter(Boolean).join(' · ');
+    return '<span class="mp-flag-chip' + (labelText ? '' : ' flag-only') + '" title="' + qesc(tip) + '">' +
+      flagVisual +
+      (labelText ? ('<span>' + qesc(labelText) + '</span>') : '') +
+      '</span>';
+  }
+  const fallback = [cleanCountry, cleanPostcode].filter(Boolean).join(' ') || '—';
+  return '<span class="mp-flag-chip"><span>' + qesc(fallback) + '</span></span>';
+}
+
+function renderQuoteLog(rows){
+  const tb = $('qBody');
+  tb.innerHTML = '';
+  const arrowSvg = '<span class="mp-route-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg></span>';
+
+  rows.forEach((x, idx) => {
+    const isSd = x.service_type === 'sameday';
+    const modeRaw = String(x.mode || '').toLowerCase();
+    const isImport = !isSd && modeRaw === 'import';
+    const isReturn = !isSd && modeRaw === 'return';
+
+    let modeBadge = '';
+    if (isSd) {
+      modeBadge = '<span class="mp-mode-pill mp-mode-pill--sameday">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="14" height="12" rx="2"/><polygon points="15 8 19.5 8 23 11.5 23 16 15 16 15 8"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></svg>' +
+        '<span>Same-Day</span></span>';
+    } else if (isReturn) {
+      modeBadge = '<span class="mp-mode-pill mp-mode-pill--intl">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>' +
+        '<span>Return</span></span>';
+    } else if (isImport) {
+      modeBadge = '<span class="mp-mode-pill mp-mode-pill--import">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>' +
+        '<span>Import</span></span>';
+    } else {
+      modeBadge = '<span class="mp-mode-pill mp-mode-pill--intl">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>' +
+        '<span>International</span></span>';
+    }
+
+    const routeHtml = isSd
+      ? ('<div class="mp-route-flags">' +
+          renderAdminFlagEndpoint(x.sender_country || 'Origin', '', true) +
+          arrowSvg +
+          renderAdminFlagEndpoint(x.receiver_country || 'Destination', '', true) +
+        '</div>')
+      : ('<div class="mp-route-flags">' +
+          renderAdminFlagEndpoint(x.sender_country || 'GB', '', false) +
+          arrowSvg +
+          renderAdminFlagEndpoint(x.receiver_country || '—', x.receiver_postcode || '', false) +
+        '</div>');
+
+    const pcsNum = Number(x.parcels) || 1;
+    const shipmentStr = pcsNum + ' pc' + (pcsNum === 1 ? '' : 's') + (Number(x.weight_kg) > 0 ? (' · ' + Number(x.weight_kg) + ' kg') : '');
+    const currSym = (x.currency === 'EUR') ? '€' : (x.currency === 'USD' ? '$' : '£');
+    const valStr = (x.goods_value != null && Number(x.goods_value) > 0)
+      ? (currSym + Number(x.goods_value).toFixed(2).replace(/\.00$/, ''))
+      : '—';
+    const cheapestStr = (x.cheapest != null) ? ('£' + Number(x.cheapest).toFixed(2)) : '—';
+
+    const rowKey = (x.service_type || 'q') + '_' + (x.id != null ? x.id : idx);
+    const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    tr.innerHTML =
+      '<td class="c"><button type="button" class="mp-expand-btn" data-qrow="' + rowKey + '" title="View quoted services &amp; breakdown" aria-expanded="false">' +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' +
+      '</button></td>' +
+      '<td style="white-space:nowrap;font-size:12px;color:#475569">' + qDT(x.created_at) + '</td>' +
+      '<td class="c">' + modeBadge + '</td>' +
+      '<td><b>' + qesc(x.customer || 'Direct Quote') + '</b>' +
+        (x.sender_company ? ('<div style="font-size:11px;color:#64748B">' + qesc(x.sender_company) + '</div>') : '') +
+      '</td>' +
+      '<td class="c">' + routeHtml + '</td>' +
+      '<td class="c" style="white-space:nowrap;font-weight:600">' + qesc(shipmentStr) + '</td>' +
+      '<td class="c mv-num" style="color:#475569;font-weight:600">' + qesc(valStr) + '</td>' +
+      '<td class="c mv-num" style="font-weight:800;color:#32286F;font-size:13.5px">' + qesc(cheapestStr) + '</td>';
+
+    // Build Expandable Quotation History Drawer
+    const drawerTr = document.createElement('tr');
+    drawerTr.id = 'quoteDrawer_' + rowKey;
+    drawerTr.style.display = 'none';
+
+    let svcsList = [];
+    if (Array.isArray(x.services)) {
+      svcsList = x.services;
+    } else if (typeof x.services === 'string') {
+      try { svcsList = JSON.parse(x.services || '[]'); } catch (_) { svcsList = []; }
+    }
+    let dbgObj = null;
+    if (x.debug && typeof x.debug === 'object') dbgObj = x.debug;
+    else if (typeof x.debug === 'string') {
+      try { dbgObj = JSON.parse(x.debug); } catch (_) { dbgObj = null; }
+    }
+
+    let drawerBodyHtml = '';
+    if (isSd && x.raw_sd_quote) {
+      const sdq = x.raw_sd_quote;
+      const baseCost = sdq.base_price != null ? ('£' + Number(sdq.base_price).toFixed(2)) : (sdq.cost_price != null ? ('£' + Number(sdq.cost_price).toFixed(2)) : '—');
+      const sellAmt = sdq.customer_price != null ? ('£' + Number(sdq.customer_price).toFixed(2)) : cheapestStr;
+      drawerBodyHtml =
+        '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:12px 16px">' +
+          '<div style="display:flex;align-items:center;gap:10px">' +
+            courierLogoPill('sameday') +
+            '<div>' +
+              '<div style="font-weight:800;color:#171B2D;font-size:13px">' + qesc(sdq.van_size || 'Dedicated Vehicle') + ' · Point-to-Point Same-Day</div>' +
+              '<div style="font-size:11.5px;color:#64748B">Ref: <b>' + qesc(sdq.quote_ref || ('SD-' + sdq.id)) + '</b>' + (sdq.distance_miles ? (' · Est. ' + Number(sdq.distance_miles).toFixed(1) + ' miles') : '') + ' · ' + qesc(shipmentStr) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:18px">' +
+            '<div style="text-align:center"><div style="font-size:10.5px;color:#64748B;font-weight:600">Net Cost</div><div class="mv-num" style="font-weight:700;color:#475569">' + qesc(baseCost) + '</div></div>' +
+            '<div style="text-align:center"><div style="font-size:10.5px;color:#64748B;font-weight:600">Quoted Price</div><div class="mv-num" style="font-weight:800;color:#32286F;font-size:15px">' + qesc(sellAmt) + '</div></div>' +
+          '</div>' +
+        '</div>';
+    } else if (svcsList && svcsList.length) {
+      const sortedSvcs = svcsList.slice().sort((a, b) => (Number(a.price ?? a.sell ?? 999999)) - (Number(b.price ?? b.sell ?? 999999)));
+      const minP = sortedSvcs.length && sortedSvcs[0].price != null ? Number(sortedSvcs[0].price) : null;
+      drawerBodyHtml =
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:10px">' +
+        sortedSvcs.map(s => {
+          const pVal = s.price != null ? Number(s.price) : (s.sell != null ? Number(s.sell) : null);
+          const cVal = s.cost != null ? Number(s.cost) : null;
+          const isBest = (minP != null && pVal != null && Math.abs(pVal - minP) < 0.005);
+          const carrGuess = String(s.carrier || s.name || 'ups').toLowerCase().includes('dpd') ? 'dpd' : 'ups';
+          return '<div style="background:#FFFFFF;border:' + (isBest ? '1.5px solid #16C77E' : '1px solid #E2E8F0') + ';border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+            '<div style="display:flex;align-items:center;gap:8px;min-width:0">' +
+              courierLogoPill(carrGuess) +
+              '<div style="min-width:0">' +
+                '<div style="font-weight:700;font-size:12.5px;color:#171B2D;display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+                  '<span>' + qesc(s.name || ('Service ' + (s.code || ''))) + '</span>' +
+                  (isBest ? '<span class="mp-lq-badge-mint">Best Rate</span>' : '') +
+                '</div>' +
+                '<div style="font-size:11px;color:#64748B">' +
+                  (s.days ? (qesc(s.days) + ' business day' + (Number(s.days) === 1 ? '' : 's')) : 'Quoted option') +
+                  (cVal != null ? (' · Cost £' + cVal.toFixed(2)) : '') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mv-num" style="font-weight:800;font-size:14.5px;color:#32286F;white-space:nowrap">' + (pVal != null ? ('£' + pVal.toFixed(2)) : '—') + '</div>' +
+          '</div>';
+        }).join('') +
+        '</div>';
+    } else {
+      drawerBodyHtml =
+        '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:10px 14px;font-size:12px;color:#475569;display:flex;flex-wrap:wrap;gap:18px;align-items:center">' +
+          '<div><b>Customer:</b> ' + qesc(x.customer || 'Direct Quote') + '</div>' +
+          '<div><b>Shipment:</b> ' + qesc(shipmentStr) + '</div>' +
+          '<div><b>Declared Value:</b> ' + qesc(valStr) + '</div>' +
+          '<div><b>Best Quoted Rate:</b> <b style="color:#32286F">' + qesc(cheapestStr) + '</b></div>' +
+        '</div>';
+    }
+
+    const metaPills = [];
+    if (dbgObj && dbgObj.markupPct != null) metaPills.push('Card Markup: +' + dbgObj.markupPct + '%');
+    if (dbgObj && dbgObj.hs && dbgObj.hs.lines) metaPills.push('HS Lines: ' + dbgObj.hs.lines + (dbgObj.hs.charge > 0 ? (' (+£' + Number(dbgObj.hs.charge).toFixed(2) + ')') : ''));
+    if (x.token) metaPills.push('Portal Card: /card/' + x.token);
+
+    drawerTr.innerHTML =
+      '<td colspan="8" style="background:#F8FAFC !important;padding:14px 20px !important;border-bottom:1.5px solid #CBD5E1 !important">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">' +
+          '<div style="font-size:11.5px;font-weight:800;color:#171B2D;letter-spacing:0.02em">Quoted Carrier Options (' + (svcsList.length || 1) + ')</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:#64748B;font-weight:600">' +
+            metaPills.map(m => '<span style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:9999px;padding:2px 10px">' + qesc(m) + '</span>').join('') +
+          '</div>' +
+        '</div>' +
+        drawerBodyHtml +
+      '</td>';
+
+    const toggleQuoteRow = (ev) => {
+      if (ev && ev.target && ev.target.closest('a')) return;
+      const btn = tr.querySelector('.mp-expand-btn');
+      const isOpen = drawerTr.style.display !== 'none';
+      drawerTr.style.display = isOpen ? 'none' : 'table-row';
+      if (btn) {
+        btn.classList.toggle('open', !isOpen);
+        btn.setAttribute('aria-expanded', String(!isOpen));
+      }
+    };
+    tr.addEventListener('click', toggleQuoteRow);
+
     tb.appendChild(tr);
+    tb.appendChild(drawerTr);
   });
-  $('qEmpty').textContent=rows.length?'':'No quotes logged yet.';
+  $('qEmpty').textContent = rows.length ? '' : 'No quotes logged yet.';
 }
 
 $('qRefresh').onclick=()=>{loadQuoteStats();loadQuoteLog($('qSearch').value.trim());};
@@ -8685,9 +8943,9 @@ function fillFuelTable(){
     const costVal = f.cost != null ? f.cost : defCost;
     const sellVal = f.sell != null ? f.sell : defSell;
     const tr=document.createElement('tr');
-    tr.innerHTML='<td><div style="display:flex;align-items:center;gap:8px">'+courierLogoPill(svc.carrier)+'<b>'+svc.name+'</b></div></td>' +
-      '<td><input id="fc_'+svc.key+'" type="number" step="0.1" value="'+costVal+'" class="ds-input num" style="width:90px"/> %</td>' +
-      '<td><input id="fs_'+svc.key+'" type="number" step="0.1" value="'+sellVal+'" class="ds-input num" style="width:90px"/> %</td>';
+    tr.innerHTML='<td><div style="display:flex;align-items:center;gap:10px">'+courierLogoPill(svc.carrier)+'<b>'+svc.name+'</b></div></td>' +
+      '<td class="c"><div style="display:inline-flex;align-items:center;gap:6px"><input id="fc_'+svc.key+'" type="number" step="0.1" value="'+costVal+'" class="ds-input num" style="width:86px"/><span style="font-weight:700;color:#475569">%</span></div></td>' +
+      '<td class="c"><div style="display:inline-flex;align-items:center;gap:6px"><input id="fs_'+svc.key+'" type="number" step="0.1" value="'+sellVal+'" class="ds-input num" style="width:86px"/><span style="font-weight:700;color:#475569">%</span></div></td>';
     tb.appendChild(tr);
   });
 }
@@ -8731,16 +8989,19 @@ function buildAccTable(filter = 'all') {
     }
 
     const customerCell = isPct
-      ? ('<div style="display:flex;align-items:center;gap:4px">min £<input id="accSellMin_' + a.key + '" type="number" step="0.01" value="' + (a.sellMin != null ? a.sellMin : (a.min || 14.35)) + '" class="ds-input num" style="width:65px;font-weight:700;color:var(--mv-purple);border-color:var(--mv-purple)" title="Customer Minimum £"/> + <input id="accSellPct_' + a.key + '" type="number" step="0.1" value="' + (a.sellPct != null ? a.sellPct : (a.pct || 3.0)) + '" class="ds-input num" style="width:55px;font-weight:700;color:var(--mv-purple);border-color:var(--mv-purple)" title="Customer %"/> %</div>')
-      : ('<input id="accSell_' + a.key + '" type="number" step="0.01" value="' + sellVal + '" class="ds-input num" style="width:80px;font-weight:700;color:var(--mv-purple);border-color:var(--mv-purple)"/> £');
+      ? ('<div style="display:inline-flex;align-items:center;justify-content:center;gap:4px">min £<input id="accSellMin_' + a.key + '" type="number" step="0.01" value="' + (a.sellMin != null ? a.sellMin : (a.min || 14.35)) + '" class="ds-input num" style="width:68px" title="Customer Minimum £"/> + <input id="accSellPct_' + a.key + '" type="number" step="0.1" value="' + (a.sellPct != null ? a.sellPct : (a.pct || 3.0)) + '" class="ds-input num" style="width:58px" title="Customer %"/> %</div>')
+      : ('<div style="display:inline-flex;align-items:center;justify-content:center;gap:5px"><span style="font-weight:700;color:#475569">£</span><input id="accSell_' + a.key + '" type="number" step="0.01" value="' + sellVal + '" class="ds-input num" style="width:82px"/></div>');
+
+    const trigLabel = String(condText).toLowerCase() === 'toggle' ? 'Optional' : (condText.charAt(0).toUpperCase() + condText.slice(1));
+    const trigPillCls = String(condText).toLowerCase() === 'toggle' ? 'mp-rate-pill--purple' : 'mp-rate-pill--teal';
 
     tr.innerHTML = '<td><b>' + a.name + '</b></td>' +
-      '<td>' + courierLogoPill(carr) + '</td>' +
-      '<td><span class="ds-status ds-status--progress">' + condText + '</span></td>' +
-      '<td>' + (isPct ? ('<input id="accPct_' + a.key + '" type="number" step="0.1" value="' + (a.pct || 3.0) + '" class="ds-input num acc-calc" data-key="' + a.key + '" style="width:65px"/> %') : ('<input id="accList_' + a.key + '" type="number" step="0.01" value="' + (a.list != null ? a.list : 0) + '" class="ds-input num acc-calc" data-key="' + a.key + '" style="width:75px"/> £')) + '</td>' +
-      '<td>' + (isPct ? ('<div style="display:flex;align-items:center;gap:4px"><input id="accDisc_' + a.key + '" type="number" step="0.1" value="' + (a.disc != null ? a.disc : 0) + '" class="ds-input num acc-calc" data-key="' + a.key + '" style="width:50px"/> % &middot; <input id="accMin_' + a.key + '" type="number" step="0.01" value="' + (a.min || 14.35) + '" class="ds-input num acc-calc" data-key="' + a.key + '" style="width:65px" title="Min £"/> min £</div>') : ('<input id="accDisc_' + a.key + '" type="number" step="0.1" value="' + (a.disc != null ? a.disc : 0) + '" class="ds-input num acc-calc" data-key="' + a.key + '" style="width:70px"/> %')) + '</td>' +
-      '<td class="r" style="font-weight:700;color:var(--mv-ink-55);white-space:nowrap" id="accCostLab_' + a.key + '">' + costDisplay + '</td>' +
-      '<td>' + customerCell + '</td>';
+      '<td class="c">' + courierLogoPill(carr) + '</td>' +
+      '<td class="c"><span class="mp-rate-pill ' + trigPillCls + '">' + qesc(trigLabel) + '</span></td>' +
+      '<td class="c">' + (isPct ? ('<div style="display:inline-flex;align-items:center;gap:4px"><input id="accPct_' + a.key + '" type="number" step="0.1" value="' + (a.pct || 3.0) + '" class="ds-input num acc-calc" data-key="' + a.key + '" style="width:66px"/><span>%</span></div>') : ('<div style="display:inline-flex;align-items:center;gap:4px"><span>£</span><input id="accList_' + a.key + '" type="number" step="0.01" value="' + (a.list != null ? a.list : 0) + '" class="ds-input num acc-calc" data-key="' + a.key + '" style="width:78px"/></div>')) + '</td>' +
+      '<td class="c">' + (isPct ? ('<div style="display:inline-flex;align-items:center;gap:4px"><input id="accDisc_' + a.key + '" type="number" step="0.1" value="' + (a.disc != null ? a.disc : 0) + '" class="ds-input num acc-calc" data-key="' + a.key + '" style="width:54px"/> % &middot; min £<input id="accMin_' + a.key + '" type="number" step="0.01" value="' + (a.min || 14.35) + '" class="ds-input num acc-calc" data-key="' + a.key + '" style="width:66px" title="Min £"/></div>') : ('<div style="display:inline-flex;align-items:center;gap:4px"><input id="accDisc_' + a.key + '" type="number" step="0.1" value="' + (a.disc != null ? a.disc : 0) + '" class="ds-input num acc-calc" data-key="' + a.key + '" style="width:72px"/><span>%</span></div>')) + '</td>' +
+      '<td class="c mv-num" style="font-weight:800;color:#32286F;white-space:nowrap" id="accCostLab_' + a.key + '">' + costDisplay + '</td>' +
+      '<td class="c">' + customerCell + '</td>';
     tb.appendChild(tr);
   });
 
@@ -8769,7 +9030,7 @@ function buildAccTable(filter = 'all') {
 }
 
 if ($('saveBtn')) $('saveBtn').onclick=async()=>{
-  $('saveMsg').style.color='var(--mv-purple)'; $('saveMsg').textContent='Saving…';
+  $('saveMsg').style.color='#DDE2FF'; $('saveMsg').textContent='Saving…';
   const fbs={}; SERVICES.forEach(s=>{fbs[s.key]={name:s.name,cost:num('fc_'+s.key),sell:num('fs_'+s.key)};});
   const acc=accList().map(a=>({
     key: a.key,
@@ -8788,8 +9049,8 @@ if ($('saveBtn')) $('saveBtn').onclick=async()=>{
     hsFreeLines:num('hsFreeLines'), hsLineCharge:num('hsLineCharge'), debugRaw:$('debugRaw')?$('debugRaw').checked:false
   };
   const r=await jput('/api/settings',body); const d=await r.json();
-  if(!r.ok){if($('saveMsg')){$('saveMsg').style.color='var(--mv-magenta-deep)';$('saveMsg').textContent=d.error||'Failed to save';}return;}
-  if($('saveMsg')){$('saveMsg').style.color='var(--mv-green-deep)';$('saveMsg').textContent='Settings saved.';}
+  if(!r.ok){if($('saveMsg')){$('saveMsg').style.color='#D91C73';$('saveMsg').textContent=d.error||'Failed to save';}return;}
+  if($('saveMsg')){$('saveMsg').style.color='#1DFB9D';$('saveMsg').textContent='✓ Settings saved';}
   P.settings=Object.assign(P.settings||{},d.settings);
   calc();
 };
@@ -8883,45 +9144,53 @@ async function refreshUsers(){
 
   users.forEach(u => {
     const self = current && u.id === current.id;
-    const initials = (u.name || u.email || 'U').split(' ').map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+    const rawName = (u.name || '').trim();
+    const emailPrefix = String(u.email || '').split('@')[0].replace(/[._-]+/g, ' ').trim();
+    const nameSource = rawName || emailPrefix || 'Member';
+    const initials = nameSource.split(/\s+/).map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'M';
+    const displayName = rawName || (emailPrefix ? (emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1)) : 'Team Member');
+
     const roleBadge = u.role === 'admin'
-      ? '<span class="ds-status ds-status--ok" style="font-size:11px"><span class="ds-mark ds-mark--ok"></span>admin</span>'
-      : '<span class="ds-status ds-status--info" style="font-size:11px"><span class="ds-mark ds-mark--info"></span>sales</span>';
+      ? '<span class="mp-status-pill mp-status-mint" style="border-radius:9999px;min-width:74px">Admin</span>'
+      : '<span class="mp-rate-pill mp-rate-pill--purple" style="min-width:74px">Sales</span>';
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>
         <div style="display:flex;align-items:center;gap:10px">
-          <div style="width:30px;height:30px;border-radius:50%;background:rgba(65,3,204,0.08);color:var(--mv-purple);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;letter-spacing:0.5px;flex:none">${initials}</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:#171B2D;border:1.5px solid #1DFB9D;color:#1DFB9D;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11.5px;letter-spacing:0.4px;flex:none">${qesc(initials)}</div>
           <div>
-            <div style="font-weight:700;color:var(--mv-ink);font-size:13px">${qesc(u.name || '—')}</div>
-            <div style="font-size:11px;color:var(--mv-ink-55)">${qesc(u.email)}</div>
+            <div style="font-weight:800;color:#171B2D;font-size:13px;line-height:1.25">${qesc(displayName)}</div>
+            <div style="font-size:11px;color:#64748B">${qesc(u.email)}</div>
           </div>
         </div>
       </td>
-      <td style="font-size:12.5px;color:var(--mv-ink-55)">${qesc(u.email)}</td>
-      <td>${roleBadge}</td>
-      <td>
-        <select data-id="${u.id}" class="ds-select uRoleSel" style="width:96px;font-size:11.5px;padding:3px 6px">
-          <option value="sales"${u.role === 'sales' ? ' selected' : ''}>sales</option>
-          <option value="admin"${u.role === 'admin' ? ' selected' : ''}>admin</option>
+      <td style="font-size:12.5px;color:#475569">${qesc(u.email)}</td>
+      <td class="c">${roleBadge}</td>
+      <td class="c">
+        <select data-id="${u.id}" class="ds-select uRoleSel" style="width:116px">
+          <option value="sales"${u.role === 'sales' ? ' selected' : ''}>Sales</option>
+          <option value="admin"${u.role === 'admin' ? ' selected' : ''}>Admin</option>
         </select>
       </td>
-      <td>
-        <div style="display:inline-flex;gap:4px;align-items:center">
-          <input type="password" class="ds-input uPwInput" data-id="${u.id}" placeholder="new password" style="width:110px;font-size:11.5px;padding:3px 6px"/>
-          <button class="ds-btn ds-btn-secondary uPwBtn" data-id="${u.id}" style="padding:4px 8px;font-size:11px;font-weight:600">Set</button>
+      <td class="c">
+        <div style="display:inline-flex;gap:6px;align-items:center;justify-content:center">
+          <input type="password" class="ds-input uPwInput" data-id="${u.id}" placeholder="New password" style="width:136px;height:30px !important"/>
+          <button type="button" class="mp-tbl-btn mp-tbl-btn--dark uPwBtn" data-id="${u.id}" style="height:30px !important;padding:0 13px !important">Set</button>
         </div>
       </td>
-      <td class="r">
+      <td class="c">
         ${self
-          ? '<span class="ds-status ds-status--progress" style="font-size:11px"><span class="ds-mark ds-mark--progress"></span>YOU</span>'
-          : `<button class="ds-btn ds-btn-danger uDelBtn" data-id="${u.id}" data-email="${qesc(u.email)}" style="padding:4px 8px;font-size:11px">Delete</button>`
+          ? '<span class="mp-rate-pill mp-rate-pill--teal">Current Login</span>'
+          : `<button type="button" class="mp-tbl-btn mp-tbl-btn--danger uDelBtn" data-id="${u.id}" data-email="${qesc(u.email)}">Delete</button>`
         }
       </td>
     `;
     tb.appendChild(tr);
   });
+
+  // Enhance role dropdowns inside the Team table with rounded floating Figma menus
+  enhanceAdminSelects(tb);
 
   // Attach event handlers to role dropdowns, password reset, and delete actions
   document.querySelectorAll('.uRoleSel').forEach(sel => {
@@ -8985,14 +9254,14 @@ async function refreshUsers(){
 }
 
 if ($('upsTest')) $('upsTest').onclick=async()=>{
-  $('upsMsg').style.color='var(--mv-purple)';$('upsMsg').textContent='Testing UPS connection…';
+  $('upsMsg').style.color='#DDE2FF';$('upsMsg').textContent='Testing UPS connection…';
   const sample={mode:'import',sender:{country:'DE',city:'Berlin',postcode:'10115',line1:'Hauptstrasse 1',name:'Test Sender'},
     receiver:{country:'GB',city:'Sheffield',postcode:'S9 3AJ',line1:'Units 3-5 Kettlebridge Road',line2:'Parkway Link',name:'Test Receiver'},
     packages:[{qty:1,weight:5,l:30,w:20,h:15}],value:250,currency:'GBP'};
   const r=await jpost('/api/ups-test',sample);const d=await r.json();
-  if(!r.ok){if($('upsMsg')){$('upsMsg').style.color='var(--mv-magenta-deep)';$('upsMsg').textContent=d.error||'Test failed';}return;}
-  if($('upsMsg')){$('upsMsg').style.color='var(--mv-green-deep)';$('upsMsg').textContent='Test complete';}
-  if($('upsResult')) $('upsResult').innerHTML='Environment: <b>'+d.env+'</b> · Credentials: <b>'+(d.configured?'configured':'missing')+'</b> · Token: <b>'+d.token+'</b> · Services: <b>'+(d.services||[]).length+' returned</b>';
+  if(!r.ok){if($('upsMsg')){$('upsMsg').style.color='#D91C73';$('upsMsg').textContent=d.error||'Test failed';}return;}
+  if($('upsMsg')){$('upsMsg').style.color='#1DFB9D';$('upsMsg').textContent='✓ Test complete';}
+  if($('upsResult')) $('upsResult').innerHTML='Environment: <b style="color:#1DFB9D">'+d.env+'</b> · Credentials: <b style="color:#1DFB9D">'+(d.configured?'configured':'missing')+'</b> · Token: <b style="color:#1DFB9D">'+d.token+'</b> · Services: <b style="color:#1DFB9D">'+(d.services||[]).length+' returned</b>';
 };
 
 function enhanceAdminSteppers(scope) {
@@ -9034,15 +9303,23 @@ function enhanceAdminSteppers(scope) {
   });
 }
 
+function closeAllAdminSelectMenus() {
+  document.querySelectorAll('.mp-select-wrap.open').forEach(w => w.classList.remove('open'));
+  document.querySelectorAll('.mp-select-menu.mp-fixed-menu').forEach(m => { m.style.display = 'none'; });
+}
+
 function enhanceAdminSelects(scope) {
-  const selects = (scope || document).querySelectorAll('.ds-section select, .ds-modal select');
+  const isScopedTable = scope && scope !== document && (scope.closest && (scope.closest('.ds-table') || scope.closest('table')));
+  const selects = isScopedTable
+    ? scope.querySelectorAll('select')
+    : (scope || document).querySelectorAll('.ds-section select, .ds-modal select');
   selects.forEach(sel => {
     if (sel.dataset.mpSelectEnhanced) return;
-    if (sel.closest('.ds-table') || sel.closest('table')) return;
+    const inTable = !!(sel.closest('.ds-table') || sel.closest('table'));
     sel.dataset.mpSelectEnhanced = '1';
 
     const wrap = document.createElement('div');
-    wrap.className = 'mp-select-wrap';
+    wrap.className = 'mp-select-wrap' + (inTable ? ' mp-table-select' : '');
     if (sel.style.width) wrap.style.width = sel.style.width;
     if (sel.style.flex) wrap.style.flex = sel.style.flex;
 
@@ -9054,9 +9331,13 @@ function enhanceAdminSelects(scope) {
     trig.type = 'button';
     trig.className = 'mp-select-trigger';
     const menu = document.createElement('div');
-    menu.className = 'mp-select-menu';
+    menu.className = 'mp-select-menu' + (inTable ? ' mp-fixed-menu' : '');
+    if (inTable) {
+      document.body.appendChild(menu);
+    } else {
+      wrap.appendChild(menu);
+    }
     wrap.appendChild(trig);
-    wrap.appendChild(menu);
 
     const syncFromSelect = () => {
       const curOpt = sel.options[sel.selectedIndex] || sel.options[0];
@@ -9070,7 +9351,7 @@ function enhanceAdminSelects(scope) {
           ev.stopPropagation();
           sel.selectedIndex = idx;
           sel.value = opt.value;
-          wrap.classList.remove('open');
+          closeAllAdminSelectMenus();
           syncFromSelect();
           sel.dispatchEvent(new Event('input', { bubbles: true }));
           sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -9087,19 +9368,30 @@ function enhanceAdminSelects(scope) {
 
     trig.addEventListener('click', (ev) => {
       ev.stopPropagation();
+      if (!document.body.contains(wrap)) {
+        if (menu.parentNode) menu.parentNode.removeChild(menu);
+        return;
+      }
       const wasOpen = wrap.classList.contains('open');
-      document.querySelectorAll('.mp-select-wrap.open').forEach(w => w.classList.remove('open'));
+      closeAllAdminSelectMenus();
       if (!wasOpen) {
         syncFromSelect();
         wrap.classList.add('open');
+        if (inTable) {
+          const rect = trig.getBoundingClientRect();
+          menu.style.minWidth = Math.max(rect.width, 120) + 'px';
+          menu.style.left = rect.left + 'px';
+          menu.style.top = (rect.bottom + 5) + 'px';
+          menu.style.display = 'block';
+        }
       }
     });
   });
 }
 
-document.addEventListener('click', () => {
-  document.querySelectorAll('.mp-select-wrap.open').forEach(w => w.classList.remove('open'));
-});
+document.addEventListener('click', closeAllAdminSelectMenus);
+window.addEventListener('scroll', closeAllAdminSelectMenus, true);
+window.addEventListener('resize', closeAllAdminSelectMenus);
 
 enhanceAdminSteppers(document);
 enhanceAdminSelects(document);

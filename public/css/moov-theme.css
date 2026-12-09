@@ -2438,32 +2438,61 @@ button.print:hover:not(:disabled),
   flex-shrink: 0;
 }
 
-/* High-Contrast Inputs, Selects & Buttons INSIDE White Data Tables (.ds-table) */
+/* High-Contrast Inputs, Selects & Buttons INSIDE White Data Tables (.ds-table)
+   Must beat .mp-workspace .ds-section:not(...) input:not(...):not(...):not(...) (0,6,1) */
+.mp-workspace .ds-section .ds-table input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 .mp-workspace .ds-table input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.mp-workspace .ds-section .ds-table .ds-input,
 .mp-workspace .ds-table .ds-input,
-.ds-modal .mp-white-subtable input:not([type="checkbox"]):not([type="radio"]) {
+.ds-modal .ds-table input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.ds-modal .mp-white-subtable input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
   height: 32px !important;
   border-radius: 9999px !important;
   background-color: #F1F5F9 !important;
-  border: 1px solid #CBD5E1 !important;
+  background-image: none !important;
+  border: 1.5px solid #CBD5E1 !important;
   color: #171B2D !important;
+  -webkit-text-fill-color: #171B2D !important;
+  caret-color: #171B2D !important;
   font-family: var(--font-family) !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
   padding: 0 12px !important;
+  text-align: center !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+.mp-workspace .ds-section .ds-table input[type="text"]:not(.num),
+.mp-workspace .ds-section .ds-table input[type="password"],
+.mp-workspace .ds-table input[type="text"]:not(.num),
+.mp-workspace .ds-table input[type="password"] {
   text-align: left !important;
 }
+.mp-workspace .ds-section .ds-table input::placeholder,
+.mp-workspace .ds-table input::placeholder,
+.ds-modal .ds-table input::placeholder,
+.ds-modal .mp-white-subtable input::placeholder {
+  color: #64748B !important;
+  -webkit-text-fill-color: #64748B !important;
+  font-weight: 500 !important;
+  opacity: 1 !important;
+}
+.mp-workspace .ds-section .ds-table input:focus,
 .mp-workspace .ds-table input:focus,
+.ds-modal .ds-table input:focus,
 .ds-modal .mp-white-subtable input:focus {
   border-color: #171B2D !important;
   background-color: #FFFFFF !important;
-  box-shadow: 0 0 0 2px rgba(29, 251, 157, 0.35) !important;
+  color: #171B2D !important;
+  -webkit-text-fill-color: #171B2D !important;
+  box-shadow: 0 0 0 2.5px rgba(29, 251, 157, 0.45) !important;
 }
+.mp-workspace .ds-section .ds-table select,
+.mp-workspace .ds-section .ds-table .ds-select,
 .mp-workspace .ds-table select,
 .mp-workspace .ds-table .ds-select {
   height: 32px !important;
   border-radius: 9999px !important;
-  border: 1px solid #CBD5E1 !important;
+  border: 1.5px solid #CBD5E1 !important;
   color: #171B2D !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -2471,6 +2500,302 @@ button.print:hover:not(:disabled),
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7' fill='none'%3E%3Cpath d='M1.5 1.5L5.5 5.5L9.5 1.5' stroke='%23171B2D' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
     linear-gradient(to left, #1DFB9D 0, #1DFB9D 28px, #F1F5F9 28px, #F1F5F9 100%) !important;
+}
+
+/* Custom Rounded Figma Dropdown Trigger Inside White Data Tables (.mp-table-select) */
+.mp-select-wrap.mp-table-select {
+  display: inline-block;
+  width: auto;
+  min-width: 112px;
+  vertical-align: middle;
+}
+.mp-select-wrap.mp-table-select .mp-select-trigger {
+  height: 32px;
+  border-radius: 9999px;
+  border: 1.5px solid #CBD5E1;
+  color: #171B2D !important;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 36px 0 13px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7' fill='none'%3E%3Cpath d='M1.5 1.5L5.5 5.5L9.5 1.5' stroke='%23171B2D' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+    linear-gradient(to left, #1DFB9D 0, #1DFB9D 28px, #F1F5F9 28px, #F1F5F9 100%);
+  background-color: #F1F5F9;
+}
+.mp-select-wrap.mp-table-select.open .mp-select-trigger,
+.mp-select-wrap.mp-table-select .mp-select-trigger:hover {
+  border-color: #171B2D;
+  box-shadow: 0 0 0 2px rgba(29, 251, 157, 0.35);
+}
+.mp-select-menu.mp-fixed-menu {
+  position: fixed !important;
+  z-index: 9999 !important;
+  border-radius: 14px !important;
+  background: #444857 !important;
+  border: 1.5px solid #1DFB9D !important;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.42) !important;
+  overflow: hidden;
+}
+
+/* Table Column Alignment Helpers (.c = centered, .r = right) */
+.ds-table th.c,
+.ds-table td.c {
+  text-align: center !important;
+}
+.ds-table th.r,
+.ds-table td.r {
+  text-align: right !important;
+}
+
+/* Quote Log Expand Button, Route Flags & Sleek Mode Pills */
+.mp-expand-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50% !important;
+  background: #F1F5F9 !important;
+  border: 1.5px solid #CBD5E1 !important;
+  color: #171B2D !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0 !important;
+  transition: all 0.16s ease;
+}
+.mp-expand-btn svg {
+  transition: transform 0.18s ease;
+}
+.mp-expand-btn:hover {
+  background: #171B2D !important;
+  border-color: #1DFB9D !important;
+  color: #1DFB9D !important;
+}
+.mp-expand-btn.open {
+  background: #171B2D !important;
+  border-color: #1DFB9D !important;
+  color: #1DFB9D !important;
+}
+.mp-expand-btn.open svg {
+  transform: rotate(90deg);
+}
+
+.mp-route-flags {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.mp-flag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 9999px;
+  padding: 3px 9px 3px 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #171B2D;
+  line-height: 1;
+}
+.mp-flag-chip.flag-only {
+  padding: 4px 7px;
+}
+.mp-flag-img {
+  width: 20px;
+  height: 14px;
+  border-radius: 2.5px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.15);
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.mp-route-arrow {
+  color: #64748B;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mp-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 23px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  font-family: var(--font-family);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.15px;
+  white-space: nowrap;
+  line-height: 1;
+}
+.mp-mode-pill svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+.mp-mode-pill--intl {
+  background: rgba(111, 75, 159, 0.13);
+  color: #553586;
+  border: 1px solid rgba(111, 75, 159, 0.35);
+}
+.mp-mode-pill--import {
+  background: rgba(65, 3, 204, 0.10);
+  color: #4103CC;
+  border: 1px solid rgba(65, 3, 204, 0.28);
+}
+.mp-mode-pill--sameday {
+  background: rgba(29, 251, 157, 0.22);
+  color: #0D5C3E;
+  border: 1px solid #16C77E;
+}
+
+/* Condensed Active Customer Rate Cards Table & Uniform 26px Action/Status Pills */
+#cards .ds-table tbody td {
+  padding: 8px 10px !important;
+}
+.mp-rate-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 1;
+}
+.mp-rate-pill--purple {
+  background: rgba(111, 75, 159, 0.13);
+  color: #4C2E78;
+  border: 1px solid rgba(111, 75, 159, 0.32);
+}
+.mp-rate-pill--emerald {
+  background: rgba(26, 116, 90, 0.12);
+  color: #0F5C44;
+  border: 1px solid rgba(26, 116, 90, 0.34);
+}
+.mp-rate-pill--teal {
+  background: rgba(36, 115, 148, 0.12);
+  color: #165670;
+  border: 1px solid rgba(36, 115, 148, 0.32);
+}
+.mp-rate-pill--muted {
+  background: #F1F5F9;
+  color: #64748B;
+  border: 1px solid #CBD5E1;
+}
+
+/* Interactive Click-to-Toggle Active / Inactive Pill + Matching 26px Compact Action Buttons */
+.mp-status-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 26px;
+  min-width: 82px;
+  padding: 0 11px;
+  border-radius: 9999px !important;
+  font-family: var(--font-family) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  user-select: none;
+}
+.mp-status-toggle-pill .mp-st-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.mp-status-toggle-pill.is-active {
+  background: rgba(29, 251, 157, 0.24) !important;
+  color: #0B4F35 !important;
+  border: 1.5px solid #16C77E !important;
+}
+.mp-status-toggle-pill.is-active .mp-st-dot {
+  background: #0D9F65;
+}
+.mp-status-toggle-pill.is-active:hover {
+  background: #1DFB9D !important;
+  color: #171B2D !important;
+  border-color: #171B2D !important;
+}
+.mp-status-toggle-pill.is-inactive {
+  background: rgba(217, 28, 115, 0.10) !important;
+  color: #B3135C !important;
+  border: 1.5px solid rgba(217, 28, 115, 0.42) !important;
+}
+.mp-status-toggle-pill.is-inactive .mp-st-dot {
+  background: #D91C73;
+}
+.mp-status-toggle-pill.is-inactive:hover {
+  background: rgba(217, 28, 115, 0.20) !important;
+  border-color: #D91C73 !important;
+}
+
+.mp-tbl-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 26px !important;
+  padding: 0 11px !important;
+  border-radius: 9999px !important;
+  font-family: var(--font-family) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.mp-tbl-btn--mint {
+  background: #1DFB9D !important;
+  color: #171B2D !important;
+  border: 1px solid #16D988 !important;
+}
+.mp-tbl-btn--mint:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 2px 8px rgba(29, 251, 157, 0.35);
+}
+.mp-tbl-btn--dark {
+  background: #171B2D !important;
+  color: #FFFFFF !important;
+  border: 1px solid #171B2D !important;
+}
+.mp-tbl-btn--dark:hover {
+  background: #23283D !important;
+  border-color: #1DFB9D !important;
+  color: #1DFB9D !important;
+}
+.mp-tbl-btn--light {
+  background: #F1F5F9 !important;
+  color: #171B2D !important;
+  border: 1px solid #CBD5E1 !important;
+}
+.mp-tbl-btn--light:hover {
+  background: #E2E8F0 !important;
+  border-color: #94A3B8 !important;
+}
+.mp-tbl-btn--danger {
+  background: rgba(217, 28, 115, 0.10) !important;
+  color: #C81668 !important;
+  border: 1px solid rgba(217, 28, 115, 0.38) !important;
+}
+.mp-tbl-btn--danger:hover {
+  background: #D91C73 !important;
+  color: #FFFFFF !important;
+  border-color: #D91C73 !important;
 }
 
 /* Rounded Admin Refresh, Copy & Secondary Action Buttons */

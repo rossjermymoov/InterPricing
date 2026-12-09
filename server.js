@@ -2798,8 +2798,11 @@ app.get('/api/shipments/:tracking/track', async (req, res) => {
           isCollected: !!resObj.isCollected,
           isDelivered: !!resObj.isDelivered,
           stage: resObj.stage || (resObj.isDelivered ? 7 : (resObj.isCollected ? 1 : 0)),
+          uiStage: resObj.uiStage || (resObj.isDelivered ? 7 : (resObj.isCollected ? 2 : 1)),
           stageName: resObj.stageName || (resObj.isDelivered ? 'Delivered' : (resObj.isCollected ? 'Collected' : 'Booked')),
           stageDesc: resObj.stageDesc || '',
+          stageTimestamps: resObj.stageTimestamps || {},
+          lastScan: resObj.latestScan || null,
           lastLocation: resObj.lastLocation || '',
           activities: resObj.activities || [],
           delivery: resObj.delivery || {},
@@ -2817,6 +2820,33 @@ app.get('/api/shipments/:tracking/track', async (req, res) => {
     const allDelivered = parcelResults.length > 0 && parcelResults.every(p => p.isDelivered);
     const anyDelivered = parcelResults.some(p => p.isDelivered);
     const maxStage = parcelResults.reduce((max, p) => Math.max(max, p.stage || 0), (allDelivered ? 7 : (anyCollected ? 1 : 0)));
+    const maxUiStage = parcelResults.reduce((max, p) => Math.max(max, p.uiStage || 1), (allDelivered ? 7 : (anyCollected ? 2 : 1)));
+
+    // Merge stageTimestamps across parcels (primary parcel takes precedence) + guarantee Stage 1 (Booked) has booking date/time
+    const mergedStageTimestamps = {};
+    parcelResults.forEach(p => {
+      if (p && p.stageTimestamps) {
+        Object.keys(p.stageTimestamps).forEach(k => {
+          if (!mergedStageTimestamps[k]) mergedStageTimestamps[k] = p.stageTimestamps[k];
+        });
+      }
+    });
+    if (primary && primary.stageTimestamps) {
+      Object.assign(mergedStageTimestamps, primary.stageTimestamps);
+    }
+    if (!mergedStageTimestamps[1] && shipment && shipment.created_at) {
+      const bd = new Date(shipment.created_at);
+      if (!isNaN(bd.getTime())) {
+        const shortTs = bd.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'Europe/London' }) + ', ' +
+                        bd.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
+        mergedStageTimestamps[1] = {
+          timestamp: shortTs,
+          shortTimestamp: shortTs,
+          location: 'Label Created',
+          statusText: 'Order Booked',
+        };
+      }
+    }
 
     const calculatedDbStatus = allDelivered ? 'delivered' : (anyCollected ? 'in_transit' : (shipment && shipment.status ? shipment.status : 'booked'));
     if (shipment && db.hasDb && shipment.status !== 'cancelled' && shipment.status !== calculatedDbStatus) {
@@ -2830,6 +2860,7 @@ app.get('/api/shipments/:tracking/track', async (req, res) => {
     res.json({
       ok: parcelResults.some(p => p.ok),
       shipmentId: (shipment && (shipment.shipment_id || shipment.id)) || null,
+      bookedAt: (shipment && shipment.created_at) || null,
       trackingNumber: tracking,
       masterTracking: (shipment && shipment.tracking_number) || tracking,
       statusCode: primary.statusCode || (allDelivered ? 'D' : (anyCollected ? 'IT' : 'M')),
@@ -2838,8 +2869,10 @@ app.get('/api/shipments/:tracking/track', async (req, res) => {
       isDelivered: allDelivered,
       anyDelivered: anyDelivered,
       stage: maxStage,
-      stageName: primary.stageName || (allDelivered ? 'Delivered' : 'In Transit'),
+      uiStage: maxUiStage,
+      stageName: primary.stageName || (allDelivered ? 'Delivered' : (anyCollected ? 'In Transit' : 'Booked')),
       stageDesc: primary.stageDesc || '',
+      stageTimestamps: mergedStageTimestamps,
       lastLocation: primary.lastLocation || '',
       activities: primary.activities || [],
       delivery: primary.delivery || {},

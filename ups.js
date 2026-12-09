@@ -1813,6 +1813,7 @@ async function trackShipment(trackingNumber) {
     isCollected,
     isDelivered,
     stage: stageInfo.stage,
+    uiStage: stageInfo.uiStage,
     stageName: stageInfo.stageName,
     stageDesc: stageInfo.stageDesc,
     stageTimestamps: stageInfo.stageTimestamps,
@@ -1838,47 +1839,30 @@ async function trackShipment(trackingNumber) {
   };
 }
 
-// Deterministic normalization engine for UPS tracking milestones into 7 operational stages with scan timestamps
+// Deterministic normalization engine for UPS tracking milestones into the 7 UI operational stages (1=Booked .. 7=Delivered) with scan timestamps
 function normalizeTrackingStages({ statusCode, statusDescription, isCollected, isDelivered, activities, deliveryInfo }) {
-  const STAGES = [
-    { stage: 1, name: 'Collected', desc: 'Supplier Pickup' },
-    { stage: 2, name: 'In Transit', desc: 'Origin Transit' },
-    { stage: 3, name: 'At Hub', desc: 'Export Hub' },
-    { stage: 4, name: 'In Transit', desc: 'Cross-Border' },
-    { stage: 5, name: 'At Depot', desc: 'UK Depot' },
-    { stage: 6, name: 'Out for Delivery', desc: 'Local Driver' },
+  const UI_STAGES = [
+    { stage: 1, name: 'Booked', desc: 'Label Ready' },
+    { stage: 2, name: 'Collected', desc: 'Driver Pickup' },
+    { stage: 3, name: 'Origin Hub', desc: 'Export Sort' },
+    { stage: 4, name: 'In Transit', desc: 'Linehaul' },
+    { stage: 5, name: 'Local Depot', desc: 'Arrival Scan' },
+    { stage: 6, name: 'Out for Delivery', desc: 'With Courier' },
     { stage: 7, name: 'Delivered', desc: 'Signed & Complete' },
   ];
 
+  // Keyed 1..7 matching UI STAGES directly!
   const stageTimestamps = {};
-
-  if (isDelivered || statusCode === 'D' || (deliveryInfo && deliveryInfo.receivedBy)) {
-    const delTime = deliveryInfo && (deliveryInfo.date || deliveryInfo.deliveryDate) ? formatUpsDateTime(deliveryInfo.date || deliveryInfo.deliveryDate, deliveryInfo.time || deliveryInfo.deliveryTime) : null;
-    stageTimestamps[7] = {
-      timestamp: delTime ? delTime.timestamp : '',
-      shortTimestamp: delTime ? delTime.shortTimestamp : '',
-      location: (deliveryInfo && deliveryInfo.location) || 'Destination',
-      statusText: 'Signed by ' + ((deliveryInfo && deliveryInfo.receivedBy) || 'Recipient'),
-    };
-    return {
-      stage: 7,
-      stageName: 'Delivered',
-      stageDesc: 'Signed & Complete',
-      stageTimestamps,
-      lastLocation: (deliveryInfo && deliveryInfo.location) || 'Destination',
-      latestStatusText: 'Delivered' + ((deliveryInfo && deliveryInfo.receivedBy) ? (' to ' + deliveryInfo.receivedBy) : ''),
-    };
-  }
-
-  let highestStage = isCollected ? 1 : 0;
+  let highestUiStage = isCollected ? 2 : 1;
   let lastLoc = '';
   let latestDesc = statusDescription || '';
 
-  // Reverse chronological or chronological pass over all scan activities
+  // Always scan ALL activities (even when delivered!) so every stage along the timeline gets its real date & timestamp
   if (Array.isArray(activities) && activities.length > 0) {
     activities.forEach((act, idx) => {
       const desc = ((act.status && act.status.description) || (act.activityScan && act.activityScan.description) || '').toLowerCase();
       const code = ((act.status && act.status.code) || (act.activityScan && act.activityScan.type) || '').toUpperCase();
+      const type = ((act.status && act.status.type) || '').toUpperCase();
       const loc = (act.location && act.location.address)
         ? [act.location.address.city, act.location.address.countryCode].filter(Boolean).join(', ')
         : '';
@@ -1894,16 +1878,18 @@ function normalizeTrackingStages({ statusCode, statusDescription, isCollected, i
           stageTimestamps[stNum] = {
             timestamp: dt.timestamp,
             shortTimestamp: dt.shortTimestamp,
+            dateFormatted: dt.dateFormatted,
+            timeFormatted: dt.timeFormatted,
             location: loc,
             statusText: (act.status && act.status.description) || (act.activityScan && act.activityScan.description) || desc,
           };
         }
       };
 
-      const isManifest = desc.includes('order processed') || desc.includes('ready for ups') || desc.includes('label created') || desc.includes('shipper created') || desc.includes('electronic billing') || desc.includes('shipment information received') || code === 'MP' || code === 'M';
+      const isManifest = desc.includes('order processed') || desc.includes('ready for ups') || desc.includes('label created') || desc.includes('shipper created') || desc.includes('electronic billing') || desc.includes('shipment information received') || code === 'MP' || code === 'M' || type === 'M';
 
-      // Pre-collection manifest notifications do not advance physical transit stages
       if (isManifest) {
+        recordStageScan(1);
         return;
       }
 
@@ -1913,62 +1899,90 @@ function normalizeTrackingStages({ statusCode, statusDescription, isCollected, i
         city.includes('birmingham') || city.includes('nuneaton') || city.includes('london') ||
         city.includes('feltham') || city.includes('luton') || city.includes('manchester') ||
         city.includes('leeds') || city.includes('bristol') || city.includes('glasgow') ||
+        city.includes('sheffield') ||
         desc.includes('castle donington') || desc.includes('stanford le hope');
 
+      // Stage 7: Delivered
+      if (type === 'D' || code === 'D' || code === 'KB' || code === 'FS' || desc.includes('delivered')) {
+        if (highestUiStage < 7) highestUiStage = 7;
+        recordStageScan(7);
+      }
       // Stage 6: Out for delivery
-      if (code === 'OF' || code === 'OD' || desc.includes('out for delivery') || desc.includes('loaded on delivery') || desc.includes('on vehicle for delivery')) {
-        if (highestStage < 6) highestStage = 6;
+      else if (code === 'OF' || code === 'OD' || desc.includes('out for delivery') || desc.includes('loaded on delivery') || desc.includes('on vehicle for delivery')) {
+        if (highestUiStage < 6) highestUiStage = 6;
         recordStageScan(6);
       }
-      // Stage 5: At destination UK Depot / Hub (any physical scan once physically in the UK / destination country)
+      // Stage 5: Local / Destination UK Depot
       else if (
-        (isUkLoc && (isCollected || highestStage >= 1)) ||
+        (isUkLoc && (isCollected || highestUiStage >= 2)) ||
         desc.includes('destination scan') || desc.includes('import scan') ||
-        ((desc.includes('arrival scan') || desc.includes('warehouse scan') || desc.includes('hub scan') || desc.includes('processing at facility')) && (cCode === 'GB' || isUkLoc) && (isCollected || highestStage >= 1))
+        ((desc.includes('arrival scan') || desc.includes('warehouse scan') || desc.includes('hub scan') || desc.includes('processing at facility')) && (cCode === 'GB' || isUkLoc) && (isCollected || highestUiStage >= 2))
       ) {
-        if (highestStage < 5) highestStage = 5;
+        if (highestUiStage < 5) highestUiStage = 5;
         recordStageScan(5);
       }
-      // Stage 4: Cross-border transit / export customs released / international transit
-      else if (desc.includes('customs') || desc.includes('international') || desc.includes('cross-border') || desc.includes('in transit') || desc.includes('transit') || desc.includes('cleared customs') || desc.includes('carrier processing')) {
-        if (highestStage < 4) highestStage = 4;
-        recordStageScan(4);
-      }
-      // Stage 3: At Export Gateway / Hub (e.g. Cologne, Roissy, Milan, Origin Hub)
-      else if (desc.includes('export scan') || desc.includes('hub') || desc.includes('gateway') || desc.includes('arrival scan') || desc.includes('origin hub') || desc.includes('facility') || code === 'AR' || code === 'HS') {
-        if (highestStage < 3) highestStage = 3;
-        recordStageScan(3);
-      }
-      // Stage 2: Departure from origin facility / moving in origin transit
-      else if (desc.includes('departure scan') || desc.includes('departed from facility') || desc.includes('origin departure') || code === 'DP') {
-        if (highestStage < 2) highestStage = 2;
+      // Stage 2: Collected / Picked up / Origin scan
+      else if (desc.includes('pickup') || desc.includes('picked up') || desc.includes('collection') || desc.includes('collected') || desc.includes('origin scan') || desc.includes('drop-off') || code === 'OR' || (type === 'P' && !desc.includes('ready'))) {
+        if (highestUiStage < 2) highestUiStage = 2;
         recordStageScan(2);
       }
-      // Stage 1: Collected / Picked up / Origin scan
-      else if (desc.includes('pickup') || desc.includes('picked up') || desc.includes('collection') || desc.includes('collected') || desc.includes('origin scan') || desc.includes('drop-off') || code === 'P' || code === 'OR') {
-        if (highestStage < 1) highestStage = 1;
-        recordStageScan(1);
+      // Stage 4: Cross-border transit / export customs / international linehaul
+      else if (desc.includes('customs') || desc.includes('international') || desc.includes('cross-border') || desc.includes('in transit') || desc.includes('cleared customs') || desc.includes('carrier processing') || city.includes('koeln') || city.includes('cologne') || city.includes('roissy')) {
+        if (highestUiStage < 4) highestUiStage = 4;
+        recordStageScan(4);
+      }
+      // Stage 3: Origin Hub / Export Scan / Origin Facility Departure
+      else if (desc.includes('export scan') || desc.includes('origin hub') || desc.includes('gateway') || desc.includes('departure scan') || desc.includes('departed from facility') || desc.includes('arrival scan') || desc.includes('facility') || desc.includes('hub') || code === 'DP' || code === 'AR' || code === 'HS') {
+        if (highestUiStage < 3) highestUiStage = 3;
+        recordStageScan(3);
       }
     });
   }
 
-  // Fallback if status code or description indicates progress
-  const sDescLow = (statusDescription || '').toLowerCase();
-  const isManifestDesc = sDescLow.includes('order processed') || sDescLow.includes('ready for ups') || sDescLow.includes('label created') || sDescLow.includes('shipper created');
-  if (highestStage === 0 && !isManifestDesc) {
-    if (sDescLow.includes('out for delivery')) highestStage = 6;
-    else if (sDescLow.includes('hub') || sDescLow.includes('transit')) highestStage = 3;
-    else if (isCollected) highestStage = 1;
+  if (isDelivered || statusCode === 'D' || (deliveryInfo && deliveryInfo.receivedBy)) {
+    highestUiStage = 7;
+    const delTime = deliveryInfo && (deliveryInfo.date || deliveryInfo.deliveryDate)
+      ? formatUpsDateTime(deliveryInfo.date || deliveryInfo.deliveryDate, deliveryInfo.time || deliveryInfo.deliveryTime)
+      : null;
+    if (!stageTimestamps[7] || (delTime && delTime.shortTimestamp)) {
+      stageTimestamps[7] = {
+        timestamp: (delTime && delTime.timestamp) || (stageTimestamps[7] && stageTimestamps[7].timestamp) || '',
+        shortTimestamp: (delTime && delTime.shortTimestamp) || (stageTimestamps[7] && stageTimestamps[7].shortTimestamp) || '',
+        location: (deliveryInfo && deliveryInfo.location) || (stageTimestamps[7] && stageTimestamps[7].location) || lastLoc || 'Destination',
+        statusText: (deliveryInfo && deliveryInfo.receivedBy) ? ('Signed by ' + deliveryInfo.receivedBy) : 'Delivered',
+      };
+    }
+    return {
+      stage: 7,
+      uiStage: 7,
+      stageName: 'Delivered',
+      stageDesc: 'Signed & Complete',
+      stageTimestamps,
+      lastLocation: (deliveryInfo && deliveryInfo.location) || lastLoc || 'Destination',
+      latestStatusText: 'Delivered' + ((deliveryInfo && deliveryInfo.receivedBy) ? (' to ' + deliveryInfo.receivedBy) : ''),
+    };
   }
 
-  const stageObj = STAGES.find((s) => s.stage === highestStage) || { stage: 0, name: 'Booked', desc: 'Awaiting Collection' };
+  const sDescLow = (statusDescription || '').toLowerCase();
+  const isManifestDesc = sDescLow.includes('order processed') || sDescLow.includes('ready for ups') || sDescLow.includes('label created') || sDescLow.includes('shipper created');
+  if (highestUiStage <= 1 && !isManifestDesc) {
+    if (sDescLow.includes('out for delivery')) highestUiStage = 6;
+    else if (sDescLow.includes('transit')) highestUiStage = 4;
+    else if (sDescLow.includes('hub')) highestUiStage = 3;
+    else if (isCollected) highestUiStage = 2;
+  }
+
+  const stageObj = UI_STAGES.find((s) => s.stage === highestUiStage) || UI_STAGES[0];
+  // Legacy `stage` (0=Booked, 1=Collected..7=Delivered) kept coherent while `uiStage` is 1..7
+  const legacyStage = highestUiStage === 7 ? 7 : (highestUiStage <= 1 ? 0 : (highestUiStage - 1));
   return {
-    stage: highestStage,
-    stageName: highestStage === 0 ? 'Booked' : stageObj.name,
-    stageDesc: highestStage === 0 ? 'Awaiting Collection' : stageObj.desc,
+    stage: legacyStage,
+    uiStage: highestUiStage,
+    stageName: stageObj.name,
+    stageDesc: stageObj.desc,
     stageTimestamps,
     lastLocation: lastLoc,
-    latestStatusText: latestDesc || (highestStage === 0 ? 'Booked (Awaiting Collection)' : stageObj.name),
+    latestStatusText: latestDesc || stageObj.name,
   };
 }
 
