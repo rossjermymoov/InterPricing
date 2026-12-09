@@ -3407,10 +3407,11 @@ app.post('/api/shipments/:id/verify', async (req, res) => {
 // CARD TOKEN: List shipments for a specific customer card (both International & Same-Day)
 app.get('/api/card/:token/shipments', async (req, res) => {
   try {
-    const card = db.hasDb ? await db.getCardByToken(req.params.token) : null;
+    const isDemo = (!db.hasDb && (req.params.token === 'demo' || req.params.token === 'card.html' || req.params.token === 'default'));
+    const card = db.hasDb ? await db.getCardByToken(req.params.token) : (isDemo ? { customer: 'Standard Customer', enabled: true } : null);
     if (!card || card.enabled === false) return res.status(404).json({ error: 'Rate card not available' });
-    const intlList = await db.listShipments({ token: req.params.token, limit: req.query.limit || 50 });
-    const sdList = await db.listSamedayJobs({ token: req.params.token, limit: req.query.limit || 50 });
+    const intlList = db.hasDb ? await db.listShipments({ token: req.params.token, limit: req.query.limit || 50 }) : [];
+    const sdList = db.hasDb ? await db.listSamedayJobs({ token: req.params.token, limit: req.query.limit || 50 }) : [];
 
     const combined = [
       ...intlList.map(x => ({ ...x, _kind: 'intl' })),
@@ -3475,6 +3476,78 @@ app.get('/api/card/:token/shipments', async (req, res) => {
         };
       })
     ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+    if (isDemo && combined.length === 0) {
+      combined.push(
+        {
+          id: 'demo-pva-1',
+          tracking_number: '1ZH2908X9118504138',
+          status: 'collected',
+          mode: 'import',
+          carrier: 'UPS',
+          service_name: 'UPS Standard Import',
+          order_ref: 'INV-544646',
+          prn: '29863D36E9D',
+          sell_price: 184.50,
+          goods_value: 2303.00,
+          total_weight_kg: 28.0,
+          parcels: 4,
+          is_verified: true,
+          verified_by: 'Accounts Team',
+          created_at: '2026-12-08T21:32:28.095Z',
+          sender: { company: 'Paulville AB', name: 'Jessica Mugavero', line1: 'Eriksbergsgatan 10', city: 'Stockholm', postcode: '11430', country: 'SE' },
+          receiver: { company: 'Bessette', name: 'Vanessa', line1: '237 Brompton Road', city: 'London', postcode: 'SW3 2EP', country: 'GB' },
+          documents_attached: { usePva: true, invoice: true, packingSlip: true, ukEori: 'GB471791369000', ukVat: 'GB471791369' },
+          packages: [
+            { qty: 1, weight: 7, l: 60, w: 40, h: 40, trackingNumber: '1ZH2908X9118504138' },
+            { qty: 1, weight: 7, l: 60, w: 40, h: 40, trackingNumber: '1ZH2908X9105799345' },
+            { qty: 1, weight: 7, l: 60, w: 40, h: 40, trackingNumber: '1ZH2908X9112664155' },
+            { qty: 1, weight: 7, l: 60, w: 40, h: 40, trackingNumber: '1ZH2908X9101594564' }
+          ],
+          _kind: 'intl'
+        },
+        {
+          id: 'demo-exp-2',
+          tracking_number: '15504938201944',
+          status: 'in_transit',
+          mode: 'export',
+          carrier: 'DPD',
+          service_name: 'DPD Classic Road',
+          order_ref: 'ORD-6702',
+          prn: null,
+          sell_price: 24.80,
+          goods_value: 115.00,
+          total_weight_kg: 12.0,
+          parcels: 2,
+          created_at: '2026-12-09T14:24:19.000Z',
+          sender: { company: 'Bessette', name: 'Vanessa', city: 'London', postcode: 'SW3 2EP', country: 'GB' },
+          receiver: { company: 'Studio Mitte', name: 'Lukas Weber', line1: 'Torstrasse 94', city: 'Berlin', postcode: '10115', country: 'DE' },
+          documents_attached: { invoice: true },
+          packages: [{ qty: 2, weight: 6, l: 40, w: 30, h: 20, trackingNumber: '15504938201944' }],
+          _kind: 'intl'
+        },
+        {
+          id: 'demo-ret-3',
+          tracking_number: '1ZH2908X9844102931',
+          status: 'booked',
+          mode: 'return',
+          carrier: 'UPS',
+          service_name: 'UPS Express Saver Return',
+          order_ref: 'RET-4873',
+          prn: null,
+          sell_price: 34.90,
+          goods_value: 140.00,
+          total_weight_kg: 1.5,
+          parcels: 1,
+          created_at: '2026-12-09T19:12:51.000Z',
+          sender: { company: '', name: 'Sarah Jenkins', line1: '42 Mercer St', city: 'New York', postcode: '10013', country: 'US' },
+          receiver: { company: 'Bessette', name: 'Returns Desk', line1: '237 Brompton Road', city: 'London', postcode: 'SW3 2EP', country: 'GB' },
+          documents_attached: { invoice: true, driverBringsLabel: true },
+          packages: [{ qty: 1, weight: 1.5, l: 30, w: 20, h: 15, trackingNumber: '1ZH2908X9844102931' }],
+          _kind: 'intl'
+        }
+      );
+    }
 
     res.json({ shipments: combined });
   } catch (e) {

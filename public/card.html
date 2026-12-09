@@ -476,6 +476,32 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
   white-space: nowrap;
   margin-top: 16px;
 }
+.rc-parcel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rc-parcel-dup {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: var(--moov-navy);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: all .12s ease;
+}
+.rc-parcel-dup:hover {
+  background: rgba(29, 251, 157, 0.16);
+  border-color: var(--moov-green-hover);
+}
 .rc-parcel-rm {
   height: 36px;
   width: 34px;
@@ -1744,7 +1770,10 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 .ipgrid { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: flex-end; width: 100%; }
 .ipgrid .f input, .ipgrid .f select { width: 100%; }
 .iparcel .f input.ipfix { background: #f1f5f9; color: #64748b; cursor: not-allowed; }
-.rmP { position: absolute; top: 12px; right: 12px; border: 1px solid #fecaca; background: #fff; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; color: #ef4444; font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.iparcel-top-actions { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.dupP { border: 1px solid #cbd5e1; background: #fff; height: 28px; padding: 0 10px; border-radius: 6px; cursor: pointer; color: #121624; font-size: 11.5px; font-weight: 800; font-family: inherit; display: inline-flex; align-items: center; gap: 4px; }
+.dupP:hover { background: rgba(29, 251, 157, 0.16); border-color: #04a562; }
+.rmP { border: 1px solid #fecaca; background: #fff; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; color: #ef4444; font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .rmP:hover { background: #fef2f2; border-color: #ef4444; }
 .addP { border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #121624; font-weight: 700; font-size: 12.5px; padding: 8px 16px; cursor: pointer; font-family: inherit; transition: all .15s ease; }
 .addP:hover { background: #f1f5f9; border-color: #94a3b8; }
@@ -2715,7 +2744,10 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 <span>Parcels</span>
                 <span class="rc-parcels-summary" id="rcParcelSummary">1 parcel · 5.0 kg actual</span>
               </div>
-              <button type="button" class="btn-rc-add-parcel" id="btnAddRcParcel">+ Add Parcel</button>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn-rc-add-parcel" id="btnCopyLastRcParcel" title="Add another box with the same dimensions as the last one">⧉ Copy Last Box</button>
+                <button type="button" class="btn-rc-add-parcel" id="btnAddRcParcel">+ Add Parcel</button>
+              </div>
             </div>
             <div class="rc-parcels-list" id="rcParcelsList">
               <div class="rc-parcel-row" data-pidx="0">
@@ -2740,7 +2772,10 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                   <label>Height (cm)</label>
                   <input id="H" type="number" min="0" step="1" placeholder="H" class="rp-h"/>
                 </div>
-                <div style="width:34px"></div>
+                <div class="rc-parcel-actions">
+                  <button type="button" class="rc-parcel-dup" title="Copy this box's dimensions">⧉ Copy</button>
+                  <span style="width:34px;display:inline-block"></span>
+                </div>
               </div>
             </div>
           </div>
@@ -2876,7 +2911,10 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
         <div class="phead"><span class="pn">2</span><h3>Packages &amp; UK Customs (PVA)</h3><span class="sub">Add each parcel size, declared customs value, and VAT deferral preference.</span></div>
         <div id="iparcels"></div>
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:14px">
-          <button type="button" class="addP" id="iaddParcel">＋ Add another package</button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <button type="button" class="addP" id="icopyLastParcel" title="Add another package with the same dimensions as the last one">⧉ Copy last package (same size)</button>
+            <button type="button" class="addP" id="iaddParcel">＋ Add another package</button>
+          </div>
           <div class="isum" id="isummary" style="margin:0;font-size:13px;font-weight:700"></div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:16px 24px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--mv-hairline-2);align-items:flex-start">
@@ -3986,9 +4024,11 @@ function renumberRcParcels() {
   });
 }
 
-function addRcParcel() {
+function addRcParcel(opts) {
   const list = $('rcParcelsList');
   if (!list) return;
+  const copyFrom = (opts && opts.copyFrom) || null;
+  const insertAfter = (opts && opts.insertAfter) || null;
   const idx = rcParcelSeq++;
   const wrap = document.createElement('div');
   wrap.className = 'rc-parcel-row';
@@ -4000,9 +4040,25 @@ function addRcParcel() {
     + '<div class="f"><label>Length (cm)</label><input type="number" min="0" step="1" placeholder="L" class="rp-l"/></div>'
     + '<div class="f"><label>Width (cm)</label><input type="number" min="0" step="1" placeholder="W" class="rp-w"/></div>'
     + '<div class="f"><label>Height (cm)</label><input type="number" min="0" step="1" placeholder="H" class="rp-h"/></div>'
-    + '<button type="button" class="rc-parcel-rm" title="Remove parcel">×</button>';
-  list.appendChild(wrap);
+    + '<div class="rc-parcel-actions">'
+    + '<button type="button" class="rc-parcel-dup" title="Copy this box\'s dimensions">⧉ Copy</button>'
+    + '<button type="button" class="rc-parcel-rm" title="Remove parcel">×</button>'
+    + '</div>';
+  if (copyFrom) {
+    ['.rp-wt', '.rp-l', '.rp-w', '.rp-h'].forEach(sel => {
+      const src = copyFrom.querySelector(sel);
+      const dst = wrap.querySelector(sel);
+      if (src && dst) dst.value = src.value;
+    });
+  }
+  if (insertAfter && insertAfter.parentNode === list) {
+    insertAfter.after(wrap);
+  } else {
+    list.appendChild(wrap);
+  }
   wrap.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calc));
+  const dup = wrap.querySelector('.rc-parcel-dup');
+  if (dup) dup.addEventListener('click', () => addRcParcel({ copyFrom: wrap, insertAfter: wrap, focusWeight: true }));
   const rm = wrap.querySelector('.rc-parcel-rm');
   if (rm) rm.addEventListener('click', () => {
     wrap.remove();
@@ -4011,6 +4067,16 @@ function addRcParcel() {
   });
   renumberRcParcels();
   calc();
+  if (opts && opts.focusWeight) {
+    const wtInp = wrap.querySelector('.rp-wt');
+    if (wtInp) { wtInp.focus(); wtInp.select(); }
+  }
+}
+
+function copyLastRcParcel() {
+  const rows = [...document.querySelectorAll('#rcParcelsList .rc-parcel-row')];
+  const last = rows[rows.length - 1] || null;
+  addRcParcel({ copyFrom: last, focusWeight: true });
 }
 
 function getRcParcels(divisor) {
@@ -6348,7 +6414,10 @@ function setView(v) {
 let ipc = 0;
 function iparcelHTML(i) {
   return '<div class="iparcel" data-i="' + i + '">'
+    + '<div class="iparcel-top-actions">'
+    + '<button type="button" class="dupP" title="Copy this package\'s dimensions">⧉ Copy</button>'
     + (i > 0 ? '<button type="button" class="rmP" title="Remove">×</button>' : '')
+    + '</div>'
     + '<span class="pbadge">Package ' + (i + 1) + '</span>'
     + '<div class="ipgrid">'
     + '<div class="f" style="flex: 1.8 1 180px"><label>Packaging</label><select class="ipkg">'
@@ -6376,20 +6445,47 @@ function applyPackaging(el) {
   else free();
 }
 
-function iaddParcel() {
+function iaddParcel(opts) {
   const box = $('iparcels');
   if (!box) return;
+  const copyFrom = (opts && opts.copyFrom) || null;
+  const insertAfter = (opts && opts.insertAfter) || null;
   const d = document.createElement('div');
   d.innerHTML = iparcelHTML(ipc++);
   const el = d.firstElementChild || d.firstChild;
   if (!el) return;
-  box.appendChild(el);
+  if (copyFrom) {
+    const srcPkg = copyFrom.querySelector('.ipkg');
+    const dstPkg = el.querySelector('.ipkg');
+    if (srcPkg && dstPkg) { dstPkg.value = srcPkg.value; applyPackaging(el); }
+    ['.ipw', '.ipl', '.ipwd', '.iph'].forEach(sel => {
+      const s = copyFrom.querySelector(sel), t = el.querySelector(sel);
+      if (s && t) t.value = s.value;
+    });
+  }
+  if (insertAfter && insertAfter.parentNode === box) {
+    insertAfter.after(el);
+  } else {
+    box.appendChild(el);
+  }
   if (el.querySelectorAll) el.querySelectorAll('input').forEach(inp => inp.addEventListener('input', irecalc));
   const pk = el.querySelector ? el.querySelector('.ipkg') : null;
   if (pk) pk.addEventListener('change', () => applyPackaging(el));
+  const dup = el.querySelector ? el.querySelector('.dupP') : null;
+  if (dup) dup.addEventListener('click', () => iaddParcel({ copyFrom: el, insertAfter: el, focusWeight: true }));
   const rm = el.querySelector ? el.querySelector('.rmP') : null;
   if (rm) rm.addEventListener('click', () => { el.remove(); irenumber(); irecalc(); });
+  irenumber();
   irecalc();
+  if (opts && opts.focusWeight) {
+    const w = el.querySelector('.ipw');
+    if (w) { w.focus(); w.select(); }
+  }
+}
+
+function icopyLastParcel() {
+  const rows = [...document.querySelectorAll('#iparcels .iparcel')];
+  iaddParcel({ copyFrom: rows[rows.length - 1] || null, focusWeight: true });
 }
 
 function irenumber() {
@@ -9276,7 +9372,8 @@ function initImportTab() {
   initCompanyCombo();
   if ($('is_saveAddr')) $('is_saveAddr').addEventListener('click', saveSenderAddr);
   initCountryCombo('is_countryCombo', 'is_countryInput', 'is_countryList', (iso) => { senderIso = iso; });
-  if ($('iaddParcel')) $('iaddParcel').addEventListener('click', iaddParcel);
+  if ($('iaddParcel')) $('iaddParcel').addEventListener('click', () => iaddParcel());
+  if ($('icopyLastParcel')) $('icopyLastParcel').addEventListener('click', icopyLastParcel);
   if ($('igetQuotes')) $('igetQuotes').addEventListener('click', igetQuotes);
   initImportBooking();
 }
@@ -9844,7 +9941,15 @@ async function boot() {
   }
 
   ['qty', 'wt', 'L', 'W', 'H', 'V', 'SK', 'pc'].forEach(id => $(id) && $(id).addEventListener('input', calc));
-  if ($('btnAddRcParcel')) $('btnAddRcParcel').addEventListener('click', addRcParcel);
+  if ($('btnAddRcParcel')) $('btnAddRcParcel').addEventListener('click', () => addRcParcel());
+  if ($('btnCopyLastRcParcel')) $('btnCopyLastRcParcel').addEventListener('click', copyLastRcParcel);
+  const firstRcDup = document.querySelector('#rcParcelsList .rc-parcel-row .rc-parcel-dup');
+  if (firstRcDup) {
+    firstRcDup.addEventListener('click', () => {
+      const row = firstRcDup.closest('.rc-parcel-row');
+      if (row) addRcParcel({ copyFrom: row, insertAfter: row, focusWeight: true });
+    });
+  }
 
   $('notesBox').textContent = RC.notes || '';
   $('foot').textContent = 'Prices indicative and subject to final confirmation. Excludes VAT. Volumetric divisor ' + (RC.divisor || 5000) + '.';
