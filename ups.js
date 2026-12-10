@@ -2296,8 +2296,49 @@ async function uploadPaperlessDocument({ trackingNumber, trackingNumbers, shipme
   }
 }
 
+async function deletePaperlessDocument(documentId) {
+  const cleanId = String(documentId || '').trim();
+  if (!cleanId) return { ok: false, error: 'Missing DocumentID' };
+  const tk = await token();
+  if (!tk) return { ok: false, error: 'UPS credentials not configured' };
+  const acct = process.env.UPS_ACCOUNT_NUMBER || '';
+
+  try {
+    let res = await fetch(`${base()}/api/paperlessdocuments/v2/${encodeURIComponent(cleanId)}/${encodeURIComponent(acct)}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': 'Bearer ' + tk,
+        'Content-Type': 'application/json',
+        'DocumentId': cleanId,
+        'ShipperNumber': acct,
+        'transId': 'moov_pdel_' + Date.now(),
+        'transactionSrc': 'MOOV-InterPricing',
+      },
+      signal: AbortSignal.timeout(12000),
+    });
+    if (res.status === 404) {
+      res = await fetch(`${base()}/api/paperlessdocuments/v1/DocumentId/ShipperNumber`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': 'Bearer ' + tk,
+          'Content-Type': 'application/json',
+          'DocumentId': cleanId,
+          'ShipperNumber': acct,
+          'transId': 'moov_pdel_' + Date.now(),
+          'transactionSrc': 'MOOV-InterPricing',
+        },
+        signal: AbortSignal.timeout(12000),
+      });
+    }
+    const text = await res.text();
+    return { ok: res.ok, status: res.status, documentId: cleanId, raw: text.slice(0, 250) };
+  } catch (err) {
+    return { ok: false, documentId: cleanId, error: err.message };
+  }
+}
+
 module.exports = {
   quoteRates, quoteRatesRaw, createPickup, cancelPickup, buildPickupRequest,
-  bookShipment, buildShipmentRequest, voidShipment, trackShipment, uploadPaperlessDocument,
+  bookShipment, buildShipmentRequest, voidShipment, trackShipment, uploadPaperlessDocument, deletePaperlessDocument,
   normalizeTrackingStages, svcName, configured
 };

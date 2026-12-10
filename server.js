@@ -3318,7 +3318,22 @@ app.post('/api/shipments/:id/customs-data', async (req, res) => {
     const pdfBase64 = pdfBuf.toString('base64');
     const generatedFileName = `Commercial_Invoice_${effInvNum.replace(/[^A-Za-z0-9_-]/g, '')}_${shipment.tracking_number}.pdf`;
 
-    // 2. Upload & Push directly to UPS Paperless Image Repository (Form 002 Commercial Invoice)
+    // 2. If re-submitting/overwriting customs data, delete any previously pushed generated Commercial Invoice DocumentIDs from UPS Forms History
+    const deletedOldDocIds = [];
+    if (req.body.replacePrevious !== false) {
+      const prevHist = Array.isArray(existingDocs.paperlessHistory) ? existingDocs.paperlessHistory : [];
+      const prevIdsToDelete = [...new Set(
+        prevHist
+          .filter(h => h && h.documentId && (h.lineItemsCount || String(h.fileName || '').startsWith('Commercial_Invoice_')))
+          .map(h => String(h.documentId))
+      )];
+      for (const oldId of prevIdsToDelete) {
+        const delRes = await ups.deletePaperlessDocument(oldId);
+        if (delRes.ok) deletedOldDocIds.push(oldId);
+      }
+    }
+
+    // 3. Upload & Push new invoice directly to UPS Paperless Image Repository (Form 002 Commercial Invoice)
     const upsDocResult = await ups.uploadPaperlessDocument({
       trackingNumber: shipment.tracking_number,
       trackingNumbers: allTrackingNumbers,
@@ -3374,6 +3389,11 @@ app.post('/api/shipments/:id/customs-data', async (req, res) => {
         currency: effCurrency,
         pushedAt: new Date().toISOString(),
       };
+      const cleanedPrevUploads = prevUploads.map(h =>
+        (h && h.documentId && deletedOldDocIds.includes(String(h.documentId)))
+          ? { ...h, superseded: true }
+          : h
+      );
       const updatedDocs = {
         ...existingDocs,
         invoice: true,
@@ -3394,7 +3414,7 @@ app.post('/api/shipments/:id/customs-data', async (req, res) => {
         lastUpsDocumentId: returnedDocIds[0] || null,
         lastUpsDocumentIds: returnedDocIds,
         lastUpsFormsGroupId: upsDocResult.formsGroupId || null,
-        paperlessHistory: [newRecord, ...prevUploads].slice(0, 30),
+        paperlessHistory: [newRecord, ...cleanedPrevUploads].slice(0, 30),
         uploadedAt: new Date().toISOString(),
       };
       updatedShipment = await db.updateShipmentDocuments(shipment.id || id, updatedDocs);
@@ -3405,6 +3425,7 @@ app.post('/api/shipments/:id/customs-data', async (req, res) => {
       upsPaperless: true,
       documentId: returnedDocIds[0] || null,
       documentIds: returnedDocIds,
+      deletedOldDocIds,
       formsGroupId: upsDocResult.formsGroupId || null,
       trackingNumbers: allTrackingNumbers,
       lineItemsCount: validation.items.length,
