@@ -3210,6 +3210,11 @@ app.post('/api/shipments/:id/customs-data', async (req, res) => {
       importerLegalName,
       reasonForExport,
       freightFee,
+      customsNotes,
+      senderOverride,
+      receiverOverride,
+      totalPackagesOverride,
+      grossWeightOverride,
       lineItems,
       items,
     } = req.body || {};
@@ -3275,8 +3280,18 @@ app.post('/api/shipments/:id/customs-data', async (req, res) => {
     const effInvNum = String(invoiceNumber || existingDocs.invoiceNumber || ('INV-' + shipment.tracking_number.slice(-8))).trim();
     const effReason = String(reasonForExport || existingDocs.reasonForExport || 'COMMERCIAL SALE').trim().toUpperCase();
 
-    const totalPcs = rawPkgs.reduce((s, pk) => s + Math.max(1, parseInt(pk.qty, 10) || 1), 0) || allTrackingNumbers.length || 1;
-    const totalGrossWt = Number(shipment.total_weight_kg) || rawPkgs.reduce((s, pk) => s + ((Number(pk.weight) || 1) * Math.max(1, parseInt(pk.qty, 10) || 1)), 0) || validation.totalWeight;
+    const totalPcs = Number(totalPackagesOverride) || rawPkgs.reduce((s, pk) => s + Math.max(1, parseInt(pk.qty, 10) || 1), 0) || allTrackingNumbers.length || 1;
+    const totalGrossWt = Number(grossWeightOverride) || Number(shipment.total_weight_kg) || rawPkgs.reduce((s, pk) => s + ((Number(pk.weight) || 1) * Math.max(1, parseInt(pk.qty, 10) || 1)), 0) || validation.totalWeight;
+    const mergedSender = (senderOverride && typeof senderOverride === 'object')
+      ? { ...senderObj, ...senderOverride }
+      : senderObj;
+    const mergedReceiver = {
+      ...receiverObj,
+      ...((receiverOverride && typeof receiverOverride === 'object') ? receiverOverride : {}),
+      company: effImporter,
+      ...(effEori ? { eoriNumber: effEori } : {}),
+      ...(effVat ? { vatNumber: effVat } : {}),
+    };
 
     // 1. Generate official itemized A4 Commercial Invoice PDF
     const pdfBuf = await invoiceGenerator.generateCommercialInvoicePdfBuffer({
@@ -3289,13 +3304,9 @@ app.post('/api/shipments/:id/customs-data', async (req, res) => {
       incoterms: effIncoterms,
       reasonForExport: effReason,
       freightFee: Number(freightFee) || 0,
-      sender: senderObj,
-      receiver: {
-        ...receiverObj,
-        company: effImporter,
-        ...(effEori ? { eoriNumber: effEori } : {}),
-        ...(effVat ? { vatNumber: effVat } : {}),
-      },
+      customsNotes: customsNotes || '',
+      sender: mergedSender,
+      receiver: mergedReceiver,
       importerLegalName: effImporter,
       ukEori: effEori,
       ukVat: effVat,

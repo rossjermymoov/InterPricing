@@ -2458,9 +2458,23 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 <div style="font-size:12.5px;font-weight:800;color:#FDFFFF">
                   Commodity Line Items <span style="font-weight:500;font-size:11.5px;color:#9FA2B4">(Specific description, 6–10 digit HS code, origin, qty &amp; unit value)</span>
                 </div>
-                <div style="display:flex;gap:8px">
+                <div style="display:flex;gap:8px;align-items:center">
+                  <button type="button" id="admCdToggleJson" title="Advanced JSON Payload Import" style="height:26px;padding:0 9px;font-size:11px;font-family:'JetBrains Mono',monospace;background:transparent;border:1px dashed rgba(223,224,235,0.28);color:#9FA2B4;border-radius:9999px;cursor:pointer;opacity:0.75">{ }</button>
                   <button type="button" class="mp-pill-dark-mint" id="admCdTogglePaste" style="height:28px;padding:0 12px;font-size:11.5px">Paste from Excel / CSV</button>
                   <button type="button" class="mp-pill-dark-mint" id="admCdAddRow" style="height:28px;padding:0 12px;font-size:11.5px;background:#1DFB9D;color:#171B2D;font-weight:800">+ Add Line Item</button>
+                </div>
+              </div>
+
+              <div id="admCdJsonBox" style="display:none;background:#101423;border:1px solid rgba(29,251,157,0.45);border-radius:10px;padding:12px 14px;margin-bottom:10px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <div style="font-size:11.5px;font-weight:700;color:#1DFB9D">⚡ Advanced Customs JSON Payload</div>
+                  <div style="font-size:11px;color:#9FA2B4">Paste full shipment customs JSON payload to populate all fields &amp; line items at once</div>
+                </div>
+                <textarea id="admCdJsonArea" rows="5" placeholder='{"invoiceNumber":"WSV_206919","currency":"EUR","usePva":true,"ukEori":"GB...","ukVat":"GB...","lineItems":[...]}' style="width:100%;font-family:'JetBrains Mono',monospace;font-size:11px;margin-bottom:8px;background:#0B0E18 !important;border:1px solid rgba(223,224,235,0.2) !important;color:#1DFB9D !important"></textarea>
+                <div style="display:flex;justify-content:flex-end;gap:8px">
+                  <button type="button" class="ds-btn ds-btn-secondary" id="admCdJsonCancel" style="height:28px;padding:0 12px;font-size:11.5px">Cancel</button>
+                  <button type="button" class="ds-btn ds-btn-secondary" id="admCdJsonApply" style="height:28px;padding:0 14px;font-size:11.5px;border-color:#1DFB9D;color:#1DFB9D">Load Payload into Table</button>
+                  <button type="button" class="ds-btn ds-btn-primary" id="admCdJsonPushNow" style="height:28px;padding:0 14px;font-size:11.5px">Load &amp; Push to UPS Now</button>
                 </div>
               </div>
 
@@ -8354,6 +8368,48 @@ let activeAdmUploadShipment = null;
 let activeAdmUploadFiles = [];
 let activeAdmCustomsMode = 'data';
 let activeAdmLineItems = [];
+let activeAdmPayloadMeta = {};
+
+function applyCustomsJsonPayloadToAdm(rawJson) {
+  let obj = JSON.parse(String(rawJson || '').trim());
+  if (Array.isArray(obj)) obj = { lineItems: obj };
+  if (!obj || typeof obj !== 'object') throw new Error('Payload must be a JSON object or array of lineItems.');
+  const items = Array.isArray(obj.lineItems) ? obj.lineItems : (Array.isArray(obj.items) ? obj.items : []);
+  if (!items.length) throw new Error('Payload contains no lineItems array.');
+
+  if (obj.invoiceNumber && $('admCdInvNum')) $('admCdInvNum').value = String(obj.invoiceNumber);
+  if (obj.currency && $('admCdCurrency')) $('admCdCurrency').value = String(obj.currency).toUpperCase();
+  if ($('admCdVatMode')) {
+    if (obj.usePva === true) $('admCdVatMode').value = 'pva';
+    else if (String(obj.incoterms || '').toUpperCase() === 'DDP') $('admCdVatMode').value = 'ddp';
+    else if (obj.usePva === false || String(obj.incoterms || '').toUpperCase() === 'DAP') $('admCdVatMode').value = 'dap';
+  }
+  if (obj.ukEori && $('admCdEori')) $('admCdEori').value = String(obj.ukEori).replace(/\s+/g, '').toUpperCase();
+  if (obj.ukVat && $('admCdVat')) $('admCdVat').value = String(obj.ukVat).replace(/\s+/g, '').toUpperCase();
+
+  activeAdmPayloadMeta = {
+    invoiceDate: obj.invoiceDate || null,
+    importerLegalName: obj.importerLegalName || null,
+    reasonForExport: obj.reasonForExport || null,
+    freightFee: obj.freightFee != null ? Number(obj.freightFee) : null,
+    customsNotes: obj.customsNotes || null,
+    senderOverride: obj.sender || obj.senderOverride || null,
+    receiverOverride: obj.receiver || obj.receiverOverride || null,
+    totalPackagesOverride: obj.totalPackages || obj.totalPackagesOverride || null,
+    grossWeightOverride: obj.grossWeight || obj.grossWeightOverride || null,
+  };
+
+  activeAdmLineItems = items.map((it, i) => ({
+    description: String(it.description || it.name || ''),
+    hsCode: String(it.hsCode || it.tariffCode || it.commodityCode || ''),
+    originCountry: String(it.originCountry || it.origin || 'FR').toUpperCase().slice(0, 2),
+    qty: Math.max(1, parseInt(it.qty != null ? it.qty : it.quantity, 10) || 1),
+    unitValue: Number(it.unitValue != null ? it.unitValue : it.value) || 0.25,
+    weight: Math.max(0.05, Number(it.weight) > 0 ? Number(it.weight) : 0.2),
+    sku: String(it.sku || it.partNumber || ('ITEM-' + (i + 1))),
+  }));
+  renderAdmCdRows();
+}
 
 function parsePastedCustomsRows(rawText, defaultOrigin) {
   const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -8515,6 +8571,9 @@ function openAdminUploadDocModal(sh) {
   if ($('admCdVat')) $('admCdVat').value = docs.ukVat || receiver.vatNumber || receiver.vat || '';
   if ($('admCdPasteBox')) $('admCdPasteBox').style.display = 'none';
   if ($('admCdPasteArea')) $('admCdPasteArea').value = '';
+  if ($('admCdJsonBox')) $('admCdJsonBox').style.display = 'none';
+  if ($('admCdJsonArea')) $('admCdJsonArea').value = '';
+  activeAdmPayloadMeta = {};
 
   if (hasLineItems) {
     activeAdmLineItems = docs.lineItems.map(x => ({ ...x }));
@@ -8565,7 +8624,33 @@ if ($('admCdAddRow')) $('admCdAddRow').onclick = () => {
   renderAdmCdRows();
 };
 if ($('admCdTogglePaste')) $('admCdTogglePaste').onclick = () => {
+  if ($('admCdJsonBox')) $('admCdJsonBox').style.display = 'none';
   if ($('admCdPasteBox')) $('admCdPasteBox').style.display = $('admCdPasteBox').style.display === 'none' ? 'block' : 'none';
+};
+if ($('admCdToggleJson')) $('admCdToggleJson').onclick = () => {
+  if ($('admCdPasteBox')) $('admCdPasteBox').style.display = 'none';
+  if ($('admCdJsonBox')) $('admCdJsonBox').style.display = $('admCdJsonBox').style.display === 'none' ? 'block' : 'none';
+};
+if ($('admCdJsonCancel')) $('admCdJsonCancel').onclick = () => {
+  if ($('admCdJsonBox')) $('admCdJsonBox').style.display = 'none';
+};
+if ($('admCdJsonApply')) $('admCdJsonApply').onclick = () => {
+  try {
+    applyCustomsJsonPayloadToAdm($('admCdJsonArea') ? $('admCdJsonArea').value : '');
+    if ($('admCdJsonBox')) $('admCdJsonBox').style.display = 'none';
+    showAdmUdmAlert('<b>✓ Payload Loaded:</b> ' + activeAdmLineItems.length + ' commodity line items &amp; customs fields populated. Review or click <b>Submit Customs Data to UPS</b>.', true);
+  } catch (e) {
+    showAdmUdmAlert('<b>Invalid JSON Payload:</b> ' + qesc(e.message), false);
+  }
+};
+if ($('admCdJsonPushNow')) $('admCdJsonPushNow').onclick = () => {
+  try {
+    applyCustomsJsonPayloadToAdm($('admCdJsonArea') ? $('admCdJsonArea').value : '');
+    if ($('admCdJsonBox')) $('admCdJsonBox').style.display = 'none';
+    if ($('admUdmSubmit')) $('admUdmSubmit').click();
+  } catch (e) {
+    showAdmUdmAlert('<b>Invalid JSON Payload:</b> ' + qesc(e.message), false);
+  }
 };
 if ($('admCdPasteCancel')) $('admCdPasteCancel').onclick = () => {
   if ($('admCdPasteBox')) $('admCdPasteBox').style.display = 'none';
@@ -8647,6 +8732,7 @@ if ($('admUdmSubmit')) $('admUdmSubmit').onclick = async () => {
 
     try {
       const res = await jpost('/api/shipments/' + encodeURIComponent(activeAdmUploadShipment.id) + '/customs-data', {
+        ...activeAdmPayloadMeta,
         invoiceNumber: $('admCdInvNum') ? $('admCdInvNum').value.trim() : '',
         currency: $('admCdCurrency') ? $('admCdCurrency').value : 'EUR',
         usePva,

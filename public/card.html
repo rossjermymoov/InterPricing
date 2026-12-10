@@ -3494,9 +3494,19 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 <div style="font-size:13px;font-weight:800;color:#FDFFFF">Commodity Line Items (HS Codes, Quantities &amp; Values)</div>
                 <div style="font-size:11px;color:#9FA2B4;margin-top:2px">Transmits item-level EDI directly to UPS Brokerage &amp; customs so shipments don't get held.</div>
               </div>
-              <div style="display:flex;gap:8px">
+              <div style="display:flex;gap:8px;align-items:center">
+                <button type="button" id="ibLiToggleJson" title="Advanced JSON Payload Import" style="height:26px;padding:0 9px;font-size:11px;font-family:'JetBrains Mono',monospace;background:transparent;border:1px dashed rgba(223,224,235,0.28);color:#9FA2B4;border-radius:9999px;cursor:pointer;opacity:0.75">{ }</button>
                 <button type="button" class="mp-pill-dark-mint" id="ibLiTogglePaste" style="height:28px;padding:0 12px;font-size:11.5px;cursor:pointer">Paste Excel / CSV</button>
                 <button type="button" class="mp-pill-dark-mint" id="ibLiAddRow" style="height:28px;padding:0 12px;font-size:11.5px;background:#1DFB9D;color:#171B2D;font-weight:800;cursor:pointer">+ Add Line Item</button>
+              </div>
+            </div>
+
+            <div id="ibLiJsonBox" style="display:none;background:#101423;border:1px solid rgba(29,251,157,0.45);border-radius:10px;padding:10px 12px;margin-bottom:10px">
+              <div style="font-size:11.5px;font-weight:700;color:#1DFB9D;margin-bottom:6px">⚡ Advanced Customs JSON Payload</div>
+              <textarea id="ibLiJsonArea" rows="4" placeholder='{"invoiceNumber":"WSV_206919","currency":"EUR","usePva":true,"ukEori":"GB...","ukVat":"GB...","lineItems":[...]}' style="width:100%;font-family:'JetBrains Mono',monospace;font-size:11px;margin-bottom:8px;background:#0B0E18 !important;border:1px solid rgba(223,224,235,0.2) !important;color:#1DFB9D !important"></textarea>
+              <div style="display:flex;justify-content:flex-end;gap:8px">
+                <button type="button" class="btn ghost" id="ibLiJsonCancel" style="height:28px;padding:0 12px;font-size:11.5px">Cancel</button>
+                <button type="button" class="btn primary" id="ibLiJsonApply" style="height:28px;padding:0 14px;font-size:11.5px">Load Payload</button>
               </div>
             </div>
 
@@ -3833,9 +3843,23 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               <div style="font-size:12.5px;font-weight:800;color:#FDFFFF">
                 Commodity Line Items <span style="font-weight:500;font-size:11.5px;color:#9FA2B4">(Specific description, 6–10 digit HS code, origin, qty &amp; unit value)</span>
               </div>
-              <div style="display:flex;gap:8px">
+              <div style="display:flex;gap:8px;align-items:center">
+                <button type="button" id="udmCdToggleJson" title="Advanced JSON Payload Import" style="height:26px;padding:0 9px;font-size:11px;font-family:'JetBrains Mono',monospace;background:transparent;border:1px dashed rgba(223,224,235,0.28);color:#9FA2B4;border-radius:9999px;cursor:pointer;opacity:0.75">{ }</button>
                 <button type="button" class="mp-pill-dark-mint" id="udmCdTogglePaste" style="height:28px;padding:0 12px;font-size:11.5px;cursor:pointer">Paste from Excel / CSV</button>
                 <button type="button" class="mp-pill-dark-mint" id="udmCdAddRow" style="height:28px;padding:0 12px;font-size:11.5px;background:#1DFB9D;color:#171B2D;font-weight:800;cursor:pointer">+ Add Line Item</button>
+              </div>
+            </div>
+
+            <div id="udmCdJsonBox" style="display:none;background:#101423;border:1px solid rgba(29,251,157,0.45);border-radius:10px;padding:12px 14px;margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <div style="font-size:11.5px;font-weight:700;color:#1DFB9D">⚡ Advanced Customs JSON Payload</div>
+                <div style="font-size:11px;color:#9FA2B4">Paste full shipment customs JSON payload to populate all fields &amp; line items at once</div>
+              </div>
+              <textarea id="udmCdJsonArea" rows="5" placeholder='{"invoiceNumber":"WSV_206919","currency":"EUR","usePva":true,"ukEori":"GB...","ukVat":"GB...","lineItems":[...]}' style="width:100%;font-family:'JetBrains Mono',monospace;font-size:11px;margin-bottom:8px;background:#0B0E18 !important;border:1px solid rgba(223,224,235,0.2) !important;color:#1DFB9D !important"></textarea>
+              <div style="display:flex;justify-content:flex-end;gap:8px">
+                <button type="button" class="btn ghost" id="udmCdJsonCancel" style="height:28px;padding:0 12px;font-size:11.5px">Cancel</button>
+                <button type="button" class="btn ghost" id="udmCdJsonApply" style="height:28px;padding:0 14px;font-size:11.5px;border:1px solid #1DFB9D;color:#1DFB9D">Load Payload into Table</button>
+                <button type="button" class="btn primary" id="udmCdJsonPushNow" style="height:28px;padding:0 14px;font-size:11.5px">Load &amp; Push to UPS Now</button>
               </div>
             </div>
 
@@ -7091,7 +7115,33 @@ function initImportBooking() {
     renderUdmCdRows();
   });
   if ($('udmCdTogglePaste')) $('udmCdTogglePaste').addEventListener('click', () => {
+    if ($('udmCdJsonBox')) $('udmCdJsonBox').style.display = 'none';
     if ($('udmCdPasteBox')) $('udmCdPasteBox').style.display = $('udmCdPasteBox').style.display === 'none' ? 'block' : 'none';
+  });
+  if ($('udmCdToggleJson')) $('udmCdToggleJson').addEventListener('click', () => {
+    if ($('udmCdPasteBox')) $('udmCdPasteBox').style.display = 'none';
+    if ($('udmCdJsonBox')) $('udmCdJsonBox').style.display = $('udmCdJsonBox').style.display === 'none' ? 'block' : 'none';
+  });
+  if ($('udmCdJsonCancel')) $('udmCdJsonCancel').addEventListener('click', () => {
+    if ($('udmCdJsonBox')) $('udmCdJsonBox').style.display = 'none';
+  });
+  if ($('udmCdJsonApply')) $('udmCdJsonApply').addEventListener('click', () => {
+    try {
+      applyCustomsJsonPayloadToUdm($('udmCdJsonArea') ? $('udmCdJsonArea').value : '');
+      if ($('udmCdJsonBox')) $('udmCdJsonBox').style.display = 'none';
+      showUdmAlert('<b>✓ Payload Loaded:</b> ' + activeUdmLineItems.length + ' commodity line items &amp; customs fields populated.', true);
+    } catch (e) {
+      showUdmAlert('<b>Invalid JSON Payload:</b> ' + esc(e.message), false);
+    }
+  });
+  if ($('udmCdJsonPushNow')) $('udmCdJsonPushNow').addEventListener('click', () => {
+    try {
+      applyCustomsJsonPayloadToUdm($('udmCdJsonArea') ? $('udmCdJsonArea').value : '');
+      if ($('udmCdJsonBox')) $('udmCdJsonBox').style.display = 'none';
+      submitUploadDoc();
+    } catch (e) {
+      showUdmAlert('<b>Invalid JSON Payload:</b> ' + esc(e.message), false);
+    }
   });
   if ($('udmCdPasteCancel')) $('udmCdPasteCancel').addEventListener('click', () => {
     if ($('udmCdPasteBox')) $('udmCdPasteBox').style.display = 'none';
@@ -7117,7 +7167,43 @@ function initImportBooking() {
     renderIbLiRows();
   });
   if ($('ibLiTogglePaste')) $('ibLiTogglePaste').addEventListener('click', () => {
+    if ($('ibLiJsonBox')) $('ibLiJsonBox').style.display = 'none';
     if ($('ibLiPasteBox')) $('ibLiPasteBox').style.display = $('ibLiPasteBox').style.display === 'none' ? 'block' : 'none';
+  });
+  if ($('ibLiToggleJson')) $('ibLiToggleJson').addEventListener('click', () => {
+    if ($('ibLiPasteBox')) $('ibLiPasteBox').style.display = 'none';
+    if ($('ibLiJsonBox')) $('ibLiJsonBox').style.display = $('ibLiJsonBox').style.display === 'none' ? 'block' : 'none';
+  });
+  if ($('ibLiJsonCancel')) $('ibLiJsonCancel').addEventListener('click', () => {
+    if ($('ibLiJsonBox')) $('ibLiJsonBox').style.display = 'none';
+  });
+  if ($('ibLiJsonApply')) $('ibLiJsonApply').addEventListener('click', () => {
+    try {
+      let obj = JSON.parse(String($('ibLiJsonArea') ? $('ibLiJsonArea').value : '').trim());
+      if (Array.isArray(obj)) obj = { lineItems: obj };
+      const items = Array.isArray(obj.lineItems) ? obj.lineItems : (Array.isArray(obj.items) ? obj.items : []);
+      if (!items.length) throw new Error('Payload contains no lineItems array.');
+      if (obj.invoiceNumber && $('ibInvoiceNumber')) $('ibInvoiceNumber').value = String(obj.invoiceNumber);
+      if (obj.currency && $('ibCurrency')) $('ibCurrency').value = String(obj.currency).toUpperCase();
+      if (obj.importerLegalName && $('ibImporterCompany')) $('ibImporterCompany').value = String(obj.importerLegalName);
+      if (obj.ukEori && $('ibUkEori')) $('ibUkEori').value = String(obj.ukEori).replace(/\s+/g, '').toUpperCase();
+      if (obj.ukVat && $('ibUkVat')) $('ibUkVat').value = String(obj.ukVat).replace(/\s+/g, '').toUpperCase();
+      if (obj.usePva === true && $('ibDutyPva')) { $('ibDutyPva').checked = true; syncIbDutyBillingUi(); }
+      else if (obj.usePva === false && $('ibDutyShipper')) { $('ibDutyShipper').checked = true; syncIbDutyBillingUi(); }
+      ibBookingLineItems = items.map((it, i) => ({
+        description: String(it.description || it.name || ''),
+        hsCode: String(it.hsCode || it.tariffCode || it.commodityCode || ''),
+        originCountry: String(it.originCountry || it.origin || 'FR').toUpperCase().slice(0, 2),
+        qty: Math.max(1, parseInt(it.qty != null ? it.qty : it.quantity, 10) || 1),
+        unitValue: Number(it.unitValue != null ? it.unitValue : it.value) || 0.25,
+        weight: Math.max(0.05, Number(it.weight) > 0 ? Number(it.weight) : 0.2),
+        sku: String(it.sku || it.partNumber || ('ITEM-' + (i + 1))),
+      }));
+      if ($('ibLiJsonBox')) $('ibLiJsonBox').style.display = 'none';
+      renderIbLiRows();
+    } catch (e) {
+      alert('Invalid JSON Payload: ' + e.message);
+    }
   });
   if ($('ibLiPasteCancel')) $('ibLiPasteCancel').addEventListener('click', () => {
     if ($('ibLiPasteBox')) $('ibLiPasteBox').style.display = 'none';
@@ -7790,6 +7876,48 @@ function renderUdmFileList() {
 let ibBookingLineItems = [];
 let activeUdmCustomsMode = 'data';
 let activeUdmLineItems = [];
+let activeUdmPayloadMeta = {};
+
+function applyCustomsJsonPayloadToUdm(rawJson) {
+  let obj = JSON.parse(String(rawJson || '').trim());
+  if (Array.isArray(obj)) obj = { lineItems: obj };
+  if (!obj || typeof obj !== 'object') throw new Error('Payload must be a JSON object or array of lineItems.');
+  const items = Array.isArray(obj.lineItems) ? obj.lineItems : (Array.isArray(obj.items) ? obj.items : []);
+  if (!items.length) throw new Error('Payload contains no lineItems array.');
+
+  if (obj.invoiceNumber && $('udmCdInvNum')) $('udmCdInvNum').value = String(obj.invoiceNumber);
+  if (obj.currency && $('udmCdCurrency')) $('udmCdCurrency').value = String(obj.currency).toUpperCase();
+  if ($('udmCdVatMode')) {
+    if (obj.usePva === true) $('udmCdVatMode').value = 'pva';
+    else if (String(obj.incoterms || '').toUpperCase() === 'DDP') $('udmCdVatMode').value = 'ddp';
+    else if (obj.usePva === false || String(obj.incoterms || '').toUpperCase() === 'DAP') $('udmCdVatMode').value = 'dap';
+  }
+  if (obj.ukEori && $('udmCdEori')) $('udmCdEori').value = String(obj.ukEori).replace(/\s+/g, '').toUpperCase();
+  if (obj.ukVat && $('udmCdVat')) $('udmCdVat').value = String(obj.ukVat).replace(/\s+/g, '').toUpperCase();
+
+  activeUdmPayloadMeta = {
+    invoiceDate: obj.invoiceDate || null,
+    importerLegalName: obj.importerLegalName || null,
+    reasonForExport: obj.reasonForExport || null,
+    freightFee: obj.freightFee != null ? Number(obj.freightFee) : null,
+    customsNotes: obj.customsNotes || null,
+    senderOverride: obj.sender || obj.senderOverride || null,
+    receiverOverride: obj.receiver || obj.receiverOverride || null,
+    totalPackagesOverride: obj.totalPackages || obj.totalPackagesOverride || null,
+    grossWeightOverride: obj.grossWeight || obj.grossWeightOverride || null,
+  };
+
+  activeUdmLineItems = items.map((it, i) => ({
+    description: String(it.description || it.name || ''),
+    hsCode: String(it.hsCode || it.tariffCode || it.commodityCode || ''),
+    originCountry: String(it.originCountry || it.origin || 'FR').toUpperCase().slice(0, 2),
+    qty: Math.max(1, parseInt(it.qty != null ? it.qty : it.quantity, 10) || 1),
+    unitValue: Number(it.unitValue != null ? it.unitValue : it.value) || 0.25,
+    weight: Math.max(0.05, Number(it.weight) > 0 ? Number(it.weight) : 0.2),
+    sku: String(it.sku || it.partNumber || ('ITEM-' + (i + 1))),
+  }));
+  renderUdmCdRows();
+}
 
 function parseCardPastedCustomsRows(rawText, defaultOrigin) {
   const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -8002,6 +8130,9 @@ function openUploadDocModal(sh) {
   if ($('udmCdVat')) $('udmCdVat').value = docs.ukVat || receiver.vatNumber || receiver.vat || rcRec.vatNumber || (RC && RC.vatNumber) || '';
   if ($('udmCdPasteBox')) $('udmCdPasteBox').style.display = 'none';
   if ($('udmCdPasteArea')) $('udmCdPasteArea').value = '';
+  if ($('udmCdJsonBox')) $('udmCdJsonBox').style.display = 'none';
+  if ($('udmCdJsonArea')) $('udmCdJsonArea').value = '';
+  activeUdmPayloadMeta = {};
 
   if (hasLineItems) {
     activeUdmLineItems = docs.lineItems.map(x => ({ ...x }));
@@ -8083,6 +8214,7 @@ async function submitUploadDoc() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           token: curToken,
+          ...activeUdmPayloadMeta,
           invoiceNumber: $('udmCdInvNum') ? $('udmCdInvNum').value.trim() : '',
           currency: $('udmCdCurrency') ? $('udmCdCurrency').value : 'EUR',
           usePva,
