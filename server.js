@@ -2331,7 +2331,7 @@ app.post('/api/book-import', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'Declared goods value is required for customs clearance and Commercial Invoice declaration (not for courier insurance).' });
     }
 
-    const cleanDesc = String(req.body.description || 'Commercial Merchandise').trim();
+    const cleanDesc = String(req.body.description || '').trim();
     const cleanInvNum = req.body.invoiceNumber ? String(req.body.invoiceNumber).trim() : null;
     const cleanHsCode = req.body.hsCode ? String(req.body.hsCode).trim() : null;
     const normInvFiles = Array.isArray(invoiceFiles) && invoiceFiles.length
@@ -2344,6 +2344,45 @@ app.post('/api/book-import', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'UPS Paperless Trade allows up to 13 total documents (Commercial Invoices + Packing Slips) per shipment.' });
     }
 
+    const senderIsoForCustoms = (countries.nameToIso && sender && sender.country && countries.nameToIso(sender.country))
+      || (sender && sender.country && String(sender.country).trim().length === 2 ? String(sender.country).trim().toUpperCase() : 'GB');
+    const incomingLineItems = Array.isArray(req.body.lineItems) && req.body.lineItems.length
+      ? req.body.lineItems
+      : (Array.isArray(req.body.items) && req.body.items.length ? req.body.items : []);
+
+    let validatedLineItems = [];
+    if (incomingLineItems.length > 0) {
+      const check = invoiceGenerator.validateCustomsLineItems(incomingLineItems, { defaultOrigin: senderIsoForCustoms });
+      if (!check.ok) {
+        return res.status(400).json({ ok: false, error: check.error });
+      }
+      validatedLineItems = check.items;
+    } else if (normInvFiles.length === 0) {
+      // No PDF uploaded AND no line items array: check if single description + real 6-10 digit HS code were supplied
+      const singleCheck = invoiceGenerator.validateCustomsLineItems([{
+        description: cleanDesc,
+        hsCode: cleanHsCode,
+        originCountry: senderIsoForCustoms,
+        qty: 1,
+        unitValue: gVal,
+        weight: pkgs.reduce((s, pk) => s + ((Number(pk.weight) || 1) * Math.max(1, parseInt(pk.qty, 10) || 1)), 0),
+      }], { defaultOrigin: senderIsoForCustoms });
+      if (!singleCheck.ok) {
+        return res.status(400).json({
+          ok: false,
+          error: 'UPS & Customs (HMRC CDS / EU ICS2) require item-level customs data (specific goods description, 6–10 digit HS code, quantity, and unit value) or an uploaded Commercial Invoice PDF. ' + singleCheck.error,
+        });
+      }
+      validatedLineItems = singleCheck.items;
+    }
+
+    const effectiveGoodsVal = validatedLineItems.length > 0
+      ? (Math.round(validatedLineItems.reduce((s, it) => s + (Number(it.lineTotal) || (Number(it.qty || 1) * Number(it.unitValue || 0))), 0) * 100) / 100 || gVal)
+      : gVal;
+    const summaryDesc = validatedLineItems.length > 0
+      ? validatedLineItems.map(it => it.description).join(', ').slice(0, 50)
+      : (cleanDesc || 'International Consignment');
+
     const cleanCurrency = String(currency || 'GBP').trim().toUpperCase().slice(0, 3) || 'GBP';
     // 1. Book the shipment with UPS (Step 1)
     const shipResult = await ups.bookShipment({
@@ -2352,14 +2391,15 @@ app.post('/api/book-import', async (req, res) => {
       usePva: isPvaMode,
       importerLegalName: effectiveCompanyName,
       reasonForExport: req.body.reasonForExport || 'SALE',
-      description: cleanDesc,
+      description: summaryDesc,
       invoiceNumber: cleanInvNum,
-      hsCode: cleanHsCode,
+      hsCode: validatedLineItems[0] ? validatedLineItems[0].hsCode : cleanHsCode,
+      lineItems: validatedLineItems,
       sender,
       receiver: enrichedReceiver,
       packages: pkgs,
       serviceCode: serviceCode || '65',
-      goodsValue: gVal,
+      goodsValue: effectiveGoodsVal,
       currency: cleanCurrency,
       incoterms: effectiveIncoterms,
       dutyPaymentType: effectiveDutyPaymentType,
@@ -2518,17 +2558,17 @@ app.post('/api/book-import', async (req, res) => {
         receiver: enrichedReceiver,
         packages: compiledPackages.length ? compiledPackages : pkgs,
         total_weight_kg: Math.round(totalWt * 10) / 10,
-        goods_value: Number(goodsValue) || 0,
+        goods_value: effectiveGoodsVal,
         cost_price: shipResult.totalCost,
         sell_price: sellPrice != null ? Number(sellPrice) : null,
         prn: prn,
         label_base64: (shipResult.packages && shipResult.packages[0] && shipResult.packages[0].labelGraphic) || null,
         documents_attached: {
-          invoice: normInvFiles.length > 0,
+          invoice: normInvFiles.length > 0 || validatedLineItems.length > 0,
           packingSlip: normPsFiles.length > 0,
-          invoiceCount: normInvFiles.length,
+          invoiceCount: normInvFiles.length || (validatedLineItems.length > 0 ? 1 : 0),
           packingSlipCount: normPsFiles.length,
-          invoiceFileNames: normInvFiles.map(f => f.name || f.fileName).filter(Boolean),
+          invoiceFileNames: normInvFiles.length ? normInvFiles.map(f => f.name || f.fileName).filter(Boolean) : (validatedLineItems.length ? ['Commercial_Invoice_LineItems.pdf'] : []),
           packingSlipFileNames: normPsFiles.map(f => f.name || f.fileName).filter(Boolean),
           usePva: isPvaMode,
           currency: cleanCurrency,
@@ -2536,9 +2576,11 @@ app.post('/api/book-import', async (req, res) => {
           ukEori: customerEori,
           ukVat: customerVat,
           importerLegalName: effectiveCompanyName,
-          description: cleanDesc,
+          description: summaryDesc,
           invoiceNumber: cleanInvNum,
-          hsCode: cleanHsCode,
+          hsCode: validatedLineItems[0] ? validatedLineItems[0].hsCode : cleanHsCode,
+          lineItems: validatedLineItems,
+          items: validatedLineItems,
           reasonForExport: 'COMMERCIAL IMPORT SALE',
         },
         response: {
@@ -3144,6 +3186,224 @@ app.post('/api/shipments/:id/documents', async (req, res) => {
       trackingNumbers: allTrackingNumbers,
       shipment: updatedShipment || shipment,
       message: `${returnedDocIds.length} ${labelMap[docType] || 'Document'} file${returnedDocIds.length === 1 ? '' : 's'} uploaded & linked to UPS Paperless Image Repository (Document ID${returnedDocIds.length === 1 ? '' : 's'}: ${returnedDocIds.join(', ')}).`,
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+// PUBLIC (with card token) / AUTH: Post-Shipment Structured Line-Item Customs Data Submission
+// Validates HS codes, quantities, descriptions & values, generates an official itemized Commercial Invoice PDF,
+// and pushes it live to UPS Paperless Image Repository against the ShipmentIdentifier & all 1Z tracking numbers.
+app.post('/api/shipments/:id/customs-data', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+      token,
+      invoiceNumber,
+      invoiceDate,
+      currency,
+      incoterms,
+      usePva,
+      ukEori,
+      ukVat,
+      importerLegalName,
+      reasonForExport,
+      freightFee,
+      lineItems,
+      items,
+    } = req.body || {};
+
+    let card = null;
+    if (token) {
+      card = db.hasDb ? await db.getCardByToken(token) : null;
+      if (!card || card.enabled === false) return res.status(404).json({ ok: false, error: 'Rate card not available' });
+    } else if (!req.user) {
+      return res.status(401).json({ ok: false, error: 'Authentication required' });
+    }
+
+    let shipment = null;
+    if (db.hasDb) {
+      shipment = await db.getShipmentById(id) || await db.getShipmentByTracking(id);
+    }
+    if (!shipment) {
+      return res.status(404).json({ ok: false, error: 'Shipment record not found' });
+    }
+    if (token && shipment.token && shipment.token !== token) {
+      return res.status(403).json({ ok: false, error: 'Unauthorized: shipment does not belong to this card token.' });
+    }
+    if (!shipment.tracking_number) {
+      return res.status(400).json({ ok: false, error: 'Shipment has no UPS 1Z tracking number.' });
+    }
+
+    const senderObj = typeof shipment.sender === 'string'
+      ? (() => { try { return JSON.parse(shipment.sender); } catch (_) { return {}; } })()
+      : (shipment.sender || {});
+    const receiverObj = typeof shipment.receiver === 'string'
+      ? (() => { try { return JSON.parse(shipment.receiver); } catch (_) { return {}; } })()
+      : (shipment.receiver || {});
+    const existingDocs = typeof shipment.documents_attached === 'string'
+      ? (() => { try { return JSON.parse(shipment.documents_attached); } catch (_) { return {}; } })()
+      : ((typeof shipment.documents_attached === 'object' && shipment.documents_attached) ? shipment.documents_attached : {});
+    const rawPkgs = typeof shipment.packages === 'string'
+      ? (() => { try { return JSON.parse(shipment.packages); } catch (_) { return []; } })()
+      : (Array.isArray(shipment.packages) ? shipment.packages : []);
+
+    const allTrackingNumbers = [...new Set([
+      shipment.tracking_number,
+      ...rawPkgs.map(p => p && (p.trackingNumber || p.TrackingNumber)).filter(Boolean),
+    ])];
+
+    const senderIso = (countries.nameToIso && senderObj.country && countries.nameToIso(senderObj.country))
+      || (senderObj.country && String(senderObj.country).trim().length === 2 ? String(senderObj.country).trim().toUpperCase() : 'GB');
+
+    const rawList = Array.isArray(lineItems) && lineItems.length ? lineItems : (Array.isArray(items) ? items : []);
+    const validation = invoiceGenerator.validateCustomsLineItems(rawList, {
+      defaultOrigin: senderIso,
+      isReturn: shipment.mode === 'return',
+    });
+    if (!validation.ok) {
+      return res.status(400).json({ ok: false, error: validation.error });
+    }
+
+    const effUsePva = usePva != null ? !!usePva : !!existingDocs.usePva;
+    const effCurrency = String(currency || existingDocs.currency || 'GBP').trim().toUpperCase().slice(0, 3) || 'GBP';
+    const effIncoterms = String(incoterms || existingDocs.incoterms || (effUsePva ? 'DAP' : 'DDP')).trim().toUpperCase();
+    const effEori = String(ukEori || existingDocs.ukEori || receiverObj.eoriNumber || receiverObj.eori || '').replace(/\s+/g, '').toUpperCase();
+    const effVat = String(ukVat || existingDocs.ukVat || receiverObj.vatNumber || receiverObj.vat || '').replace(/\s+/g, '').toUpperCase();
+    const effImporter = String(importerLegalName || existingDocs.importerLegalName || receiverObj.company || receiverObj.name || shipment.customer || 'Importer').trim();
+    const effInvNum = String(invoiceNumber || existingDocs.invoiceNumber || ('INV-' + shipment.tracking_number.slice(-8))).trim();
+    const effReason = String(reasonForExport || existingDocs.reasonForExport || 'COMMERCIAL SALE').trim().toUpperCase();
+
+    const totalPcs = rawPkgs.reduce((s, pk) => s + Math.max(1, parseInt(pk.qty, 10) || 1), 0) || allTrackingNumbers.length || 1;
+    const totalGrossWt = Number(shipment.total_weight_kg) || rawPkgs.reduce((s, pk) => s + ((Number(pk.weight) || 1) * Math.max(1, parseInt(pk.qty, 10) || 1)), 0) || validation.totalWeight;
+
+    // 1. Generate official itemized A4 Commercial Invoice PDF
+    const pdfBuf = await invoiceGenerator.generateCommercialInvoicePdfBuffer({
+      trackingNumber: shipment.tracking_number,
+      trackingNumbers: allTrackingNumbers,
+      invoiceNumber: effInvNum,
+      invoiceDate: invoiceDate || new Date(),
+      currency: effCurrency,
+      usePva: effUsePva,
+      incoterms: effIncoterms,
+      reasonForExport: effReason,
+      freightFee: Number(freightFee) || 0,
+      sender: senderObj,
+      receiver: {
+        ...receiverObj,
+        company: effImporter,
+        ...(effEori ? { eoriNumber: effEori } : {}),
+        ...(effVat ? { vatNumber: effVat } : {}),
+      },
+      importerLegalName: effImporter,
+      ukEori: effEori,
+      ukVat: effVat,
+      lineItems: validation.items,
+      totalPackages: totalPcs,
+      grossWeight: totalGrossWt,
+    });
+
+    const pdfBase64 = pdfBuf.toString('base64');
+    const generatedFileName = `Commercial_Invoice_${effInvNum.replace(/[^A-Za-z0-9_-]/g, '')}_${shipment.tracking_number}.pdf`;
+
+    // 2. Upload & Push directly to UPS Paperless Image Repository (Form 002 Commercial Invoice)
+    const upsDocResult = await ups.uploadPaperlessDocument({
+      trackingNumber: shipment.tracking_number,
+      trackingNumbers: allTrackingNumbers,
+      shipmentId: shipment.shipment_id || shipment.tracking_number,
+      shipmentCreatedAt: shipment.created_at,
+      documentType: '002',
+      fileName: generatedFileName,
+      base64Content: pdfBase64,
+      format: 'PDF',
+      files: [{
+        documentType: '002',
+        fileName: generatedFileName,
+        base64: pdfBase64,
+        format: 'PDF',
+      }],
+    });
+
+    console.log('[PAPERLESS-POST-CUSTOMS-DATA]', JSON.stringify({
+      trackingNumber: shipment.tracking_number,
+      lineItemsCount: validation.items.length,
+      totalValue: validation.totalValue,
+      currency: effCurrency,
+      ok: upsDocResult.ok,
+      documentIds: upsDocResult.documentIds || (upsDocResult.documentId ? [upsDocResult.documentId] : []),
+      formsGroupId: upsDocResult.formsGroupId || null,
+      error: upsDocResult.error || null,
+    }));
+
+    if (!upsDocResult.ok) {
+      return res.status(400).json({
+        ok: false,
+        upsPaperless: false,
+        step: upsDocResult.step || null,
+        error: 'UPS Paperless Trade rejected the generated customs invoice: ' + (upsDocResult.error || 'Unknown UPS error'),
+        pdfBase64,
+        fileName: generatedFileName,
+      });
+    }
+
+    const returnedDocIds = upsDocResult.documentIds || (upsDocResult.documentId ? [upsDocResult.documentId] : []);
+    let updatedShipment = null;
+    if (db.hasDb) {
+      const prevUploads = Array.isArray(existingDocs.paperlessHistory) ? existingDocs.paperlessHistory : [];
+      const newRecord = {
+        documentType: '002',
+        upsDocumentType: '002',
+        fileName: generatedFileName,
+        documentId: returnedDocIds[0] || null,
+        formsGroupId: upsDocResult.formsGroupId || null,
+        trackingNumbers: allTrackingNumbers,
+        lineItemsCount: validation.items.length,
+        totalValue: validation.totalValue,
+        currency: effCurrency,
+        pushedAt: new Date().toISOString(),
+      };
+      const updatedDocs = {
+        ...existingDocs,
+        invoice: true,
+        invoiceFileName: generatedFileName,
+        invoiceNumber: effInvNum,
+        currency: effCurrency,
+        incoterms: effIncoterms,
+        usePva: effUsePva,
+        ukEori: effEori,
+        ukVat: effVat,
+        importerLegalName: effImporter,
+        reasonForExport: effReason,
+        description: validation.items.map(i => i.description).join(', ').slice(0, 80),
+        hsCode: validation.items[0].hsCode,
+        lineItems: validation.items,
+        items: validation.items,
+        declaredValue: validation.totalValue,
+        lastUpsDocumentId: returnedDocIds[0] || null,
+        lastUpsDocumentIds: returnedDocIds,
+        lastUpsFormsGroupId: upsDocResult.formsGroupId || null,
+        paperlessHistory: [newRecord, ...prevUploads].slice(0, 30),
+        uploadedAt: new Date().toISOString(),
+      };
+      updatedShipment = await db.updateShipmentDocuments(shipment.id || id, updatedDocs);
+    }
+
+    return res.json({
+      ok: true,
+      upsPaperless: true,
+      documentId: returnedDocIds[0] || null,
+      documentIds: returnedDocIds,
+      formsGroupId: upsDocResult.formsGroupId || null,
+      trackingNumbers: allTrackingNumbers,
+      lineItemsCount: validation.items.length,
+      totalQty: validation.totalQty,
+      totalValue: validation.totalValue,
+      currency: effCurrency,
+      fileName: generatedFileName,
+      pdfBase64,
+      shipment: updatedShipment || shipment,
+      message: `Itemized Commercial Invoice (${validation.items.length} line item${validation.items.length === 1 ? '' : 's'}, ${effCurrency} ${validation.totalValue.toFixed(2)}) generated & pushed to UPS Paperless Image Repository (Doc ID: ${returnedDocIds.join(', ')}).`,
     });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });

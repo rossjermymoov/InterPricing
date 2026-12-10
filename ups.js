@@ -1106,41 +1106,72 @@ function buildShipmentRequest(p) {
   const paperlessDocIds = Array.isArray(p.paperlessDocIds) ? p.paperlessDocIds.filter(Boolean) : [];
   const defaultOrigin = toIso(p.originCountry || p.origin || (isReturn ? 'PL' : ((senderAddr.Address && senderAddr.Address.CountryCode) || (sender && sender.country) || 'GB')));
   const rawItems = Array.isArray(p.lineItems) && p.lineItems.length ? p.lineItems : (Array.isArray(p.items) && p.items.length ? p.items : []);
-  const fallbackDesc = isReturn ? 'Returned Merchandise' : (p.description || 'Commercial Merchandise');
+  const hasExplicitLineItems = rawItems.length > 0;
+  const rawSingleHs = S(p.hsCode || '').replace(/[^0-9]/g, '');
+  const hasValidSingleHs = rawSingleHs.length >= 6 && !/^9905/.test(rawSingleHs) && !/^9999/.test(rawSingleHs);
+  const hasStructuredCustomsData = hasExplicitLineItems || isReturn || hasValidSingleHs;
+
+  const fallbackDesc = isReturn ? 'Returned Retail Apparel Merchandise' : (p.description || 'Commercial Goods');
   const fallbackSku = isReturn ? 'RET-01' : 'ITEM-01';
-  const fallbackHs = isReturn ? '62046200' : (p.hsCode || '99050000');
-  const sourceItems = rawItems.length ? rawItems : [
+  const fallbackHs = isReturn ? '62046200' : (hasValidSingleHs ? rawSingleHs : '');
+  const totalShipWt = packagesArray.reduce((sum, pkg) => sum + (Number(pkg.PackageWeight && pkg.PackageWeight.Weight) || 1), 0);
+
+  const sourceItems = hasExplicitLineItems ? rawItems : (hasStructuredCustomsData ? [
     {
-      description: S(fallbackDesc).slice(0, 35),
+      description: S(fallbackDesc).slice(0, 105),
       qty: 1,
       unitValue: Number(p.goodsValue || p.value || 50),
       hsCode: fallbackHs,
       sku: fallbackSku,
       originCountry: defaultOrigin,
+      weight: Math.max(0.1, totalShipWt),
     }
-  ];
+  ] : []);
 
+  const chunkDesc35 = (txt) => {
+    const clean = S(txt || 'Merchandise').replace(/\s+/g, ' ').trim();
+    const out = [];
+    for (let i = 0; i < clean.length && out.length < 3; i += 35) {
+      const slice = clean.slice(i, i + 35).trim();
+      if (slice) out.push(slice);
+    }
+    return out.length ? out : ['Merchandise'];
+  };
+
+  const uomDescMap = { PCS: 'Pieces', PRS: 'Pairs', SET: 'Sets', KGS: 'Kilograms', BOX: 'Boxes', EA: 'Each' };
   const productList = sourceItems.map((item, idx) => {
     const rawDesc = item.description || item.name || fallbackDesc;
-    const descStr = S(rawDesc).slice(0, 35) || 'Merchandise';
     const orig = toIso(item.originCountry || item.origin || defaultOrigin);
-    const rawHsDigits = S(item.hsCode || item.tariffCode || fallbackHs).replace(/[^0-9]/g, '');
-    const cleanHs = rawHsDigits.length === 6 ? (rawHsDigits + '00') : (rawHsDigits.slice(0, 10) || fallbackHs);
-    return {
-      Description: [descStr],
+    const rawHsDigits = S(item.hsCode || item.tariffCode || item.commodityCode || fallbackHs).replace(/[^0-9]/g, '');
+    const cleanHs = rawHsDigits.length === 6 ? (rawHsDigits + '00') : rawHsDigits.slice(0, 10);
+    const qtyNum = Math.max(1, parseInt(item.qty != null ? item.qty : item.quantity, 10) || 1);
+    const unitValNum = Math.max(0.01, Number(item.unitValue != null ? item.unitValue : item.value) || 1);
+    const uomCode = S(item.uom || 'PCS').toUpperCase().slice(0, 3) || 'PCS';
+    const unitWtKg = Math.max(0.05, Number(item.weight) > 0 ? Number(item.weight) : Math.max(0.1, totalShipWt / Math.max(1, sourceItems.length * qtyNum)));
+    const lineTotalWt = isImperial ? Math.max(0.1, unitWtKg * qtyNum * 2.20462) : Math.max(0.1, unitWtKg * qtyNum);
+
+    const prodNode = {
+      Description: chunkDesc35(rawDesc),
       Unit: {
-        Number: String(Math.max(1, parseInt(item.qty || item.quantity, 10) || 1)),
-        Value: String(Number(item.unitValue || item.value || 10).toFixed(2)),
+        Number: String(qtyNum),
+        Value: unitValNum.toFixed(2),
         UnitOfMeasurement: {
-          Code: 'PCS',
-          Description: 'Pieces',
+          Code: uomCode,
+          Description: uomDescMap[uomCode] || 'Pieces',
         },
       },
-      CommodityCode: cleanHs,
       PartNumber: S(item.sku || item.partNumber || ((isReturn ? 'RET-' : 'ITEM-') + (idx + 1))).slice(0, 35),
       OriginCountryCode: orig,
+      ProductWeight: {
+        UnitOfMeasurement: UOM_WEIGHT,
+        Weight: lineTotalWt.toFixed(1),
+      },
       JointFirmRegistrationIndicator: '',
     };
+    if (cleanHs && cleanHs.length >= 6) {
+      prodNode.CommodityCode = cleanHs;
+    }
+    return prodNode;
   });
 
   const invoiceNumber = S(p.invoiceNumber || p.originalOrderRef || ((isReturn ? 'RET-' : 'INV-') + Date.now().toString().slice(-6)));
@@ -1162,37 +1193,52 @@ function buildShipmentRequest(p) {
     : (usePva ? pvaComments : 'Commercial Invoices provided for customs clearance');
 
   if (paperlessDocIds.length > 0 && !p.skipUserCreatedForm && !shipmentObj.ReturnService) {
-    const intlForms = {
-      FormType: ['01', '07'], // 01 = Electronic Invoice (EDI), 07 = Customer Supplied Paperless Forms
-      UserCreatedForm: {
-        DocumentID: paperlessDocIds,
-      },
-      ReasonForExport: isReturn ? 'RETURN' : reasonForExport,
-      TermsOfSale: incoTerms,
-      InvoiceNumber: invoiceNumber,
-      InvoiceDate: new Date().toISOString().slice(0, 10).replace(/-/g, ''),
-      PurchaseOrderNumber: purchaseOrderNumber,
-      CurrencyCode: p.currency || 'GBP',
-      DeclarationStatement: effectiveDeclaration,
-      Comments: effectiveComments,
-      Contacts: {
-        SoldTo: {
-          Name: importerLegalName.slice(0, 35),
-          AttentionName: S(receiver.name || importerLegalName || 'Importer').slice(0, 35),
-          TaxIdentificationNumber: ukEoriNumber,
-          Phone: { Number: S(receiver.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 15) },
-          Address: receiverAddr.Address,
-        },
-      },
-    };
+    // Only include FormType '01' alongside '07' when structured line-item EDI data (HS codes, quantities, unit values) is actually present.
+    // Never invent a dummy 1-line FormType '01' (99050000 / "Commercial Merchandise") that contradicts the uploaded supplier PDF!
     if (productList.length > 0) {
-      intlForms.Product = productList;
+      const intlForms = {
+        FormType: p.onlyFormType07 ? ['07'] : ['01', '07'],
+        UserCreatedForm: {
+          DocumentID: paperlessDocIds,
+        },
+        ...(p.onlyFormType07 ? {} : {
+          ReasonForExport: isReturn ? 'RETURN' : reasonForExport,
+          TermsOfSale: incoTerms,
+          InvoiceNumber: invoiceNumber,
+          InvoiceDate: new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+          PurchaseOrderNumber: purchaseOrderNumber,
+          CurrencyCode: p.currency || 'GBP',
+          DeclarationStatement: effectiveDeclaration,
+          Comments: effectiveComments,
+          Contacts: {
+            SoldTo: {
+              Name: importerLegalName.slice(0, 35),
+              AttentionName: S(receiver.name || importerLegalName || 'Importer').slice(0, 35),
+              TaxIdentificationNumber: ukEoriNumber,
+              Phone: { Number: S(receiver.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 15) },
+              Address: receiverAddr.Address,
+            },
+          },
+          Product: productList,
+        }),
+      };
+      shipmentObj.ShipmentServiceOptions = {
+        ...serviceOptionsExtra,
+        InternationalForms: intlForms,
+      };
+    } else {
+      // User uploaded their own PDF invoice without EDI line items: attach FormType '07' only (no conflicting dummy FormType '01')
+      shipmentObj.ShipmentServiceOptions = {
+        ...serviceOptionsExtra,
+        InternationalForms: {
+          FormType: ['07'],
+          UserCreatedForm: {
+            DocumentID: paperlessDocIds,
+          },
+        },
+      };
     }
-    shipmentObj.ShipmentServiceOptions = {
-      ...serviceOptionsExtra,
-      InternationalForms: intlForms,
-    };
-  } else if (isImport || isReturn || ((senderAddr.Address.CountryCode || '').toUpperCase() !== (receiverAddr.Address.CountryCode || '').toUpperCase())) {
+  } else if ((isImport || isReturn || ((senderAddr.Address.CountryCode || '').toUpperCase() !== (receiverAddr.Address.CountryCode || '').toUpperCase())) && productList.length > 0) {
     // Cross-border shipment or international return: build full electronic commercial invoice
     const intlForms = {
       FormType: ['01'],
@@ -1319,12 +1365,48 @@ async function bookShipment(payload, retryCount = 0) {
 
   let enrichedPayload = payload;
   const paperlessUploads = Array.isArray(payload._paperlessUploads) ? payload._paperlessUploads : [];
-  const rawInvFiles = Array.isArray(payload.invoiceFiles) && payload.invoiceFiles.length
-    ? payload.invoiceFiles
+  let rawInvFiles = Array.isArray(payload.invoiceFiles) && payload.invoiceFiles.length
+    ? [...payload.invoiceFiles]
     : (payload.invoiceBase64 ? [{ base64: payload.invoiceBase64, format: payload.invoiceFormat || 'pdf', name: 'Commercial_Invoice' }] : []);
   const rawPsFiles = Array.isArray(payload.packingSlipFiles) && payload.packingSlipFiles.length
     ? payload.packingSlipFiles
     : (payload.packingSlipBase64 ? [{ base64: payload.packingSlipBase64, format: payload.packingSlipFormat || 'pdf', name: 'Packing_List' }] : []);
+
+  // Auto-generate a clean, itemized Commercial Invoice PDF whenever structured lineItems are provided and no invoice PDF was uploaded
+  const hasStructuredItems = (Array.isArray(payload.lineItems) && payload.lineItems.length > 0) || (Array.isArray(payload.items) && payload.items.length > 0);
+  const isReturnCheck = !!(payload.isReturn || payload.mode === 'return' || payload.mode === 'intl_return');
+  if (retryCount === 0 && !payload.paperlessDocIds && rawInvFiles.length === 0 && hasStructuredItems && !isReturnCheck) {
+    try {
+      const invoiceLib = require('./lib/invoice');
+      const totalGrossWt = (Array.isArray(payload.packages) ? payload.packages : []).reduce((s, pk) => s + ((Number(pk.weight) || 1) * Math.max(1, parseInt(pk.qty, 10) || 1)), 0);
+      const totalPcs = (Array.isArray(payload.packages) ? payload.packages : []).reduce((s, pk) => s + Math.max(1, parseInt(pk.qty, 10) || 1), 0) || 1;
+      const pdfBuf = await invoiceLib.generateCommercialInvoicePdfBuffer({
+        invoiceNumber: payload.invoiceNumber || null,
+        currency: payload.currency || 'GBP',
+        usePva: payload.usePva,
+        incoterms: payload.incoterms,
+        reasonForExport: payload.reasonForExport || 'COMMERCIAL SALE',
+        sender: payload.sender,
+        receiver: payload.receiver,
+        importerLegalName: payload.importerLegalName,
+        ukEori: payload.ukEori,
+        ukVat: payload.ukVat,
+        lineItems: payload.lineItems || payload.items,
+        totalPackages: totalPcs,
+        grossWeight: totalGrossWt,
+      });
+      if (pdfBuf && pdfBuf.length > 0) {
+        rawInvFiles = [{
+          base64: pdfBuf.toString('base64'),
+          format: 'pdf',
+          name: 'Commercial_Invoice_LineItems.pdf',
+          autoGenerated: true,
+        }];
+      }
+    } catch (genErr) {
+      console.warn('[bookShipment] Auto-generation of line-item PDF invoice skipped:', genErr.message);
+    }
+  }
 
   if (retryCount === 0 && !payload.paperlessDocIds && (rawInvFiles.length || rawPsFiles.length)) {
     const docIds = [];

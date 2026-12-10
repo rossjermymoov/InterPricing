@@ -2284,7 +2284,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 }
 </style>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css"/>
-<link rel="stylesheet" href="/css/moov-theme.css?v=15"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=17"/>
 <script src="/vendor/leaflet/leaflet.js"></script>
 </head>
 <body class="mp-shell-body">
@@ -3435,7 +3435,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 
   <!-- Import Shipment & Collection Booking Modal (Figma Confirm Your Booking 10373:17456) -->
   <div id="importBookModal" class="modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,19,31,0.78);z-index:200;align-items:center;justify-content:center;padding:16px;overflow-y:auto">
-    <div class="mp-dark-card" style="width:100%;max-width:650px;max-height:92vh;overflow-y:auto;padding:0 !important;position:relative">
+    <div class="mp-dark-card" style="width:100%;max-width:880px;max-height:92vh;overflow-y:auto;padding:0 !important;position:relative">
       <div style="padding:18px 24px;border-bottom:1px solid rgba(29,251,157,0.25);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#151B2D;color:#FDFFFF;z-index:10;border-radius:18px 18px 0 0">
         <div>
           <h2 style="margin:0;font-size:17px;font-weight:700;color:#1DFB9D !important" id="ibModalTitle">Confirm Your Booking</h2>
@@ -3468,36 +3468,62 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             </div>
           </div>
 
-          <!-- Declared Customs Value -->
+          <!-- Declared Customs Value & Invoice Ref -->
           <div class="mp-modal-subbox" style="margin-top:14px">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
               <label for="ibGoodsValue" style="margin:0;font-weight:600">
-                Declared Goods Value for Customs <span style="color:#1DFB9D">*</span>
+                Declared Goods Value &amp; Invoice Reference <span style="color:#1DFB9D">*</span>
               </label>
-              <span class="mp-tag mp-tag-teal">Customs Declaration</span>
+              <span class="mp-tag mp-tag-teal">HMRC CDS / EU ICS2 EDI</span>
             </div>
-            <div style="display:grid;grid-template-columns:144px 1fr;gap:10px">
+            <div style="display:grid;grid-template-columns:144px 1fr 1fr;gap:10px">
               <select id="ibCurrency">
                 <option value="EUR" selected>EUR (€)</option>
                 <option value="GBP">GBP (£)</option>
                 <option value="USD">USD ($)</option>
               </select>
-              <input type="number" id="ibGoodsValue" min="0.01" step="0.01" placeholder="Enter customs value (e.g. 250.00)" required/>
+              <input type="number" id="ibGoodsValue" min="0.01" step="0.01" placeholder="Total customs value (auto-summed from lines)" required/>
+              <input type="text" id="ibInvoiceNumber" placeholder="Invoice Ref (e.g. INV-2026-001)" maxlength="35"/>
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-top:12px">
-            <div class="f">
-              <label>Description of Contents</label>
-              <input type="text" id="ibDescription" placeholder="e.g. Apparel, Spares" maxlength="35"/>
+          <!-- Structured Commodity Line Items (EliminatesCustoms Holds) -->
+          <div class="mp-lineitems-box" style="margin-top:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#FDFFFF">Commodity Line Items (HS Codes, Quantities &amp; Values)</div>
+                <div style="font-size:11px;color:#9FA2B4;margin-top:2px">Transmits item-level EDI directly to UPS Brokerage &amp; customs so shipments don't get held.</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button type="button" class="mp-pill-dark-mint" id="ibLiTogglePaste" style="height:28px;padding:0 12px;font-size:11.5px;cursor:pointer">Paste Excel / CSV</button>
+                <button type="button" class="mp-pill-dark-mint" id="ibLiAddRow" style="height:28px;padding:0 12px;font-size:11.5px;background:#1DFB9D;color:#171B2D;font-weight:800;cursor:pointer">+ Add Line Item</button>
+              </div>
             </div>
-            <div class="f">
-              <label>HS Code</label>
-              <input type="text" id="ibHsCode" placeholder="e.g. 62046200" maxlength="12"/>
+
+            <div id="ibLiPasteBox" style="display:none;background:#141829;border:1px solid rgba(29,251,157,0.35);border-radius:10px;padding:10px 12px;margin-bottom:10px">
+              <div style="font-size:11.5px;color:#DDE2FF;margin-bottom:6px">Paste rows from Excel or CSV — columns: <code style="color:#1DFB9D">Description | HS Code | Qty | Unit Price | Origin (2-letter) | Weight kg | SKU</code></div>
+              <textarea id="ibLiPasteArea" rows="3" placeholder="Women's Leather Handbags	42022100	12	145.00	IT	0.8	HB-01" style="width:100%;font-family:'JetBrains Mono',monospace;font-size:11.5px;margin-bottom:8px"></textarea>
+              <div style="display:flex;justify-content:flex-end;gap:8px">
+                <button type="button" class="btn ghost" id="ibLiPasteCancel" style="height:28px;padding:0 12px;font-size:11.5px">Cancel</button>
+                <button type="button" class="btn primary" id="ibLiPasteApply" style="height:28px;padding:0 14px;font-size:11.5px">Import Rows</button>
+              </div>
             </div>
-            <div class="f">
-              <label>Invoice Reference</label>
-              <input type="text" id="ibInvoiceNumber" placeholder="e.g. INV-2026-001" maxlength="35"/>
+
+            <div class="mp-li-head">
+              <div>Goods Description *</div>
+              <div>HS Code (6–10d) *</div>
+              <div>Origin</div>
+              <div>Qty *</div>
+              <div>Unit Price *</div>
+              <div>Net kg</div>
+              <div>SKU / Part</div>
+              <div></div>
+            </div>
+            <div id="ibLiRowsWrap"></div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(223,224,235,0.12);font-size:12px">
+              <div style="color:#9FA2B4" id="ibLiCountSummary">1 line item</div>
+              <div style="font-weight:700;color:#DDE2FF">Line-Item Subtotal: <span id="ibLiSubtotal" style="color:#1DFB9D;font-family:'JetBrains Mono',monospace;font-weight:800">€0.00</span></div>
             </div>
           </div>
         </div>
@@ -3744,48 +3770,130 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
     </div>
   </div>
 
-  <!-- Upload Customs Documents Modal -->
-  <div id="uploadDocModal" class="modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,19,31,0.75);backdrop-filter:blur(4px);z-index:240;align-items:center;justify-content:center;padding:16px;overflow-y:auto">
-    <div style="background:#fff;border-radius:16px;width:100%;max-width:560px;overflow:hidden;position:relative">
-      <div style="padding:18px 22px;background:#0f131f;color:#fff;display:flex;align-items:center;justify-content:space-between">
+  <!-- Submit Customs Line-Item Data & Paperless Documents Modal -->
+  <div id="uploadDocModal" class="modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(11,14,24,0.82);backdrop-filter:blur(5px);z-index:240;align-items:center;justify-content:center;padding:16px;overflow-y:auto">
+    <div class="mp-dark-card mp-customs-modal-card" style="width:940px;max-width:95vw;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;padding:0 !important;position:relative">
+      <div style="padding:18px 26px;background:#151B2D;border-bottom:1px solid rgba(29,251,157,0.25);display:flex;align-items:center;justify-content:space-between;gap:16px">
         <div>
-          <h2 style="margin:0;font-size:16.5px;font-weight:700;color:#fff">Upload Customs Document</h2>
-          <div style="font-size:12.5px;color:#94a3b8;margin-top:2px">Attach Commercial Invoice or Packing List for paperless clearance</div>
+          <div style="font-size:10.5px;font-weight:800;color:#1DFB9D;letter-spacing:0.06em;text-transform:uppercase">UPS Paperless Customs &amp; Brokerage</div>
+          <h2 style="margin:3px 0 0;font-size:19px;font-weight:700;color:#FDFFFF">Submit Customs Line-Item Data &amp; Documents</h2>
+          <div style="font-size:12px;color:#9FA2B4;margin-top:2px">Transmit item-level HS codes, quantities &amp; values or attach PDFs to UPS Paperless Image Repository</div>
         </div>
-        <button type="button" id="closeUploadDocModal" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:50%;width:30px;height:30px;font-size:18px;cursor:pointer;color:#fff;line-height:1">&times;</button>
+        <button type="button" id="closeUploadDocModal" style="background:rgba(253,255,255,0.10);border:1px solid rgba(29,251,157,0.45);border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;color:#FDFFFF;display:inline-flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0">&times;</button>
       </div>
-      <div style="padding:22px">
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:3px solid #1DFB9D;border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:13px;display:flex;justify-content:space-between;align-items:center">
-          <span>Consignment: <b id="udmTracking">—</b></span>
-          <span style="font-size:12px;color:var(--muted)" id="udmStatus">—</span>
+      <div style="padding:20px 26px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:14px">
+        <div class="mp-modal-subbox" style="font-size:12.5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <span>Consignment: <b id="udmTracking" style="color:#1DFB9D;font-family:'JetBrains Mono',monospace">—</b></span>
+          <span style="font-size:12px" id="udmStatus">—</span>
         </div>
 
-        <div class="f" style="margin-bottom:14px">
-          <label style="font-size:11px">Document Type *</label>
-          <select id="udmDocType" style="padding:8px;border:1px solid var(--line-strong);font-size:13.5px;border-radius:4px">
-            <option value="002">Commercial Invoice (Form 002)</option>
-            <option value="004">Packing List / Manifest (Form 010)</option>
-            <option value="001">PVA / Customs Authorization Letter (Form 001)</option>
-          </select>
-        </div>
-
-        <div class="f" style="margin-bottom:16px">
-          <label style="font-size:11px">Select Document File(s) — Multiple Supported (PDF, PNG, JPG · Max 5MB each) *</label>
-          <div style="border:2px dashed var(--line-strong);border-radius:8px;padding:22px 16px;text-align:center;background:#fafafa;cursor:pointer;transition:border-color .15s" id="udmDropZone">
-            <input type="file" id="udmFileInput" accept=".pdf,.png,.jpg,.jpeg" multiple style="display:none"/>
-            <div style="font-size:26px;margin-bottom:6px">📁</div>
-            <div style="font-size:13px;font-weight:700;color:var(--ink)" id="udmFileLabel">Click to select file(s) or drag &amp; drop here</div>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:4px">You can select multiple PDFs at once or click again to add more</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div class="mp-customs-mode-tabs">
+            <button type="button" class="mp-customs-mode-tab active" id="udmTabData" data-mode="data">Submit Line-Item Data (HS Codes &amp; Qty)</button>
+            <button type="button" class="mp-customs-mode-tab" id="udmTabFile" data-mode="file">Upload Existing PDF / Image Files</button>
           </div>
-          <div id="udmFileList" style="margin-top:8px;display:flex;flex-direction:column;gap:5px"></div>
+          <div style="font-size:11.5px;color:#9FA2B4">Pushes directly to UPS Paperless Repository across all piece 1Z numbers</div>
         </div>
 
-        <div id="udmMsg" style="display:none;padding:10px 12px;border-radius:6px;font-size:12.5px;margin-bottom:14px"></div>
+        <!-- MODE 1: STRUCTURED LINE-ITEM CUSTOMS DATA -->
+        <div id="udmPaneData" style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:10px">
+            <div class="f">
+              <label>Invoice Number *</label>
+              <input type="text" id="udmCdInvNum" placeholder="INV-2026-001" maxlength="35"/>
+            </div>
+            <div class="f">
+              <label>Currency *</label>
+              <select id="udmCdCurrency">
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="USD">USD ($)</option>
+              </select>
+            </div>
+            <div class="f">
+              <label>VAT &amp; Incoterms</label>
+              <select id="udmCdVatMode">
+                <option value="pva">DAP · Defer VAT to Importer PVA (Code G)</option>
+                <option value="ddp">DDP · Duties &amp; VAT Prepaid</option>
+                <option value="dap">DAP · Receiver Pays Duties/VAT</option>
+              </select>
+            </div>
+            <div class="f">
+              <label>Importer UK EORI</label>
+              <input type="text" id="udmCdEori" placeholder="GB123456789000" maxlength="18" style="font-family:'JetBrains Mono',monospace"/>
+            </div>
+            <div class="f">
+              <label>Importer UK VAT</label>
+              <input type="text" id="udmCdVat" placeholder="GB123456789" maxlength="15" style="font-family:'JetBrains Mono',monospace"/>
+            </div>
+          </div>
 
-        <div style="display:flex;justify-content:flex-end;gap:10px">
-          <button type="button" class="btn ghost" id="udmCancelBtn" style="padding:9px 18px;border-radius:9999px">Cancel</button>
-          <button type="button" class="btn primary" id="udmSubmitBtn" style="padding:9px 22px;font-weight:700;border-radius:9999px">Upload &amp; Attach Document</button>
+          <div class="mp-lineitems-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+              <div style="font-size:12.5px;font-weight:800;color:#FDFFFF">
+                Commodity Line Items <span style="font-weight:500;font-size:11.5px;color:#9FA2B4">(Specific description, 6–10 digit HS code, origin, qty &amp; unit value)</span>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button type="button" class="mp-pill-dark-mint" id="udmCdTogglePaste" style="height:28px;padding:0 12px;font-size:11.5px;cursor:pointer">Paste from Excel / CSV</button>
+                <button type="button" class="mp-pill-dark-mint" id="udmCdAddRow" style="height:28px;padding:0 12px;font-size:11.5px;background:#1DFB9D;color:#171B2D;font-weight:800;cursor:pointer">+ Add Line Item</button>
+              </div>
+            </div>
+
+            <div id="udmCdPasteBox" style="display:none;background:#141829;border:1px solid rgba(29,251,157,0.35);border-radius:10px;padding:10px 12px;margin-bottom:10px">
+              <div style="font-size:11.5px;color:#DDE2FF;margin-bottom:6px">Paste rows from Excel or CSV — columns: <code style="color:#1DFB9D">Description | HS Code | Qty | Unit Price | Origin (2-letter) | Weight kg | SKU</code></div>
+              <textarea id="udmCdPasteArea" rows="3" placeholder="Women's Leather Handbags	42022100	12	145.00	IT	0.8	HB-01" style="width:100%;font-family:'JetBrains Mono',monospace;font-size:11.5px;margin-bottom:8px"></textarea>
+              <div style="display:flex;justify-content:flex-end;gap:8px">
+                <button type="button" class="btn ghost" id="udmCdPasteCancel" style="height:28px;padding:0 12px;font-size:11.5px">Cancel</button>
+                <button type="button" class="btn primary" id="udmCdPasteApply" style="height:28px;padding:0 14px;font-size:11.5px">Import Rows</button>
+              </div>
+            </div>
+
+            <div class="mp-li-head">
+              <div>Goods Description *</div>
+              <div>HS Code (6–10d) *</div>
+              <div>Origin</div>
+              <div>Qty *</div>
+              <div>Unit Price *</div>
+              <div>Net kg</div>
+              <div>SKU / Part</div>
+              <div></div>
+            </div>
+            <div id="udmCdRowsWrap"></div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(223,224,235,0.12);font-size:12.5px">
+              <div style="color:#9FA2B4" id="udmCdCountSummary">1 line item · 1 unit</div>
+              <div style="font-weight:800;color:#FDFFFF">Total Customs Value: <span id="udmCdTotalVal" style="color:#1DFB9D;font-family:'JetBrains Mono',monospace;font-size:14px">€0.00</span></div>
+            </div>
+          </div>
         </div>
+
+        <!-- MODE 2: UPLOAD EXISTING PDF / IMAGE FILES -->
+        <div id="udmPaneFile" style="display:none;flex-direction:column;gap:14px">
+          <div class="f">
+            <label>Document Type *</label>
+            <select id="udmDocType">
+              <option value="002">Commercial Invoice (Form 002)</option>
+              <option value="004">Packing List / Manifest (Form 010)</option>
+              <option value="001">PVA / Customs Authorization Letter (Form 001)</option>
+            </select>
+          </div>
+
+          <div class="f">
+            <label>Select Document File(s) — Multiple Supported (PDF, PNG, JPG · Max 5MB each) *</label>
+            <div class="mp-dropzone-dark" style="cursor:pointer" id="udmDropZone">
+              <input type="file" id="udmFileInput" accept=".pdf,.png,.jpg,.jpeg" multiple style="display:none"/>
+              <div style="font-size:13px;font-weight:700;color:#FDFFFF" id="udmFileLabel">Click to select file(s) or drag &amp; drop here</div>
+              <div style="font-size:11.5px;color:#9FA2B4;margin-top:4px">You can select multiple PDFs at once or click again to add more</div>
+            </div>
+            <div id="udmFileList" style="margin-top:8px;display:flex;flex-direction:column;gap:5px"></div>
+          </div>
+        </div>
+
+        <div id="udmMsg" style="display:none;padding:12px 14px;border-radius:12px;font-size:12.5px;line-height:1.45"></div>
+      </div>
+      <div style="padding:14px 26px;background:#151B2D;border-top:1px solid rgba(223,224,235,0.14);display:flex;justify-content:flex-end;gap:10px">
+        <button type="button" class="btn ghost" id="udmCancelBtn" style="padding:9px 18px;border-radius:9999px">Close</button>
+        <button type="button" class="btn primary" id="udmSubmitBtn" style="padding:9px 22px;font-weight:700;border-radius:9999px">Submit Customs Data to UPS</button>
       </div>
     </div>
   </div>
@@ -6833,11 +6941,12 @@ function openImportBookingModal(code, name, price) {
   if (d.getDay() === 6) d.setDate(d.getDate() + 2); // Saturday -> Monday
   $('ibPickupDate').value = d.toISOString().slice(0, 10);
 
-  // Sync customs goods value & currency from main quoting form
+  // Sync customs goods value, currency & default line item from main quoting form
   const currentVal = parseFloat(ival('igoods'));
   if ($('ibGoodsValue')) $('ibGoodsValue').value = (currentVal && !isNaN(currentVal) && currentVal > 0) ? currentVal : '';
   const currentCur = ival('igoodsCurrency') || 'EUR';
   if ($('ibCurrency')) $('ibCurrency').value = currentCur;
+  initIbLineItems(currentVal);
 
   // Sync PVA checkbox & UK Importer legal company name, EORI, and VAT from quoting page or rate card config
   if ($('iq_use_pva') && $('iq_use_pva').checked && $('ibDutyPva')) {
@@ -6973,6 +7082,57 @@ function initImportBooking() {
   $('udmCancelBtn').addEventListener('click', closeUploadDocModal);
   $('uploadDocModal').addEventListener('click', e => { if (e.target === $('uploadDocModal')) closeUploadDocModal(); });
   $('udmSubmitBtn').addEventListener('click', submitUploadDoc);
+  if ($('udmTabData')) $('udmTabData').addEventListener('click', () => setUdmCustomsMode('data'));
+  if ($('udmTabFile')) $('udmTabFile').addEventListener('click', () => setUdmCustomsMode('file'));
+  if ($('udmCdCurrency')) $('udmCdCurrency').addEventListener('change', updateUdmCdTotals);
+  if ($('udmCdAddRow')) $('udmCdAddRow').addEventListener('click', () => {
+    const lastOrig = (activeUdmLineItems[activeUdmLineItems.length - 1] && activeUdmLineItems[activeUdmLineItems.length - 1].originCountry) || 'GB';
+    activeUdmLineItems.push({ description: '', hsCode: '', originCountry: lastOrig, qty: 1, unitValue: '', weight: 0.5, sku: 'ITEM-' + (activeUdmLineItems.length + 1) });
+    renderUdmCdRows();
+  });
+  if ($('udmCdTogglePaste')) $('udmCdTogglePaste').addEventListener('click', () => {
+    if ($('udmCdPasteBox')) $('udmCdPasteBox').style.display = $('udmCdPasteBox').style.display === 'none' ? 'block' : 'none';
+  });
+  if ($('udmCdPasteCancel')) $('udmCdPasteCancel').addEventListener('click', () => {
+    if ($('udmCdPasteBox')) $('udmCdPasteBox').style.display = 'none';
+  });
+  if ($('udmCdPasteApply')) $('udmCdPasteApply').addEventListener('click', () => {
+    const sender = (activeUploadDocShipment && activeUploadDocShipment.sender) || {};
+    const defOrig = (sender.country && sender.country.length === 2 ? sender.country.toUpperCase() : 'GB');
+    const rows = parseCardPastedCustomsRows($('udmCdPasteArea') ? $('udmCdPasteArea').value : '', defOrig);
+    if (!rows.length) {
+      showUdmAlert('Could not parse rows. Format each line as: <code>Description | HS Code | Qty | Unit Price | Origin</code>', false);
+      return;
+    }
+    activeUdmLineItems = rows;
+    if ($('udmCdPasteBox')) $('udmCdPasteBox').style.display = 'none';
+    if ($('udmMsg')) $('udmMsg').style.display = 'none';
+    renderUdmCdRows();
+  });
+
+  if ($('ibCurrency')) $('ibCurrency').addEventListener('change', updateIbLiTotals);
+  if ($('ibLiAddRow')) $('ibLiAddRow').addEventListener('click', () => {
+    const lastOrig = (ibBookingLineItems[ibBookingLineItems.length - 1] && ibBookingLineItems[ibBookingLineItems.length - 1].originCountry) || (ival('is_country') || 'SE').slice(0, 2).toUpperCase();
+    ibBookingLineItems.push({ description: '', hsCode: '', originCountry: lastOrig, qty: 1, unitValue: '', weight: 0.5, sku: 'ITEM-' + (ibBookingLineItems.length + 1) });
+    renderIbLiRows();
+  });
+  if ($('ibLiTogglePaste')) $('ibLiTogglePaste').addEventListener('click', () => {
+    if ($('ibLiPasteBox')) $('ibLiPasteBox').style.display = $('ibLiPasteBox').style.display === 'none' ? 'block' : 'none';
+  });
+  if ($('ibLiPasteCancel')) $('ibLiPasteCancel').addEventListener('click', () => {
+    if ($('ibLiPasteBox')) $('ibLiPasteBox').style.display = 'none';
+  });
+  if ($('ibLiPasteApply')) $('ibLiPasteApply').addEventListener('click', () => {
+    const defOrig = (ival('is_country') || 'SE').slice(0, 2).toUpperCase();
+    const rows = parseCardPastedCustomsRows($('ibLiPasteArea') ? $('ibLiPasteArea').value : '', defOrig);
+    if (!rows.length) {
+      alert('Could not parse rows. Format each line as: Description | HS Code | Qty | Unit Price | Origin');
+      return;
+    }
+    ibBookingLineItems = rows;
+    if ($('ibLiPasteBox')) $('ibLiPasteBox').style.display = 'none';
+    renderIbLiRows();
+  });
 
   const udmDrop = $('udmDropZone');
   if (udmDrop) {
@@ -6981,12 +7141,11 @@ function initImportBooking() {
       if (e.target.files && e.target.files.length) handleDocFileSelection(e.target.files);
       e.target.value = '';
     });
-    udmDrop.addEventListener('dragover', e => { e.preventDefault(); udmDrop.style.borderColor = 'var(--mv-purple)'; udmDrop.style.background = '#f5f3ff'; });
-    udmDrop.addEventListener('dragleave', e => { e.preventDefault(); udmDrop.style.borderColor = 'var(--line-strong)'; udmDrop.style.background = '#fafafa'; });
+    udmDrop.addEventListener('dragover', e => { e.preventDefault(); udmDrop.style.borderColor = '#1DFB9D'; });
+    udmDrop.addEventListener('dragleave', e => { e.preventDefault(); udmDrop.style.borderColor = ''; });
     udmDrop.addEventListener('drop', e => {
       e.preventDefault();
-      udmDrop.style.borderColor = 'var(--line-strong)';
-      udmDrop.style.background = '#fafafa';
+      udmDrop.style.borderColor = '';
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
         handleDocFileSelection(e.dataTransfer.files);
       }
@@ -7077,6 +7236,15 @@ async function submitImportBooking() {
   const effectiveDutyAcct = isPva ? pvaCustAcct : thirdPartyAcct;
   const effectiveDutyPost = isPva ? pvaCustPost : ival('ibThirdPartyPostcode');
 
+  const filledLineItems = ibBookingLineItems.filter(it =>
+    String(it.description || '').trim() || String(it.hsCode || '').replace(/[^0-9]/g, '').length > 0
+  );
+  if (!uploadedInvoiceFiles.length && !filledLineItems.length) {
+    errBox.textContent = 'Please enter at least one commodity line item (specific Goods Description, 6–10 digit HS Code, Quantity, and Unit Price) or attach your Commercial Invoice PDF so customs does not hold the shipment.';
+    errBox.style.display = 'block';
+    return;
+  }
+
   const reqBody = {
     token: curToken,
     sender: payload.sender,
@@ -7086,8 +7254,9 @@ async function submitImportBooking() {
     sellPrice: currentBookingService ? currentBookingService.price : null,
     goodsValue: rawVal,
     currency: ibCur,
-    description: ival('ibDescription') || 'Commercial Merchandise',
-    hsCode: ival('ibHsCode') || null,
+    description: filledLineItems.length ? filledLineItems.map(x => x.description).join(', ').slice(0, 50) : (ival('ibDescription') || ''),
+    hsCode: filledLineItems[0] ? filledLineItems[0].hsCode : (ival('ibHsCode') || null),
+    lineItems: filledLineItems,
     invoiceNumber: ival('ibInvoiceNumber') || null,
     usePva: isPva,
     importerLegalName,
@@ -7597,15 +7766,17 @@ function renderUdmFileList() {
   if (!activeUploadDocFiles.length) {
     box.innerHTML = '';
     $('udmFileLabel').innerHTML = 'Click to select file(s) or drag &amp; drop here';
-    $('udmSubmitBtn').textContent = 'Upload & Attach Document(s) 📤';
+    if (activeUdmCustomsMode === 'file') $('udmSubmitBtn').textContent = 'Upload & Attach Document(s)';
     return;
   }
   $('udmFileLabel').innerHTML = '<b>' + activeUploadDocFiles.length + ' file' + (activeUploadDocFiles.length === 1 ? '' : 's') + ' ready</b> — click or drop to add more';
-  $('udmSubmitBtn').textContent = 'Upload & Attach ' + activeUploadDocFiles.length + ' File' + (activeUploadDocFiles.length === 1 ? '' : 's') + ' 📤';
+  if (activeUdmCustomsMode === 'file') {
+    $('udmSubmitBtn').textContent = 'Upload & Attach ' + activeUploadDocFiles.length + ' File' + (activeUploadDocFiles.length === 1 ? '' : 's');
+  }
   box.innerHTML = activeUploadDocFiles.map((f, idx) =>
-    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:6px;padding:6px 10px;font-size:12px;color:#065f46">' +
-      '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700">✓ ' + esc(f.name) + ' <span style="font-weight:500;color:#047857">(' + Math.max(1, Math.round(f.size / 1024)) + ' KB)</span></span>' +
-      '<button type="button" data-udm-rm="' + idx + '" style="background:none;border:none;color:#b91c1c;font-weight:900;font-size:14px;cursor:pointer;padding:0 4px;line-height:1">&times;</button>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(29,251,157,0.12);border:1px solid rgba(29,251,157,0.45);border-radius:8px;padding:6px 12px;font-size:12px;color:#1DFB9D">' +
+      '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700">✓ ' + esc(f.name) + ' <span style="font-weight:500;color:#DDE2FF">(' + Math.max(1, Math.round(f.size / 1024)) + ' KB)</span></span>' +
+      '<button type="button" data-udm-rm="' + idx + '" style="background:none;border:none;color:#FF8DC7;font-weight:900;font-size:15px;cursor:pointer;padding:0 4px;line-height:1">&times;</button>' +
     '</div>'
   ).join('');
   box.querySelectorAll('button[data-udm-rm]').forEach(b => {
@@ -7616,19 +7787,243 @@ function renderUdmFileList() {
   });
 }
 
+let ibBookingLineItems = [];
+let activeUdmCustomsMode = 'data';
+let activeUdmLineItems = [];
+
+function parseCardPastedCustomsRows(rawText, defaultOrigin) {
+  const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const parsed = [];
+  for (const line of lines) {
+    const parts = (line.includes('\t') ? line.split('\t') : line.split(/[|,;]/).map(s => s.trim()));
+    if (parts.length < 2) continue;
+    if (/^(description|product|item|goods)/i.test(parts[0]) && /hs|tariff|commodity|code/i.test(parts[1] || '')) continue;
+    const desc = String(parts[0] || '').trim();
+    const hs = String(parts[1] || '').replace(/[^0-9]/g, '');
+    const qty = Math.max(1, parseInt(parts[2], 10) || 1);
+    const val = Math.max(0, parseFloat(String(parts[3] || '0').replace(/[^0-9.]/g, '')) || 0);
+    const orig = String(parts[4] || defaultOrigin || 'GB').trim().toUpperCase().slice(0, 2) || 'GB';
+    const wt = Math.max(0.1, parseFloat(String(parts[5] || '0.5').replace(/[^0-9.]/g, '')) || 0.5);
+    const sku = String(parts[6] || '').trim();
+    parsed.push({ description: desc, hsCode: hs, originCountry: orig, qty, unitValue: val || '', weight: wt, sku });
+  }
+  return parsed;
+}
+
+function initIbLineItems(initialVal) {
+  const origIso = (ival('is_country') || 'SE').trim().toUpperCase().slice(0, 2) || 'SE';
+  if (!ibBookingLineItems.length) {
+    ibBookingLineItems = [{
+      description: '',
+      hsCode: '',
+      originCountry: origIso,
+      qty: 1,
+      unitValue: (initialVal && !isNaN(initialVal) && initialVal > 0) ? initialVal : '',
+      weight: 0.5,
+      sku: 'ITEM-1',
+    }];
+  } else {
+    ibBookingLineItems[0].originCountry = ibBookingLineItems[0].originCountry || origIso;
+    if (!ibBookingLineItems[0].unitValue && initialVal && !isNaN(initialVal) && initialVal > 0) {
+      ibBookingLineItems[0].unitValue = initialVal;
+    }
+  }
+  if ($('ibLiPasteBox')) $('ibLiPasteBox').style.display = 'none';
+  renderIbLiRows();
+}
+
+function updateIbLiTotals() {
+  const cur = ($('ibCurrency') && $('ibCurrency').value) || 'EUR';
+  const sym = cur === 'GBP' ? '£' : (cur === 'USD' ? '$' : '€');
+  let totVal = 0;
+  let totUnits = 0;
+  ibBookingLineItems.forEach(it => {
+    const q = Math.max(1, parseInt(it.qty, 10) || 1);
+    const v = Math.max(0, parseFloat(it.unitValue) || 0);
+    totUnits += q;
+    totVal += q * v;
+  });
+  if ($('ibLiCountSummary')) {
+    $('ibLiCountSummary').textContent = ibBookingLineItems.length + ' line item' + (ibBookingLineItems.length === 1 ? '' : 's') + ' · ' + totUnits + ' unit' + (totUnits === 1 ? '' : 's');
+  }
+  if ($('ibLiSubtotal')) {
+    $('ibLiSubtotal').textContent = sym + totVal.toFixed(2);
+  }
+  if (totVal > 0 && $('ibGoodsValue')) {
+    $('ibGoodsValue').value = (Math.round(totVal * 100) / 100).toFixed(2);
+  }
+}
+
+function renderIbLiRows() {
+  const wrap = $('ibLiRowsWrap');
+  if (!wrap) return;
+  wrap.innerHTML = ibBookingLineItems.map((it, idx) =>
+    '<div class="mp-li-row" data-idx="' + idx + '">' +
+      '<input type="text" class="mp-li-inp" data-f="description" placeholder="e.g. Women\'s Leather Handbags" value="' + esc(it.description || '') + '" maxlength="105"/>' +
+      '<input type="text" class="mp-li-inp" data-f="hsCode" placeholder="e.g. 42022100" value="' + esc(it.hsCode || '') + '" maxlength="12" style="font-family:\'JetBrains Mono\',monospace"/>' +
+      '<input type="text" class="mp-li-inp" data-f="originCountry" placeholder="IT" value="' + esc(it.originCountry || '') + '" maxlength="2" style="text-transform:uppercase;text-align:center"/>' +
+      '<input type="number" class="mp-li-inp" data-f="qty" min="1" step="1" placeholder="1" value="' + esc(it.qty != null ? it.qty : 1) + '"/>' +
+      '<input type="number" class="mp-li-inp" data-f="unitValue" min="0.01" step="0.01" placeholder="0.00" value="' + esc(it.unitValue !== '' && it.unitValue != null ? it.unitValue : '') + '"/>' +
+      '<input type="number" class="mp-li-inp" data-f="weight" min="0.05" step="0.05" placeholder="0.5" value="' + esc(it.weight != null ? it.weight : 0.5) + '"/>' +
+      '<input type="text" class="mp-li-inp" data-f="sku" placeholder="SKU-01" value="' + esc(it.sku || '') + '" maxlength="35"/>' +
+      (ibBookingLineItems.length > 1
+        ? '<button type="button" class="mp-li-rm" data-rm="' + idx + '" title="Remove line">&times;</button>'
+        : '<span></span>') +
+    '</div>'
+  ).join('');
+
+  wrap.querySelectorAll('.mp-li-inp').forEach(inp => {
+    inp.oninput = () => {
+      const row = inp.closest('.mp-li-row');
+      const rIdx = parseInt(row.dataset.idx, 10);
+      const fld = inp.dataset.f;
+      if (!ibBookingLineItems[rIdx]) return;
+      ibBookingLineItems[rIdx][fld] = fld === 'originCountry' ? inp.value.toUpperCase() : inp.value;
+      updateIbLiTotals();
+    };
+  });
+  wrap.querySelectorAll('.mp-li-rm').forEach(btn => {
+    btn.onclick = () => {
+      const rIdx = parseInt(btn.dataset.rm, 10);
+      if (ibBookingLineItems.length > 1) {
+        ibBookingLineItems.splice(rIdx, 1);
+        renderIbLiRows();
+      }
+    };
+  });
+  updateIbLiTotals();
+}
+
+function setUdmCustomsMode(mode) {
+  activeUdmCustomsMode = mode === 'file' ? 'file' : 'data';
+  if ($('udmTabData')) $('udmTabData').classList.toggle('active', activeUdmCustomsMode === 'data');
+  if ($('udmTabFile')) $('udmTabFile').classList.toggle('active', activeUdmCustomsMode === 'file');
+  if ($('udmPaneData')) $('udmPaneData').style.display = activeUdmCustomsMode === 'data' ? 'flex' : 'none';
+  if ($('udmPaneFile')) $('udmPaneFile').style.display = activeUdmCustomsMode === 'file' ? 'flex' : 'none';
+  if ($('udmMsg')) $('udmMsg').style.display = 'none';
+  if ($('udmSubmitBtn')) {
+    $('udmSubmitBtn').disabled = false;
+    $('udmSubmitBtn').textContent = activeUdmCustomsMode === 'data'
+      ? 'Submit Customs Data to UPS'
+      : (activeUploadDocFiles.length ? ('Upload & Attach ' + activeUploadDocFiles.length + ' File' + (activeUploadDocFiles.length === 1 ? '' : 's')) : 'Upload & Attach Document(s)');
+  }
+}
+
+function updateUdmCdTotals() {
+  const cur = ($('udmCdCurrency') && $('udmCdCurrency').value) || 'EUR';
+  const sym = cur === 'GBP' ? '£' : (cur === 'USD' ? '$' : '€');
+  let totVal = 0;
+  let totUnits = 0;
+  activeUdmLineItems.forEach(it => {
+    const q = Math.max(1, parseInt(it.qty, 10) || 1);
+    const v = Math.max(0, parseFloat(it.unitValue) || 0);
+    totUnits += q;
+    totVal += q * v;
+  });
+  if ($('udmCdCountSummary')) {
+    $('udmCdCountSummary').textContent = activeUdmLineItems.length + ' line item' + (activeUdmLineItems.length === 1 ? '' : 's') + ' · ' + totUnits + ' total unit' + (totUnits === 1 ? '' : 's');
+  }
+  if ($('udmCdTotalVal')) {
+    $('udmCdTotalVal').textContent = sym + totVal.toFixed(2);
+  }
+}
+
+function renderUdmCdRows() {
+  const wrap = $('udmCdRowsWrap');
+  if (!wrap) return;
+  wrap.innerHTML = activeUdmLineItems.map((it, idx) =>
+    '<div class="mp-li-row" data-idx="' + idx + '">' +
+      '<input type="text" class="mp-li-inp" data-f="description" placeholder="e.g. Women\'s Leather Handbags" value="' + esc(it.description || '') + '" maxlength="105"/>' +
+      '<input type="text" class="mp-li-inp" data-f="hsCode" placeholder="e.g. 42022100" value="' + esc(it.hsCode || '') + '" maxlength="12" style="font-family:\'JetBrains Mono\',monospace"/>' +
+      '<input type="text" class="mp-li-inp" data-f="originCountry" placeholder="IT" value="' + esc(it.originCountry || '') + '" maxlength="2" style="text-transform:uppercase;text-align:center"/>' +
+      '<input type="number" class="mp-li-inp" data-f="qty" min="1" step="1" placeholder="1" value="' + esc(it.qty != null ? it.qty : 1) + '"/>' +
+      '<input type="number" class="mp-li-inp" data-f="unitValue" min="0.01" step="0.01" placeholder="0.00" value="' + esc(it.unitValue !== '' && it.unitValue != null ? it.unitValue : '') + '"/>' +
+      '<input type="number" class="mp-li-inp" data-f="weight" min="0.05" step="0.05" placeholder="0.5" value="' + esc(it.weight != null ? it.weight : 0.5) + '"/>' +
+      '<input type="text" class="mp-li-inp" data-f="sku" placeholder="SKU-01" value="' + esc(it.sku || '') + '" maxlength="35"/>' +
+      (activeUdmLineItems.length > 1
+        ? '<button type="button" class="mp-li-rm" data-rm="' + idx + '" title="Remove line">&times;</button>'
+        : '<span></span>') +
+    '</div>'
+  ).join('');
+
+  wrap.querySelectorAll('.mp-li-inp').forEach(inp => {
+    inp.oninput = () => {
+      const row = inp.closest('.mp-li-row');
+      const rIdx = parseInt(row.dataset.idx, 10);
+      const fld = inp.dataset.f;
+      if (!activeUdmLineItems[rIdx]) return;
+      activeUdmLineItems[rIdx][fld] = fld === 'originCountry' ? inp.value.toUpperCase() : inp.value;
+      updateUdmCdTotals();
+    };
+  });
+  wrap.querySelectorAll('.mp-li-rm').forEach(btn => {
+    btn.onclick = () => {
+      const rIdx = parseInt(btn.dataset.rm, 10);
+      if (activeUdmLineItems.length > 1) {
+        activeUdmLineItems.splice(rIdx, 1);
+        renderUdmCdRows();
+      }
+    };
+  });
+  updateUdmCdTotals();
+}
+
+function showUdmAlert(html, isSuccess) {
+  const el = $('udmMsg');
+  if (!el) return;
+  el.innerHTML = html;
+  el.style.background = isSuccess ? 'rgba(29,251,157,0.12)' : 'rgba(233,30,140,0.14)';
+  el.style.color = isSuccess ? '#1DFB9D' : '#FF8DC7';
+  el.style.border = isSuccess ? '1.5px solid #1DFB9D' : '1px solid rgba(233,30,140,0.55)';
+  el.style.display = 'block';
+}
+
 function openUploadDocModal(sh) {
   activeUploadDocShipment = sh || {};
   activeUploadDocFiles = [];
   const tracking = sh.trackingNumber || sh.tracking_number || '—';
   const docs = sh.documentsAttached || sh.documents_attached || {};
+  const sender = sh.sender || {};
+  const receiver = sh.receiver || {};
   const hasInv = !!(docs.invoice || docs.packingSlip);
+  const hasLineItems = Array.isArray(docs.lineItems) && docs.lineItems.length > 0;
 
   $('udmTracking').textContent = tracking;
-  $('udmStatus').innerHTML = hasInv ? '<span style="color:#059669;font-weight:700">✓ Invoices Attached</span>' : '<span style="color:#b45309;font-weight:700">No Invoices Attached</span>';
+  $('udmStatus').innerHTML = hasLineItems
+    ? '<span style="color:#1DFB9D;font-weight:700">✓ ' + docs.lineItems.length + ' Line Item' + (docs.lineItems.length === 1 ? '' : 's') + ' on File</span>'
+    : (hasInv ? '<span style="color:#FBBF24;font-weight:700">PDF Attached · No Structured Line Items</span>' : '<span style="color:#FF8DC7;font-weight:700">No Customs Data Submitted</span>');
+
+  const senderIso = (sender.country && sender.country.length === 2 ? sender.country.toUpperCase() : 'SE');
+  const rcRec = (RC && (RC.receiver || RC.deliveryAddress)) || {};
+  if ($('udmCdInvNum')) $('udmCdInvNum').value = docs.invoiceNumber || (tracking !== '—' ? ('INV-' + tracking.slice(-8)) : '');
+  if ($('udmCdCurrency')) $('udmCdCurrency').value = docs.currency || 'EUR';
+  if ($('udmCdVatMode')) $('udmCdVatMode').value = docs.usePva ? 'pva' : (String(docs.incoterms || '').toUpperCase() === 'DAP' ? 'dap' : 'ddp');
+  if ($('udmCdEori')) $('udmCdEori').value = docs.ukEori || receiver.eoriNumber || receiver.eori || rcRec.eoriNumber || (RC && RC.eoriNumber) || '';
+  if ($('udmCdVat')) $('udmCdVat').value = docs.ukVat || receiver.vatNumber || receiver.vat || rcRec.vatNumber || (RC && RC.vatNumber) || '';
+  if ($('udmCdPasteBox')) $('udmCdPasteBox').style.display = 'none';
+  if ($('udmCdPasteArea')) $('udmCdPasteArea').value = '';
+
+  if (hasLineItems) {
+    activeUdmLineItems = docs.lineItems.map(x => ({ ...x }));
+  } else {
+    const cleanExistingDesc = (docs.description && !/^commercial merchandise$/i.test(docs.description)) ? docs.description : '';
+    const cleanExistingHs = (docs.hsCode && !/^9905/.test(String(docs.hsCode))) ? docs.hsCode : '';
+    activeUdmLineItems = [{
+      description: cleanExistingDesc,
+      hsCode: cleanExistingHs,
+      originCountry: senderIso,
+      qty: 1,
+      unitValue: Number(sh.goods_value || sh.goodsValue) > 0 ? Number(sh.goods_value || sh.goodsValue) : '',
+      weight: Math.max(0.5, Number(sh.total_weight_kg || sh.weight) || 1),
+      sku: 'ITEM-1',
+    }];
+  }
+
   $('udmFileInput').value = '';
   $('udmMsg').style.display = 'none';
-  $('udmSubmitBtn').disabled = false;
+  renderUdmCdRows();
   renderUdmFileList();
+  setUdmCustomsMode('data');
 
   $('uploadDocModal').style.display = 'flex';
 }
@@ -7642,19 +8037,11 @@ async function handleDocFileSelection(fileOrList) {
   const incoming = (fileOrList instanceof File) ? [fileOrList] : Array.from(fileOrList);
   for (const file of incoming) {
     if (activeUploadDocFiles.length >= 13) {
-      $('udmMsg').textContent = 'UPS Paperless Trade allows up to 13 files per upload batch.';
-      $('udmMsg').style.background = '#fef2f2';
-      $('udmMsg').style.color = '#991b1b';
-      $('udmMsg').style.border = '1px solid #fecaca';
-      $('udmMsg').style.display = 'block';
+      showUdmAlert('UPS Paperless Trade allows up to 13 files per upload batch.', false);
       break;
     }
     if (file.size > 5 * 1024 * 1024) {
-      $('udmMsg').textContent = '"' + file.name + '" exceeds 5MB limit. Please choose a smaller PDF or image.';
-      $('udmMsg').style.background = '#fef2f2';
-      $('udmMsg').style.color = '#991b1b';
-      $('udmMsg').style.border = '1px solid #fecaca';
-      $('udmMsg').style.display = 'block';
+      showUdmAlert('"' + esc(file.name) + '" exceeds 5MB limit. Please choose a smaller PDF or image.', false);
       continue;
     }
     if (activeUploadDocFiles.some(x => x.name === file.name && x.size === file.size)) continue;
@@ -7671,8 +8058,7 @@ async function handleDocFileSelection(fileOrList) {
       });
       $('udmMsg').style.display = 'none';
     } catch (err) {
-      $('udmMsg').textContent = 'Could not read "' + file.name + '": ' + err.message;
-      $('udmMsg').style.display = 'block';
+      showUdmAlert('Could not read "' + esc(file.name) + '": ' + esc(err.message), false);
     }
   }
   renderUdmFileList();
@@ -7680,17 +8066,68 @@ async function handleDocFileSelection(fileOrList) {
 
 async function submitUploadDoc() {
   if (!activeUploadDocShipment) return;
-  if (!activeUploadDocFiles.length) {
-    $('udmMsg').textContent = 'Please choose one or more document files (PDF, PNG, or JPG) to upload.';
-    $('udmMsg').style.background = '#fef2f2';
-    $('udmMsg').style.color = '#991b1b';
-    $('udmMsg').style.border = '1px solid #fecaca';
-    $('udmMsg').style.display = 'block';
+  const sId = activeUploadDocShipment.shipmentId || activeUploadDocShipment.id || activeUploadDocShipment.trackingNumber || activeUploadDocShipment.tracking_number;
+  const btn = $('udmSubmitBtn');
+
+  if (activeUdmCustomsMode === 'data') {
+    const vatMode = ($('udmCdVatMode') && $('udmCdVatMode').value) || 'pva';
+    const usePva = vatMode === 'pva';
+    const incoterms = vatMode === 'ddp' ? 'DDP' : 'DAP';
+    btn.disabled = true;
+    btn.textContent = 'Generating Itemized Invoice & Pushing to UPS…';
+    $('udmMsg').style.display = 'none';
+
+    try {
+      const res = await fetch('/api/shipments/' + encodeURIComponent(sId) + '/customs-data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: curToken,
+          invoiceNumber: $('udmCdInvNum') ? $('udmCdInvNum').value.trim() : '',
+          currency: $('udmCdCurrency') ? $('udmCdCurrency').value : 'EUR',
+          usePva,
+          incoterms,
+          ukEori: $('udmCdEori') ? $('udmCdEori').value.trim() : '',
+          ukVat: $('udmCdVat') ? $('udmCdVat').value.trim() : '',
+          lineItems: activeUdmLineItems,
+        }),
+      });
+      const d = await res.json();
+      if (!res.ok || !d.ok) {
+        showUdmAlert('<b>Validation / UPS Error:</b> ' + esc(d.error || 'Failed to submit customs line-item data.'), false);
+        btn.disabled = false;
+        btn.textContent = 'Submit Customs Data to UPS';
+        return;
+      }
+
+      const ids = Array.isArray(d.documentIds) && d.documentIds.length ? d.documentIds : (d.documentId ? [d.documentId] : []);
+      const dlLink = d.pdfBase64
+        ? (' <a href="data:application/pdf;base64,' + d.pdfBase64 + '" download="' + esc(d.fileName || 'Commercial_Invoice.pdf') + '" style="display:inline-block;margin-top:6px;color:#171B2D;background:#1DFB9D;padding:3px 11px;border-radius:9999px;font-weight:800;font-size:11.5px;text-decoration:none">Download Generated PDF</a>')
+        : '';
+      showUdmAlert(
+        '<b>✓ Line-Item Customs Data Confirmed by UPS Paperless Repository!</b><br/>' +
+        esc(d.message || '') +
+        (d.formsGroupId ? ('<br/><span style="font-size:11.5px;color:#DDE2FF">FormsGroupID: <code>' + esc(d.formsGroupId) + '</code></span>') : '') +
+        (ids.length ? (' · <span style="font-size:11.5px;color:#DDE2FF">Doc ID: <code>' + esc(ids.join(', ')) + '</code></span>') : '') +
+        '<br/>' + dlLink,
+        true
+      );
+      btn.disabled = false;
+      btn.textContent = '✓ Pushed — Update Again if Needed';
+      if ($('bookingsView') && $('bookingsView').style.display !== 'none') loadCustomerBookings();
+    } catch (err) {
+      showUdmAlert('Network Error: ' + esc(err.message), false);
+      btn.disabled = false;
+      btn.textContent = 'Submit Customs Data to UPS';
+    }
     return;
   }
 
-  const sId = activeUploadDocShipment.shipmentId || activeUploadDocShipment.id || activeUploadDocShipment.trackingNumber || activeUploadDocShipment.tracking_number;
-  const btn = $('udmSubmitBtn');
+  if (!activeUploadDocFiles.length) {
+    showUdmAlert('Please choose one or more document files (PDF, PNG, or JPG) to upload.', false);
+    return;
+  }
+
   btn.disabled = true;
   btn.textContent = 'Transmitting ' + activeUploadDocFiles.length + ' file' + (activeUploadDocFiles.length === 1 ? '' : 's') + ' to UPS Paperless Trade…';
   $('udmMsg').style.display = 'none';
@@ -7716,27 +8153,19 @@ async function submitUploadDoc() {
     });
     const d = await res.json();
     if (!res.ok || !d.ok) {
-      $('udmMsg').textContent = d.error || 'Failed to upload documents.';
-      $('udmMsg').style.background = '#fef2f2';
-      $('udmMsg').style.color = '#991b1b';
-      $('udmMsg').style.border = '1px solid #fecaca';
-      $('udmMsg').style.display = 'block';
+      showUdmAlert(esc(d.error || 'Failed to upload documents.'), false);
       btn.disabled = false;
       renderUdmFileList();
       return;
     }
 
     const ids = Array.isArray(d.documentIds) && d.documentIds.length ? d.documentIds : (d.documentId ? [d.documentId] : []);
-    const docIdBadge = ids.length ? ('<br/><span style="font-size:11.5px">UPS Repository Document ID' + (ids.length === 1 ? '' : 's') + ': ' + ids.map(id => '<code style="font-weight:800;background:#dcfce7;padding:1px 6px;border-radius:4px;margin-right:4px">' + esc(id) + '</code>').join('') + '</span>') : '';
-    $('udmMsg').innerHTML = '<b>✓ Confirmed by UPS Paperless Image Repository!</b> ' + ids.length + ' document' + (ids.length === 1 ? '' : 's') + ' pushed &amp; linked to tracking <b>' + esc((d.trackingNumbers && d.trackingNumbers[0]) || activeUploadDocShipment.trackingNumber || activeUploadDocShipment.tracking_number || '') + '</b>.' + docIdBadge;
-    $('udmMsg').style.background = '#f0fdf4';
-    $('udmMsg').style.color = '#166534';
-    $('udmMsg').style.border = '1px solid #bbf7d0';
-    $('udmMsg').style.display = 'block';
+    const docIdBadge = ids.length ? ('<br/><span style="font-size:11.5px;color:#DDE2FF">UPS Repository Document ID' + (ids.length === 1 ? '' : 's') + ': ' + ids.map(id => '<code style="font-weight:800;margin-right:4px">' + esc(id) + '</code>').join('') + '</span>') : '';
+    showUdmAlert('<b>✓ Confirmed by UPS Paperless Image Repository!</b> ' + ids.length + ' document' + (ids.length === 1 ? '' : 's') + ' pushed &amp; linked to tracking <b>' + esc((d.trackingNumbers && d.trackingNumbers[0]) || activeUploadDocShipment.trackingNumber || activeUploadDocShipment.tracking_number || '') + '</b>.' + docIdBadge, true);
     btn.textContent = '✓ Pushed to UPS Repository';
 
     if ($('ibResCustoms') && $('importBookModal') && $('importBookModal').style.display !== 'none') {
-      $('ibResCustoms').innerHTML += '<div style="margin-top:6px;color:#059669;font-weight:800">✓ ' + (ids.length || activeUploadDocFiles.length) + ' Post-Shipment Customs Document' + ((ids.length || activeUploadDocFiles.length) === 1 ? '' : 's') + ' Linked in UPS Repository' + (ids.length ? (' (Doc ID' + (ids.length === 1 ? '' : 's') + ': ' + esc(ids.join(', ')) + ')') : '') + '</div>';
+      $('ibResCustoms').innerHTML += '<div style="margin-top:6px;color:#1DFB9D;font-weight:800">✓ ' + (ids.length || activeUploadDocFiles.length) + ' Post-Shipment Customs Document' + ((ids.length || activeUploadDocFiles.length) === 1 ? '' : 's') + ' Linked in UPS Repository' + (ids.length ? (' (Doc ID' + (ids.length === 1 ? '' : 's') + ': ' + esc(ids.join(', ')) + ')') : '') + '</div>';
     }
 
     setTimeout(() => {
@@ -7744,13 +8173,9 @@ async function submitUploadDoc() {
       if ($('bookingsView') && $('bookingsView').style.display !== 'none') loadCustomerBookings();
     }, 2800);
   } catch (err) {
-    $('udmMsg').textContent = 'Network Error: ' + err.message;
-    $('udmMsg').style.background = '#fef2f2';
-    $('udmMsg').style.color = '#991b1b';
-    $('udmMsg').style.border = '1px solid #fecaca';
-    $('udmMsg').style.display = 'block';
+    showUdmAlert('Network Error: ' + esc(err.message), false);
     btn.disabled = false;
-    btn.textContent = 'Upload & Attach Document 📤';
+    btn.textContent = 'Upload & Attach Document(s)';
   }
 }
 
@@ -8417,7 +8842,7 @@ function renderCustomerBookings(shipments) {
                       </a>
                     ` : ''}
                     <button type="button" class="btn-moov-action secondary btn-upload-doc" data-id="${x.id}">
-                      <span>${hasDocs ? 'Upload Docs' : 'Attach Docs'}</span>
+                      <span>Submit Customs Data / Docs</span>
                     </button>
                     <button type="button" class="btn-moov-action secondary btn-email-labels" data-id="${x.id}">
                       <span>Email Labels</span>
