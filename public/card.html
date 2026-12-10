@@ -2284,7 +2284,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 }
 </style>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css"/>
-<link rel="stylesheet" href="/css/moov-theme.css?v=10"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=13"/>
 <script src="/vendor/leaflet/leaflet.js"></script>
 </head>
 <body class="mp-shell-body">
@@ -7954,11 +7954,23 @@ const STAGES = [
   { name: 'Delivered', desc: 'Signed', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' },
 ];
 
+function fmtStageShortDT(dateVal) {
+  if (!dateVal) return '';
+  const d = new Date(dateVal);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ', ' +
+         d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+
 function renderStages(stageIdx, stageInfo) {
   const effStage = Math.max(1, Math.min(7, Number(stageIdx) || 1));
   const pPct = Math.min(100, Math.round(((effStage - 1) / 6) * 100));
   const fillWidth = pPct === 0 ? '4%' : (pPct + '%');
-  const sTimestamps = (stageInfo && stageInfo.stageTimestamps) || {};
+  const sTimestamps = Object.assign({}, (stageInfo && stageInfo.stageTimestamps) || {});
+  if (!sTimestamps[1] && stageInfo && stageInfo.bookedAt) {
+    const bTs = fmtStageShortDT(stageInfo.bookedAt);
+    if (bTs) sTimestamps[1] = { shortTimestamp: bTs, location: 'Label Ready' };
+  }
   return `
     <div class="mp-nt-stage-area">
       <div class="mp-nt-icons-row">
@@ -7978,11 +7990,11 @@ function renderStages(stageIdx, stageInfo) {
           const isCurrent = stNum === effStage;
           const cls = isDone ? 'done' : (isCurrent ? 'current' : 'pending');
           const stData = sTimestamps[stNum] || null;
+          const tsRaw = stData ? (stData.shortTimestamp || stData.timestamp || '') : '';
+          const tsHtml = tsRaw ? `<div class="mp-nt-node-ts">${esc(tsRaw)}</div>` : '';
           let subText = esc(st.desc);
-          if (stData && (stData.shortTimestamp || stData.timestamp || stData.location)) {
-            const ts = esc(stData.shortTimestamp || stData.timestamp || '');
-            const loc = stData.location ? esc(stData.location) : '';
-            subText = [ts, loc].filter(Boolean).join('<br/>');
+          if (stData && stData.location) {
+            subText = esc(stData.location);
           } else if (isCurrent && stageInfo && stageInfo.lastLocation) {
             subText = esc(stageInfo.lastLocation);
           }
@@ -7990,6 +8002,7 @@ function renderStages(stageIdx, stageInfo) {
             <div class="mp-nt-node ${cls}">
               <div class="mp-nt-dot"></div>
               <div class="mp-nt-node-title">${st.name}</div>
+              ${tsHtml}
               <div class="mp-nt-node-sub">${subText}</div>
             </div>
           `;
@@ -8355,7 +8368,7 @@ function renderCustomerBookings(shipments) {
                   <span class="mp-nt-pill"><span class="mp-nt-pill-k">Collection</span><span class="mp-nt-pill-v" style="color:${(x.prn || isDriverPickup) ? '#1DFB9D' : '#DFE0EB'}">${(x.prn || isDriverPickup) ? 'Booked' : 'Drop-off'}</span></span>
                 </div>
                 <div id="custTimelineWrap_${x.id}">
-                  ${renderStages(currentStageIdx)}
+                  ${renderStages(currentStageIdx, { bookedAt: x.created_at })}
                 </div>
               </div>
             ` : ''}
@@ -8461,14 +8474,14 @@ function renderCustomerBookings(shipments) {
     card._packages = pkgs;
     tbl.appendChild(card);
 
-    if (x.tracking_number && !isCancelled && x.status !== 'delivered') {
+    if (x.tracking_number && !isCancelled) {
       setTimeout(async () => {
         try {
           const tRes = await fetch('/api/shipments/' + encodeURIComponent(x.tracking_number) + '/track');
           const tData = await tRes.json();
           if (tData && tData.ok) {
-            const rawStage = Number(tData.stage) || 0;
-            const stage = tData.isDelivered ? 7 : (rawStage > 0 ? Math.min(7, rawStage + 1) : (tData.isCollected ? 2 : 1));
+            tData.bookedAt = tData.bookedAt || x.created_at;
+            const stage = Number(tData.uiStage) || (tData.isDelivered ? 7 : (Number(tData.stage) > 0 ? Math.min(7, Number(tData.stage) + 1) : (tData.isCollected ? 2 : 1)));
             const wrapEl = $('custTimelineWrap_' + x.id);
             if (wrapEl) wrapEl.innerHTML = renderStages(stage, tData);
             const subEl = $('custJourneySub_' + x.id);
@@ -8477,8 +8490,9 @@ function renderCustomerBookings(shipments) {
             }
             const badgeEl = $('custShipBadge_' + x.id);
             if (badgeEl && stage > 0) {
-              const dCls = tData.isDelivered ? 'mp-dot-mint' : 'mp-dot-mint';
-              badgeEl.innerHTML = `<span class="mp-dot-status ${dCls}" title="${esc(tData.stageName || 'Active')}"></span>`;
+              const stLbl = tData.isDelivered ? 'Delivered' : (tData.stageName || STAGES[Math.max(0, stage - 1)].name);
+              const pillCls = stage === 6 ? 'mp-status-amber' : 'mp-status-mint';
+              badgeEl.innerHTML = `<span class="mp-status-pill ${pillCls}">${esc(stLbl)}</span>`;
             }
             if (Array.isArray(tData.parcels)) {
               tData.parcels.forEach((p, pIdx) => {

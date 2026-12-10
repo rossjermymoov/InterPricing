@@ -1733,7 +1733,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
   border: 1px solid var(--mv-hairline-2);
 }
 </style>
-<link rel="stylesheet" href="/css/moov-theme.css?v=12"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=14"/>
 </head>
 <body class="mp-shell-body">
 <div class="mv-app mp-shell">
@@ -2556,8 +2556,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           <div class="ds-field-wrap">
             <label class="ds-label" for="addUserRole">Access Role</label>
             <select id="addUserRole" class="ds-select" style="width:100%">
-              <option value="sales">Sales &amp; Operations (Rate quoting, customer cards, shipments &amp; bookings)</option>
-              <option value="admin">Administrator (Full control: settings, UPS credentials &amp; team management)</option>
+              <option value="sales">Sales &amp; Operations — Quoting, Cards &amp; Bookings</option>
+              <option value="admin">Administrator — Full System &amp; Team Control</option>
             </select>
           </div>
           <div class="ds-field-wrap">
@@ -3399,43 +3399,36 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
       </div>
     </div>
 
-    <!-- 4. SHIPMENTS & LABELS (shipments) -->
+    <!-- 4. SHIPMENTS & LABELS (shipments — Figma Orders/Shipments Parity with Customer Portal) -->
     <div id="shipments" style="display:none">
-      <div class="ds-pagehead">
-        <div class="ds-kicker">OPERATIONS &amp; FULFILMENT</div>
-        <h1 class="ds-h1">Shipments &amp; Labels</h1>
-        <p class="ds-blurb">Booked international &amp; import shipments with live tracking numbers, PRN collections, and printable shipping labels.</p>
-      </div>
-
-      <div class="ds-section">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-          <div class="ds-section-title" style="margin:0">Booked Shipments History</div>
-          <button class="btn-moov-refresh" id="shipRefresh">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-            <span>REFRESH</span>
+      <div class="mp-page-hero">
+        <div class="mp-page-hero-left">
+          <h1 class="mp-page-title">Shipments</h1>
+          <span class="mp-count-pill" id="admShipTotalCount">0</span>
+          <button type="button" id="shipRefresh" class="mp-circle-icon-btn" title="Refresh Shipments">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
           </button>
         </div>
-        <div class="ds-table-wrap">
-          <table class="ds-table" id="shipHistoryTable">
-            <thead>
-              <tr>
-                <th>Tracking #</th>
-                <th>Service &amp; Mode</th>
-                <th>Customer / Account</th>
-                <th>Supplier / Origin</th>
-                <th>UK Destination</th>
-                <th class="c">Parcels &amp; Weight</th>
-                <th class="c">Collection</th>
-                <th class="c">Status / Docs</th>
-                <th class="c">Booked Date</th>
-                <th class="c">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="shipHistoryBody"></tbody>
-          </table>
+        <div class="mp-page-hero-right">
+          <div class="mp-search-pill" style="min-width:275px">
+            <img src="/images/figma/icon-search.svg" alt="" width="15" height="15"/>
+            <input type="text" id="admShipSearch" placeholder="Filter by tracking, ref, customer or postcode…" oninput="filterAdminShipments(this.value)"/>
+          </div>
+          <span id="admShipSearchCount" style="font-size:12px;color:#CBD5E1;white-space:nowrap"></span>
+          <button type="button" id="admToggleCollapseShipBtn" onclick="toggleCollapseAllAdminShipments()" class="mp-pill-dark-mint">
+            <span id="admCollapseAllBtnText">Expand All</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <button type="button" id="admPurgeCancelledBtn" onclick="purgeCancelledAdminShipments()" class="mp-pill-dark-mint" style="display:none;border-color:#D91C73 !important;color:#FDA4AF !important">
+            <span>Purge Cancelled</span>
+          </button>
         </div>
-        <div id="shipEmpty" style="font-size:12.5px;color:#9FA2B4;margin-top:8px;text-align:center"></div>
       </div>
+
+      <div id="admShipmentsListWrap">
+        <div class="mp-orders-wrap" style="padding:40px;text-align:center;color:#64748B">Loading shipments…</div>
+      </div>
+      <div id="shipEmpty" style="font-size:12.5px;color:#9FA2B4;margin-top:8px;text-align:center"></div>
     </div>
 
     <!-- 5. QUOTE LOG (quotes) -->
@@ -3454,7 +3447,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
       </div>
 
       <div class="ds-section">
-        <div style="height:240px;background:#FFFFFF;padding:14px;border-radius:14px;border:1px solid rgba(29,251,157,0.5);margin-bottom:24px">
+        <div style="height:220px;background:rgba(15,19,32,0.72);padding:14px 16px;border-radius:14px;border:1px solid rgba(29,251,157,0.35);margin-bottom:22px">
           <canvas id="qChart"></canvas>
         </div>
 
@@ -3584,7 +3577,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
         <div>
           <button class="btn-moov-action primary" id="openAddUserBtn" style="height:38px;padding:0 18px;font-size:13px;font-weight:700">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            <span>+ Add Team Member</span>
+            <span>Add Team Member</span>
           </button>
         </div>
       </div>
@@ -7302,7 +7295,10 @@ const renderAdmStages = (stageIdx, stageInfo) => {
   const effStage = Math.max(1, Math.min(7, Number(stageIdx) || 1));
   const pPct = Math.min(100, Math.round(((effStage - 1) / 6) * 100));
   const fillWidth = pPct === 0 ? '4%' : (pPct + '%');
-  const sTimestamps = (stageInfo && stageInfo.stageTimestamps) || {};
+  const sTimestamps = Object.assign({}, (stageInfo && stageInfo.stageTimestamps) || {});
+  if (!sTimestamps[1] && stageInfo && stageInfo.bookedAt) {
+    sTimestamps[1] = { shortTimestamp: qDT(stageInfo.bookedAt), location: 'Label Ready' };
+  }
   return '<div class="mp-nt-stage-area">' +
     '<div class="mp-nt-icons-row">' +
       STAGES.map((st, i) => {
@@ -7321,237 +7317,415 @@ const renderAdmStages = (stageIdx, stageInfo) => {
         const isCurrent = stNum === effStage;
         const cls = isDone ? 'done' : (isCurrent ? 'current' : 'pending');
         const stData = sTimestamps[stNum] || null;
+        const tsRaw = stData ? (stData.shortTimestamp || stData.timestamp || '') : '';
+        const tsHtml = tsRaw ? ('<div class="mp-nt-node-ts">' + qesc(tsRaw) + '</div>') : '';
         let subText = qesc(st.desc);
-        if (stData && (stData.shortTimestamp || stData.timestamp || stData.location)) {
-          subText = [qesc(stData.shortTimestamp || stData.timestamp || ''), stData.location ? qesc(stData.location) : ''].filter(Boolean).join('<br/>');
+        if (stData && stData.location) {
+          subText = qesc(stData.location);
         } else if (isCurrent && stageInfo && stageInfo.lastLocation) {
           subText = qesc(stageInfo.lastLocation);
         }
-        return '<div class="mp-nt-node ' + cls + '"><div class="mp-nt-dot"></div><div class="mp-nt-node-title">' + st.name + '</div><div class="mp-nt-node-sub">' + subText + '</div></div>';
+        return '<div class="mp-nt-node ' + cls + '"><div class="mp-nt-dot"></div><div class="mp-nt-node-title">' + st.name + '</div>' + tsHtml + '<div class="mp-nt-node-sub">' + subText + '</div></div>';
       }).join('') +
     '</div>' +
   '</div>';
 };
 
 let cachedAdminShipments = [];
-function renderShipments(list) {
-  cachedAdminShipments = list || [];
-  const tb = $('shipHistoryBody');
-  tb.innerHTML = '';
-  list.forEach(x => {
+let allAdminShipmentsCollapsed = true;
+
+function filterAdminShipments(query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) {
+    if ($('admShipSearchCount')) $('admShipSearchCount').textContent = '';
+    renderShipments(cachedAdminShipments, true);
+    return;
+  }
+  const filtered = cachedAdminShipments.filter(x => {
+    const s = x.sender || {};
+    const r = x.receiver || {};
+    const hay = [
+      x.tracking_number, x.customer, x.service_name, x.customer_reference, x.order_ref, x.prn,
+      s.company, s.name, s.city, s.postcode, s.country,
+      r.company, r.name, r.city, r.postcode, r.country
+    ].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  if ($('admShipSearchCount')) $('admShipSearchCount').textContent = filtered.length + ' of ' + cachedAdminShipments.length;
+  renderShipments(filtered, true);
+}
+
+function toggleCollapseAllAdminShipments() {
+  allAdminShipmentsCollapsed = !allAdminShipmentsCollapsed;
+  const txt = $('admCollapseAllBtnText');
+  if (txt) txt.textContent = allAdminShipmentsCollapsed ? 'Expand All' : 'Collapse All';
+  document.querySelectorAll('#admShipmentsListWrap .ship-drawer-row').forEach(el => {
+    el.style.display = allAdminShipmentsCollapsed ? 'none' : 'table-row';
+  });
+}
+
+async function purgeCancelledAdminShipments() {
+  if (!confirm('Permanently remove all cancelled shipments from history?')) return;
+  try {
+    await fetch('/api/shipments/cancelled', { method: 'DELETE' });
+    await loadShipments();
+  } catch (e) {
+    alert('Could not purge cancelled shipments: ' + e.message);
+  }
+}
+
+function toggleAdminPiecesTable(id) {
+  const el = $('admPiecesWrap_' + id);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function renderShipments(list, skipCacheOverwrite) {
+  if (!skipCacheOverwrite) {
+    cachedAdminShipments = list || [];
+  }
+  const shipments = list || [];
+  const box = $('admShipmentsListWrap');
+  if (!box) return;
+  box.innerHTML = '';
+
+  if ($('admShipTotalCount')) {
+    $('admShipTotalCount').textContent = String(shipments.length || 0);
+  }
+  const hasCancelled = cachedAdminShipments.some(x => x.status === 'cancelled');
+  if ($('admPurgeCancelledBtn')) {
+    $('admPurgeCancelledBtn').style.display = hasCancelled ? 'inline-flex' : 'none';
+  }
+
+  if (!shipments.length) {
+    box.innerHTML = '<div class="mp-orders-wrap" style="padding:52px 24px;text-align:center;color:#64748B">' +
+      '<div style="font-size:17px;font-weight:700;color:#171B2D;margin-bottom:6px">No Shipments Found</div>' +
+      '<div style="font-size:13px">Booked export, import, return, and same-day shipments appear here with live milestone telemetry and labels.</div>' +
+      '</div>';
+    $('shipEmpty').textContent = '';
+    return;
+  }
+
+  const wrap = document.createElement('div');
+  wrap.className = 'mp-orders-wrap';
+  const tbl = document.createElement('table');
+  tbl.className = 'mp-orders-table';
+  tbl.innerHTML =
+    '<thead>' +
+      '<tr>' +
+        '<th style="text-align:center">Status</th>' +
+        '<th>Tags</th>' +
+        '<th style="text-align:center">Date &amp; Time</th>' +
+        '<th style="text-align:center">Customer</th>' +
+        '<th style="text-align:center">Carrier</th>' +
+        '<th style="text-align:center">Tracking / Ref</th>' +
+        '<th style="text-align:center">Delivery Service</th>' +
+        '<th style="text-align:center">Origin → Dest</th>' +
+        '<th style="text-align:center">Amount</th>' +
+        '<th style="text-align:center">Item/s</th>' +
+        '<th style="text-align:center">ISO</th>' +
+        '<th style="text-align:center">Postcode</th>' +
+        '<th style="text-align:center;width:46px">⋮</th>' +
+      '</tr>' +
+    '</thead>';
+  wrap.appendChild(tbl);
+  box.appendChild(wrap);
+
+  const footerBar = document.createElement('div');
+  footerBar.className = 'mp-orders-footer';
+  footerBar.innerHTML =
+    '<div class="mp-orders-footer-left">' +
+      '<span class="mp-pill-dark-mint" style="padding:6px 14px;font-size:11.5px;cursor:default">' +
+        '<span>Shipments (' + shipments.length + ')</span>' +
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="#1DFB9D"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>' +
+      '</span>' +
+      '<div style="display:inline-flex;align-items:center;gap:4px;background:rgba(15,20,32,0.88);border:1.25px solid #1DFB9D;border-radius:9999px;padding:3px 10px;margin-left:4px">' +
+        '<span style="color:#94A3B8;font-size:12px;padding:0 4px">&lsaquo;</span>' +
+        '<span class="mp-page-square" style="width:24px;height:24px;font-size:11.5px">1</span>' +
+        '<span style="color:#94A3B8;font-size:12px;padding:0 4px">&rsaquo;</span>' +
+      '</div>' +
+    '</div>';
+  box.appendChild(footerBar);
+
+  shipments.forEach(x => {
+    const tbody = document.createElement('tbody');
+    tbody.className = 'mp-shipment-tbody';
+
     const s = (typeof x.sender === 'object' && x.sender) ? x.sender : {};
     const r = (typeof x.receiver === 'object' && x.receiver) ? x.receiver : {};
     const pkgs = (Array.isArray(x.packages) && x.packages.length) ? x.packages : [];
+    const docs = (typeof x.documents_attached === 'object' && x.documents_attached) ? x.documents_attached : {};
+    const hasDocs = !!(docs.invoice || docs.packingSlip);
     const totalParcels = pkgs.reduce((sum, p) => sum + (parseInt(p.qty, 10) || 1), 0) || (x.parcels || pkgs.length || 1);
     const totalWeight = Number(x.total_weight_kg) || pkgs.reduce((sum, p) => sum + (Number(p.weight) || 0) * (parseInt(p.qty, 10) || 1), 0);
 
-    const fromStr = [s.company || s.name, s.city, s.country].filter(Boolean).join(', ') || '—';
-    const toStr = [r.company || r.name, r.city, r.postcode, r.country || 'GB'].filter(Boolean).join(', ') || '—';
+    const createdObj = x.created_at ? new Date(x.created_at) : null;
+    const datePart = createdObj ? createdObj.toLocaleDateString('en-GB').replace(/\//g, '-') : '—';
+    const timePart = createdObj ? createdObj.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
 
-    const isSd = x.service_type === 'sameday';
+    const isSd = x.service_type === 'sameday' || x.carrier === 'SAME-DAY' || x.mode === 'sameday';
+    const isReturn = !isSd && (x.mode === 'return' || String(x.service_name || '').toLowerCase().includes('return'));
+    const originIso = resolveAdminCountryIso(s.country) || 'GB';
+    const destIso = resolveAdminCountryIso(r.country) || 'GB';
+    const isImport = !isSd && !isReturn && (x.mode === 'import' || originIso !== 'GB');
+    const focusIso = (isImport || isReturn) ? originIso : destIso;
+    const focusPostcode = (r.postcode || s.postcode || '—');
+    const orderRefNum = x.customer_reference || x.order_ref || (docs && (docs.orderRef || docs.orderNumber)) || '';
+
     const isCancelled = x.status === 'cancelled';
     const isRescheduled = x.status === 'rescheduled';
     const isDelivered = x.status === 'delivered';
-    const statusChip = isCancelled
-      ? '<span class="mp-status-pill mp-status-berry">Cancelled</span>'
-      : (isDelivered
-        ? '<span class="mp-status-pill mp-status-mint">Delivered</span>'
-        : (isRescheduled
-          ? '<span class="mp-status-pill mp-status-amber">Rescheduled</span>'
-          : '<span class="mp-status-pill mp-status-mint">' + (isSd ? 'Dispatched' : 'Booked') + '</span>'));
 
-    const modeBadge = isSd
-      ? '<span class="mp-tag mp-tag-teal">Same-Day</span>'
-      : '<span class="mp-tag mp-tag-purple">' + qesc(x.mode ? (x.mode.charAt(0).toUpperCase() + x.mode.slice(1)) : 'Import') + '</span>';
+    const stRaw = String(x.status || 'booked').toLowerCase().replace(/[\s_-]+/g, '');
+    const statusLabel = isCancelled ? 'Cancelled'
+      : (isDelivered ? 'Delivered'
+      : (stRaw === 'outfordelivery' ? 'Out for Delivery'
+      : (stRaw === 'atdepot' || stRaw === 'localdepot' ? 'Local Depot'
+      : (stRaw === 'intransit' || stRaw === 'transit' ? 'In Transit'
+      : (stRaw === 'athub' || stRaw === 'originhub' ? 'Origin Hub'
+      : (stRaw === 'collected' ? 'Collected'
+      : (isRescheduled ? 'Rescheduled'
+      : (isSd ? 'Dispatched' : 'Booked'))))))));
+    const statusPillCls = isCancelled ? 'mp-status-berry' : (isRescheduled || stRaw === 'outfordelivery' ? 'mp-status-amber' : 'mp-status-mint');
+    const itemCircleCls = totalParcels <= 1 ? 'mp-item-1' : (totalParcels === 2 ? 'mp-item-2' : 'mp-item-3');
 
-    const shipCarrierKey = isSd ? 'sameday' : (x.carrier || x.service_name || 'ups');
-    const shipCarrierLogo = courierLogoPill(shipCarrierKey);
+    const carrierRaw = isSd ? 'Moov Fleet' : (String(x.carrier || (String(x.service_name || '').toLowerCase().includes('dpd') ? 'DPD' : 'UPS')).toUpperCase());
+    const carrierLogoSrc = carrierRaw === 'DPD' ? '/images/logos/dpd.svg' : (carrierRaw === 'DHL' ? '/images/logos/dhl.svg' : (isSd ? '/images/vehicles/van-swb.svg' : '/images/logos/ups.svg'));
 
-    const prnStr = isSd
-      ? '<span class="mp-rate-pill mp-rate-pill--teal">Direct Driver</span>'
-      : (x.prn
-        ? ('<span class="mp-rate-pill mp-rate-pill--emerald" title="PRN: ' + qesc(x.prn) + '">Collection Booked</span>')
-        : '<span class="mp-rate-pill mp-rate-pill--muted">Drop-Off</span>');
+    const hasLabelGraphic = Boolean(x.label_base64 || pkgs.some(p => p.labelGraphic));
+    const isDriverPickup = Boolean(x.prn || (docs && docs.driverBringsLabel) || (docs && docs.returnServiceType === 'driver_brings_label') || (isReturn && !hasLabelGraphic));
 
-    const docs = x.documents_attached || {};
-    const docsStr = isSd
-      ? '<span style="font-size:10.5px;font-weight:700;color:#0F5C44">e-POD Active</span>'
-      : ((docs.invoice || docs.packingSlip)
-        ? '<span style="font-size:10.5px;font-weight:700;color:#0F5C44">Paperless EDI</span>'
-        : '<span style="font-size:10.5px;color:#64748B">Standard Invoice</span>');
+    // Sleek 2x2 Figma Tags matching Customer Portal
+    const tagsArr = [];
+    if (isSd) tagsArr.push(['Same-Day', 'mp-tag-purple']);
+    else if (isReturn) tagsArr.push(['Return', 'mp-tag-purple']);
+    else if (isImport) tagsArr.push(['Import', 'mp-tag-purple']);
+    else tagsArr.push(['Export', 'mp-tag-purple']);
 
-    const trackingStr = isSd
-      ? ('<span style="font-family:monospace;font-size:12px;font-weight:800;color:#121624;background:#f0fdf4;border:1px solid #bbf7d0;padding:2px 6px;border-radius:3px;cursor:pointer" onclick="openSdTrackingModal(\'' + qesc(x.tracking_number) + '\')">' + qesc(x.tracking_number) + '</span>')
-      : (x.tracking_number
-        ? ('<a href="https://www.ups.com/track?tracknum=' + encodeURIComponent(x.tracking_number) + '" target="_blank" rel="noopener" style="font-family:monospace;font-size:12px;font-weight:800;color:#121624;text-decoration:none;background:#f8fafc;padding:2px 6px;border:1px solid #e2e8f0;border-radius:3px" onclick="event.stopPropagation()">' + qesc(x.tracking_number) + '</a>')
-        : '—');
+    if (docs && docs.usePva) tagsArr.push(['PVA Code G', 'mp-tag-teal']);
+    else if (hasDocs) tagsArr.push(['Paperless EDI', 'mp-tag-teal']);
+    else if (isSd) tagsArr.push(['e-POD', 'mp-tag-teal']);
 
-    let currentStageIdx = (x.status === 'delivered') ? 7 : (x.status === 'in_transit' ? 4 : (x.status === 'collected' ? 2 : 1));
+    if (x.prn || isDriverPickup) tagsArr.push(['Collection Booked', 'mp-tag-teal']);
+    if (x.is_verified) tagsArr.push(['Verified', 'mp-tag-emerald']);
+    const tagsHtml = '<div class="mp-tags-grid">' + tagsArr.slice(0, 4).map(([t, c]) => '<span class="mp-tag ' + c + '">' + qesc(t) + '</span>').join('') + '</div>';
 
-    const pkgRowsHtml = pkgs.map((p, pIdx) => {
-      const q = parseInt(p.qty, 10) || 1;
-      const wt = Number(p.weight) || 0;
-      const l = Number(p.l) || 0, w = Number(p.w) || 0, h = Number(p.h) || 0;
-      const volWt = (l && w && h) ? Math.round((l * w * h / 5000) * 10) / 10 : '—';
-      const trk = p.trackingNumber || x.tracking_number || '';
-      return '<tr style="border-bottom:1px solid var(--mv-hairline)">'
-        + '<td style="padding:6px 8px;font-weight:700">Piece ' + (pIdx + 1) + '</td>'
-        + '<td style="padding:6px 8px;font-family:monospace;font-size:12px">' + (trk ? qesc(trk) : '—') + '</td>'
-        + '<td style="padding:6px 8px">' + (p.packaging === 'tube' ? 'UPS Tube' : (p.packaging === 'expressbox' ? 'UPS Express Box' : 'Custom Box')) + '</td>'
-        + '<td style="padding:6px 8px">' + (l ? (l + ' × ' + w + ' × ' + h + ' cm') : 'Standard') + '</td>'
-        + '<td style="padding:6px 8px;text-align:right;font-weight:700">' + wt + ' kg</td>'
-        + '<td style="padding:6px 8px;text-align:right;color:var(--mv-ink-55)">' + volWt + (volWt !== '—' ? ' kg' : '') + '</td>'
-        + '<td style="padding:6px 8px;text-align:left" id="admPieceScan_' + x.id + '_' + pIdx + '"><span style="font-size:11px;color:var(--mv-ink-55)">' + (isCancelled ? '—' : 'Awaiting scan…') + '</span></td>'
-        + '<td style="padding:6px 8px;text-align:center" id="admPieceStatus_' + x.id + '_' + pIdx + '"><span style="font-size:10px;color:var(--mv-ink-55)">' + (isCancelled ? 'Cancelled' : 'Ready') + '</span></td>'
-        + '<td style="padding:6px 8px;text-align:right;white-space:nowrap">'
-        + (trk ? ('<button type="button" class="btn-micro-pill btn-adm-track-live" data-tracking="' + qesc(trk) + '" style="font-weight:700;color:#121624;border-color:#cbd5e1;background:#f8fafc;margin-right:4px">Track Piece</button>') : '')
-        + (p.labelGraphic ? ('<a href="data:image/gif;base64,' + p.labelGraphic + '" download="UPS_Label_' + (trk || (pIdx + 1)) + '.gif" class="btn-micro-pill" target="_blank" onclick="event.stopPropagation()" style="font-weight:700;background:#121624;color:#fff;border-color:#121624">Download Label</a>') : '')
-        + '</td>'
-        + '</tr>';
-    }).join('');
+    const routeDisplay = qesc((s.company || s.name || s.city || 'Origin') + ' → ' + (r.company || r.name || r.city || 'Destination'));
+    const priceNum = Number(x.sell_price || 0);
+    const amountCellHtml =
+      '<div class="mv-num" style="font-weight:800;font-size:13px;color:#32286F">' + (priceNum > 0 ? ('£' + priceNum.toFixed(2)) : '—') + '</div>' +
+      (!isSd
+        ? (x.is_verified
+            ? '<div style="font-size:10px;font-weight:800;color:#0F5C44;margin-top:2px">✓ Verified</div>'
+            : '<button type="button" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')" style="margin-top:3px;background:rgba(29,251,157,0.22);border:1px solid #16C77E;color:#0B4F35;border-radius:9999px;font-size:10px;font-weight:700;padding:1px 8px;cursor:pointer" title="Verify billed courier weight &amp; charges">Verify</button>')
+        : '');
 
-    const verifiedBadge = x.is_verified
-      ? '<div style="margin-top:2px"><span style="display:inline-flex;align-items:center;padding:1px 6px;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;font-size:9.5px;font-weight:800;border-radius:3px">✓ VERIFIED £' + Number(x.sell_price || 0).toFixed(2) + '</span></div>'
-      : (x.sell_price ? ('<div style="font-size:10px;color:var(--mv-ink-55);margin-top:2px">Quoted £' + Number(x.sell_price).toFixed(2) + '</div>') : '');
-
-    const weightDisplay = x.is_verified
-      ? ('<b>' + totalParcels + ' pc</b> · <b style="color:#166534">' + (x.actual_weight_kg || totalWeight) + ' kg</b>')
-      : ('<b>' + totalParcels + ' pc</b>' + (totalWeight ? (' · ' + totalWeight + ' kg') : ''));
+    const currentStageIdx = isDelivered ? 7
+      : (stRaw === 'outfordelivery' ? 6
+      : (stRaw === 'atdepot' ? 5
+      : (stRaw === 'intransit' || stRaw === 'transit' ? 4
+      : (stRaw === 'athub' ? 3
+      : (stRaw === 'collected' ? 2 : 1)))));
 
     const mainTr = document.createElement('tr');
-    mainTr.className = 'ship-row';
+    mainTr.className = 'mp-order-row ship-row';
     mainTr.dataset.id = x.id;
     mainTr.style.cursor = 'pointer';
 
-    const refBadge = (x.customer_reference || x.order_ref)
-      ? '<div style="font-size:10.5px;color:var(--mv-purple);font-weight:700;margin-top:2px"><span style="color:var(--mv-ink-55);font-weight:500">Ref:</span> ' + qesc(x.customer_reference || x.order_ref) + '</div>'
-      : '';
+    const trackingCellHtml = isSd
+      ? ('<span class="mp-track-link" onclick="event.stopPropagation(); openSdTrackingModal(\'' + qesc(x.tracking_number) + '\')">' + qesc(x.tracking_number || x.id) + '</span>')
+      : (x.tracking_number
+          ? ('<a class="mp-track-link" href="https://www.ups.com/track?tracknum=' + encodeURIComponent(x.tracking_number) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' + qesc(x.tracking_number) + '</a>')
+          : '—');
 
-    mainTr.innerHTML = '<td>' + trackingStr + '</td>' +
-      '<td><div style="display:flex;align-items:center;gap:8px">' + shipCarrierLogo + '<div><b>' + qesc(x.service_name || x.service_code || 'Service') + '</b><div style="margin-top:3px">' + modeBadge + '</div>' + refBadge + '</div></div></td>' +
-      '<td><b>' + qesc(x.customer || 'Direct') + '</b></td>' +
-      '<td style="font-size:12px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + qesc(fromStr) + '">' + qesc(fromStr) + '</td>' +
-      '<td style="font-size:12px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + qesc(toStr) + '">' + qesc(toStr) + '</td>' +
-      '<td class="c">' + weightDisplay + verifiedBadge + '</td>' +
-      '<td class="c">' + prnStr + '</td>' +
-      '<td class="c"><span id="admStatusChip_' + x.id + '">' + statusChip + '</span><div style="margin-top:3px">' + docsStr + '</div></td>' +
-      '<td class="c" style="white-space:nowrap;font-size:12px">' + qDT(x.created_at) + '</td>' +
-      '<td class="c" style="white-space:nowrap">' +
-        (isSd
-          ? ('<button type="button" class="mp-tbl-btn mp-tbl-btn--mint" onclick="event.stopPropagation(); openSdTrackingModal(\'' + qesc(x.tracking_number) + '\')">Track Live</button>')
-            : ('<div style="display:inline-flex;gap:6px;align-items:center;justify-content:center">' +
-              '<button type="button" class="mp-tbl-btn ' + (x.is_verified ? 'mp-tbl-btn--light' : 'mp-tbl-btn--mint') + '" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')">' + (x.is_verified ? 'Verified' : 'Verify') + '</button>' +
-              '<button type="button" class="mp-kebab-btn btn-inspect-shipment" data-id="' + x.id + '" title="Open shipment actions &amp; journey" onclick="event.stopPropagation(); toggleShipmentDrawer(\'' + x.id + '\')">⋮</button>' +
-            '</div>')) +
+    mainTr.innerHTML =
+      '<td style="text-align:center"><span id="admStatusChip_' + x.id + '"><span class="mp-status-pill ' + statusPillCls + '">' + qesc(statusLabel) + '</span></span></td>' +
+      '<td>' + tagsHtml + '</td>' +
+      '<td style="text-align:center;white-space:nowrap">' +
+        '<div style="font-weight:600;color:#171B2D">' + qesc(datePart) + '</div>' +
+        '<div style="font-size:11px;color:#64748B">' + qesc(timePart) + '</div>' +
+      '</td>' +
+      '<td style="text-align:center;font-weight:700;color:#171B2D;max-width:135px">' + qesc(x.customer || 'Direct') + '</td>' +
+      '<td style="text-align:center">' +
+        '<div class="mp-carrier-stack">' +
+          '<span style="font-weight:700;font-size:11.5px;color:#171B2D">' + qesc(carrierRaw) + '</span>' +
+          '<img src="' + carrierLogoSrc + '" alt="' + qesc(carrierRaw) + '"/>' +
+        '</div>' +
+      '</td>' +
+      '<td style="text-align:center">' +
+        '<div>' + trackingCellHtml + '</div>' +
+        (orderRefNum ? ('<div class="mp-ref-sub">#' + qesc(String(orderRefNum).replace(/^#/, '')) + '</div>') : '') +
+      '</td>' +
+      '<td style="text-align:center;font-weight:600;max-width:150px">' + qesc(x.service_name || x.service_code || 'Courier Service') + '</td>' +
+      '<td style="text-align:center;font-weight:500;max-width:165px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + routeDisplay + '">' + routeDisplay + '</td>' +
+      '<td style="text-align:center">' + amountCellHtml + '</td>' +
+      '<td style="text-align:center"><span class="mp-item-circle ' + itemCircleCls + '" title="' + (totalWeight ? (totalWeight + ' kg total') : (totalParcels + ' pcs')) + '">' + totalParcels + '</span></td>' +
+      '<td style="text-align:center"><div class="mp-iso-stack">' + renderAdminIsoSvg(focusIso) + '<span>' + qesc(focusIso) + '</span></div></td>' +
+      '<td style="text-align:center;font-weight:600;white-space:nowrap">' + qesc(focusPostcode) + '</td>' +
+      '<td style="text-align:center">' +
+        '<button type="button" class="mp-kebab-btn btn-inspect-shipment" data-id="' + x.id + '" title="Open tracking, labels &amp; customs" onclick="event.stopPropagation(); toggleShipmentDrawer(\'' + x.id + '\')">⋮</button>' +
       '</td>';
 
     const drawerTr = document.createElement('tr');
     drawerTr.id = 'shipDrawer_' + x.id;
-    drawerTr.className = 'ship-drawer-row';
-    drawerTr.style.display = 'none';
+    drawerTr.className = 'ship-drawer-row booking-card-body';
+    drawerTr.style.display = allAdminShipmentsCollapsed ? 'none' : 'table-row';
 
-    drawerTr.innerHTML = '<td colspan="10" style="padding:0;background:var(--mv-surface);border-top:2px solid var(--mv-divider);border-bottom:2px solid var(--mv-divider)">' +
-      '<div style="padding:16px 20px">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">' +
-          '<div style="display:flex;align-items:center;gap:10px">' +
-            '<span class="ds-kicker" style="margin:0">COURIER JOURNEY</span>' +
-            '<span style="font-family:monospace;font-size:12px;font-weight:700">(' + qesc(x.tracking_number || 'No tracking') + ')</span>' +
-            '<span id="admJourneySub_' + x.id + '" style="font-size:12px;color:var(--mv-ink-55)"></span>' +
+    if (isSd) {
+      drawerTr.innerHTML =
+        '<td colspan="13" style="padding:0 !important;background:#F8FAFC !important">' +
+          '<div style="padding:18px 22px;border-left:3px solid #1DFB9D">' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px">' +
+              '<div><div style="font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;margin-bottom:3px">Collection (Origin)</div><div style="font-weight:700;font-size:13.5px;color:#171B2D">' + qesc(s.company || s.name || 'Pickup') + '</div><div style="font-size:12px;color:#64748B;margin-top:2px">' + qesc([s.city, s.postcode].filter(Boolean).join(' ')) + '</div></div>' +
+              '<div><div style="font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;margin-bottom:3px">Delivery (Destination)</div><div style="font-weight:700;font-size:13.5px;color:#171B2D">' + qesc(r.company || r.name || 'Delivery') + '</div><div style="font-size:12px;color:#64748B;margin-top:2px">' + qesc([r.city, r.postcode].filter(Boolean).join(' ')) + '</div></div>' +
+              '<div><div style="font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;margin-bottom:3px">Vehicle &amp; Customer</div><div style="font-weight:700;font-size:13.5px;color:#171B2D">' + qesc(x.service_name || 'Dedicated Courier') + '</div><div style="font-size:12px;color:#64748B;margin-top:2px">Account: ' + qesc(x.customer || 'Direct') + '</div></div>' +
+            '</div>' +
+            '<div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px">' +
+              '<button type="button" class="btn-moov-action primary" onclick="event.stopPropagation(); openSdTrackingModal(\'' + qesc(x.tracking_number) + '\')"><span>Track Live GPS Telemetry</span></button>' +
+            '</div>' +
           '</div>' +
-          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-            '<button type="button" class="btn-moov-action ' + (x.is_verified ? 'secondary' : 'primary') + '" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')" style="color:var(--mv-green-deep);border-color:var(--mv-green)"><span>' + (x.is_verified ? 'Re-Verify / Edit Charges' : 'Verify Shipment') + '</span></button>' +
-            '<button type="button" class="btn-moov-action secondary btn-adm-upload-doc" data-id="' + x.id + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg><span>Upload Invoice</span></button>' +
-            '<button type="button" class="btn-moov-action secondary btn-adm-email-labels" data-id="' + x.id + '" style="color:var(--mv-purple);border-color:var(--mv-purple)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg><span>Email Labels</span></button>' +
-            (x.tracking_number ? ('<button type="button" class="btn-moov-action primary btn-adm-track-live" data-tracking="' + qesc(x.tracking_number) + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>Track Shipment</span></button>') : '') +
-            (x.prn && !isCancelled ? ('<button type="button" class="btn-moov-action secondary btn-adm-resched" data-prn="' + qesc(x.prn) + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Amend Collection</span></button>') : '') +
-            (x.prn && !isCancelled ? ('<button type="button" class="btn-moov-action danger btn-adm-cancel-collection" data-prn="' + qesc(x.prn) + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>Cancel Collection</span></button>') : '') +
-            (x.label_base64 ? ('<a href="data:image/gif;base64,' + x.label_base64 + '" download="UPS_Label_' + (x.tracking_number || x.id) + '.gif" class="btn-moov-action secondary" target="_blank" onclick="event.stopPropagation()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg><span>Print Label</span></a>') : '') +
-            (!isCancelled ? ('<button type="button" class="btn-moov-action danger btn-adm-cancel-shipment" data-id="' + x.id + '" data-tracking="' + qesc(x.tracking_number || '') + '" data-prn="' + qesc(x.prn || '') + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>Cancel Order</span></button>') : ('<button type="button" class="btn-moov-action secondary btn-adm-restore-shipment" data-id="' + x.id + '" data-tracking="' + qesc(x.tracking_number || '') + '" style="color:var(--mv-green);border-color:var(--mv-green)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg><span>Restore Order</span></button>')) +
-          '</div>' +
-        '</div>' +
+        '</td>';
+    } else {
+      const collectionStatusHtml = (x.prn || isDriverPickup)
+        ? ('<span style="display:inline-flex;align-items:center;gap:6px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:9999px" title="' + (x.prn ? ('PRN: ' + qesc(x.prn)) : 'Courier Collection Scheduled') + '">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>' +
+            '<span>Collection Booked' + (x.prn ? (' · ' + qesc(x.prn)) : '') + '</span>' +
+          '</span>')
+        : '<span style="color:#64748B;font-size:11.5px;font-weight:600">Drop-off</span>';
 
-        (!isCancelled ? (
-          '<div class="mp-ninja-track-card" id="admTimelineWrap_' + x.id + '" style="margin-bottom:16px">' +
-            renderAdmStages(currentStageIdx) +
-          '</div>'
-        ) : '') +
+      const usePvaFlag = !!(docs.usePva || (x.response && x.response.billing && x.response.billing.usePva));
+      const customsSummaryText = usePvaFlag
+        ? ('DAP · Postponed VAT (PVA ' + qesc(docs.ukEori || (x.response && x.response.billing && x.response.billing.ukEori) || r.eoriNumber || '') + ')')
+        : ((x.response && x.response.billing && x.response.billing.incoterms === 'DAP') ? 'DAP (Receiver Pays)' : 'DDP (Door-to-Door)');
 
-        (x.is_verified ? (
-          '<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:12px 16px;margin-bottom:14px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">' +
-            '<div>' +
-              '<div style="display:flex;align-items:center;gap:6px">' +
-                '<span style="font-weight:900;color:#166534;font-size:12.5px">✓ VERIFIED BY ACCOUNTS (' + qesc(x.verified_by || 'Finance Team') + ')</span>' +
-                '<span style="font-size:11px;color:#15803d">· ' + (x.verified_at ? qDT(x.verified_at) : 'Confirmed') + '</span>' +
+      const pkgRowsHtml = pkgs.map((p, pIdx) => {
+        const wt = Number(p.weight) || 0;
+        const l = Number(p.l) || 0, w = Number(p.w) || 0, h = Number(p.h) || 0;
+        const typeStr = p.packaging === 'tube' ? 'UPS Tube' : (p.packaging === 'expressbox' ? 'UPS Express Box' : 'Custom Box');
+        const trk = p.trackingNumber || x.tracking_number || '';
+        const lblData = p.labelGraphic || x.label_base64 || '';
+        return '<tr style="border-bottom:1px solid #F1F5F9">' +
+          '<td style="padding:8px 12px;font-weight:700">Piece ' + (pIdx + 1) + '</td>' +
+          '<td style="padding:8px 12px;font-family:monospace;font-size:12px">' + (trk ? qesc(trk) : '—') + '</td>' +
+          '<td style="padding:8px 12px">' + typeStr + (l ? (' (' + l + '×' + w + '×' + h + ' cm)') : '') + '</td>' +
+          '<td style="padding:8px 12px;text-align:right;font-weight:700">' + wt + ' kg</td>' +
+          '<td style="padding:8px 12px;text-align:left" id="admPieceScan_' + x.id + '_' + pIdx + '"><span style="font-size:11.5px;color:#64748B">' + (isCancelled ? '—' : 'Awaiting scan…') + '</span></td>' +
+          '<td style="padding:8px 12px;text-align:center" id="admPieceStatus_' + x.id + '_' + pIdx + '"><span style="font-size:11px;color:#64748B">' + (isCancelled ? 'Cancelled' : 'Ready') + '</span></td>' +
+          '<td style="padding:8px 12px;text-align:right;white-space:nowrap">' +
+            (trk ? ('<button type="button" class="mp-tbl-btn mp-tbl-btn--light btn-adm-track-live" data-tracking="' + qesc(trk) + '" style="margin-right:5px">Track</button>') : '') +
+            (lblData ? ('<a href="data:image/gif;base64,' + lblData + '" download="UPS_Label_' + (trk || (pIdx + 1)) + '.gif" class="mp-tbl-btn mp-tbl-btn--dark" target="_blank" onclick="event.stopPropagation()">Label</a>') : '') +
+          '</td>' +
+        '</tr>';
+      }).join('');
+
+      drawerTr.innerHTML =
+        '<td colspan="13" style="padding:0 !important;background:#F8FAFC !important">' +
+          '<div style="padding:18px 24px;border-left:3px solid #1DFB9D">' +
+            (!isCancelled ? (
+              '<div class="mp-ninja-track-card" style="margin-bottom:14px">' +
+                '<div class="mp-nt-top">' +
+                  '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+                    '<span style="font-size:14px;font-weight:700;color:#FDFFFF">Tracking Details</span>' +
+                    '<span id="admJourneySub_' + x.id + '" style="font-size:12px;color:#1DFB9D;font-weight:600"></span>' +
+                  '</div>' +
+                  (x.tracking_number ? (
+                    '<button type="button" class="mp-pill-dark-mint btn-adm-track-live" data-tracking="' + qesc(x.tracking_number) + '" style="height:30px;padding:0 14px;font-size:11.5px;cursor:pointer">' +
+                      '<span>Full Tracking Log</span>' +
+                      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' +
+                    '</button>'
+                  ) : '') +
+                '</div>' +
+                '<div class="mp-nt-pills" style="margin-bottom:6px">' +
+                  '<span class="mp-nt-pill"><span class="mp-nt-pill-k">Account</span><span class="mp-nt-pill-v">' + qesc(x.customer || 'Direct') + '</span></span>' +
+                  '<span class="mp-nt-pill"><span class="mp-nt-pill-k">Carrier</span><span class="mp-nt-pill-v">' + qesc(carrierRaw) + '</span></span>' +
+                  '<span class="mp-nt-pill"><span class="mp-nt-pill-k">Service</span><span class="mp-nt-pill-v">' + qesc(x.service_name || 'Courier Service') + '</span></span>' +
+                  (x.tracking_number ? ('<span class="mp-nt-pill"><span class="mp-nt-pill-k">Tracking</span><span class="mp-nt-pill-v" style="font-family:monospace">' + qesc(x.tracking_number) + '</span></span>') : '') +
+                  '<span class="mp-nt-pill"><span class="mp-nt-pill-k">Collection</span><span class="mp-nt-pill-v" style="color:' + ((x.prn || isDriverPickup) ? '#1DFB9D' : '#DFE0EB') + '">' + ((x.prn || isDriverPickup) ? 'Booked' : 'Drop-off') + '</span></span>' +
+                '</div>' +
+                '<div id="admTimelineWrap_' + x.id + '">' +
+                  renderAdmStages(currentStageIdx, { bookedAt: x.created_at }) +
+                '</div>' +
+              '</div>'
+            ) : '') +
+
+            '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px 18px">' +
+              '<div style="display:grid;grid-template-columns:1.15fr 1.15fr 1.3fr;gap:18px;align-items:start;padding-bottom:14px;border-bottom:1px solid #F1F5F9">' +
+                '<div>' +
+                  '<div style="font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px">' + (isReturn ? 'Returned From' : 'Origin / Supplier') + '</div>' +
+                  '<div style="font-weight:700;font-size:13.5px;color:#171B2D">' + qesc(s.company || s.name || 'Origin') + '</div>' +
+                  '<div style="font-size:12px;color:#64748B;margin-top:1px">' + qesc([s.line1, s.city, s.postcode, s.country].filter(Boolean).join(', ') || '—') + '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<div style="font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px">' + (isReturn ? 'Return Warehouse' : 'Destination') + '</div>' +
+                  '<div style="font-weight:700;font-size:13.5px;color:#171B2D">' + qesc(r.company || r.name || 'Destination') + '</div>' +
+                  '<div style="font-size:12px;color:#64748B;margin-top:1px">' + qesc([r.line1, r.city, r.postcode, r.country || 'GB'].filter(Boolean).join(', ') || '—') + '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<div style="font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px">Consignment &amp; Customs</div>' +
+                  '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+                    '<span style="font-weight:800;font-size:13.5px;color:#171B2D">' + totalParcels + ' ' + (totalParcels === 1 ? 'parcel' : 'parcels') + (totalWeight ? (' · ' + (x.actual_weight_kg || totalWeight) + ' kg') : '') + '</span>' +
+                    '<span class="mv-num" style="font-weight:800;font-size:13.5px;color:#32286F">' + (priceNum > 0 ? ('£' + priceNum.toFixed(2)) : '—') + '</span>' +
+                    collectionStatusHtml +
+                  '</div>' +
+                  '<div style="font-size:11.5px;color:#475569;margin-top:4px">' + customsSummaryText + (x.goods_value ? (' · Value £' + Number(x.goods_value).toFixed(2)) : '') + '</div>' +
+                '</div>' +
               '</div>' +
-              '<div style="font-size:12px;margin-top:4px;color:#166534">' +
-                'Original Quoted: <b>£' + Number(x.original_sell_price || x.sell_price || 0).toFixed(2) + '</b> ➔ Final Billed: <b style="font-size:13px">£' + Number(x.sell_price || 0).toFixed(2) + '</b> ' +
-                '(Actual Courier Weight: <b>' + (x.actual_weight_kg || totalWeight) + ' kg</b>)' +
+
+              '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:14px">' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+                  '<button type="button" class="btn-moov-action ' + (x.is_verified ? 'secondary' : 'primary') + '" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')">' +
+                    '<span>' + (x.is_verified ? ('Verified (£' + priceNum.toFixed(2) + ')') : 'Verify Charges') + '</span>' +
+                  '</button>' +
+                  (x.prn && !isCancelled ? ('<button type="button" class="btn-moov-action secondary btn-adm-resched" data-prn="' + qesc(x.prn) + '"><span>Amend Collection</span></button>') : '') +
+                  (x.prn && !isCancelled ? ('<button type="button" class="btn-moov-action danger btn-adm-cancel-collection" data-prn="' + qesc(x.prn) + '"><span>Cancel Collection</span></button>') : '') +
+                  (pkgs.length ? ('<button type="button" class="btn-moov-action secondary" onclick="event.stopPropagation(); toggleAdminPiecesTable(\'' + x.id + '\')"><span>Pieces (' + pkgs.length + ')</span></button>') : '') +
+                '</div>' +
+
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+                  (!isCancelled ? (
+                    (x.tracking_number ? ('<a href="/api/invoice/' + encodeURIComponent(x.tracking_number) + '" target="_blank" rel="noopener" class="btn-moov-action secondary" style="text-decoration:none" onclick="event.stopPropagation()"><span>Commercial Invoice</span></a>') : '') +
+                    '<button type="button" class="btn-moov-action secondary btn-adm-upload-doc" data-id="' + x.id + '"><span>' + (hasDocs ? 'Upload Docs' : 'Attach Docs') + '</span></button>' +
+                    '<button type="button" class="btn-moov-action secondary btn-adm-email-labels" data-id="' + x.id + '"><span>Email Labels</span></button>' +
+                    (x.label_base64 ? ('<a href="data:image/gif;base64,' + x.label_base64 + '" download="UPS_Label_' + (x.tracking_number || x.id) + '.gif" class="btn-moov-action primary" target="_blank" style="text-decoration:none" onclick="event.stopPropagation()"><span>Print Labels</span></a>') : '') +
+                    '<button type="button" class="btn-moov-action danger btn-adm-cancel-shipment" data-id="' + x.id + '" data-tracking="' + qesc(x.tracking_number || '') + '" data-prn="' + qesc(x.prn || '') + '"><span>Void</span></button>'
+                  ) : (
+                    '<button type="button" class="btn-moov-action secondary btn-adm-restore-shipment" data-id="' + x.id + '" data-tracking="' + qesc(x.tracking_number || '') + '"><span>Restore</span></button>'
+                  )) +
+                '</div>' +
               '</div>' +
             '</div>' +
-            '<button type="button" class="btn-moov-action secondary" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')" style="height:28px;font-size:11px;padding:0 10px;background:#fff">Amend Verification</button>' +
-          '</div>'
-        ) : (
-          '<div style="background:#FFFBEB;border:1px solid #FDE68A;padding:10px 14px;margin-bottom:14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">' +
-            '<div>' +
-              '<span style="font-weight:800;color:#92400E;font-size:12px">Awaiting Courier Billing Verification</span>' +
-              '<div style="font-size:11.5px;color:#B45309;margin-top:2px">Original Quoted Price: <b>£' + Number(x.sell_price || 0).toFixed(2) + '</b> (Estimated: ' + (x.total_weight_kg || 1) + ' kg)</div>' +
-            '</div>' +
-            '<button type="button" class="mp-tbl-btn mp-tbl-btn--mint" onclick="event.stopPropagation(); openVerifyShipmentModal(\'' + x.id + '\')">Verify Shipment</button>' +
-          '</div>'
-        )) +
 
-        '<div class="ds-grid ds-grid-3" style="gap:14px;margin-bottom:14px">' +
-          '<div style="background:#fff;border:1px solid var(--mv-hairline-2);padding:12px">' +
-            '<div class="ds-label" style="margin-bottom:4px">Supplier / Origin Address</div>' +
-            '<div style="font-weight:800;font-size:13px">' + qesc(s.company || s.name || '—') + '</div>' +
-            '<div style="font-size:12px;color:var(--mv-ink-75);margin-top:4px">' + qesc(s.line1 || '') + (s.line2 ? (', ' + qesc(s.line2)) : '') + '<br>' + qesc(s.city || '') + ' ' + qesc(s.postcode || '') + '<br>' + qesc(s.country || '') + '</div>' +
-            (s.phone ? ('<div style="font-size:11.5px;color:var(--mv-ink-55);margin-top:4px">Tel: ' + qesc(s.phone) + '</div>') : '') +
-            (s.email ? ('<div style="font-size:11.5px;color:var(--mv-ink-55)">Email: ' + qesc(s.email) + '</div>') : '') +
+            (pkgs.length ? (
+              '<div id="admPiecesWrap_' + x.id + '" style="display:none;margin-top:14px;padding:14px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px">' +
+                '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
+                  '<thead><tr style="background:#151B2D;color:#FFFFFF;font-size:11px">' +
+                    '<th style="padding:8px 12px;text-align:left">Piece</th><th style="padding:8px 12px;text-align:left">Tracking #</th><th style="padding:8px 12px;text-align:left">Dimensions</th><th style="padding:8px 12px;text-align:right">Weight</th><th style="padding:8px 12px;text-align:left">Latest Scan</th><th style="padding:8px 12px;text-align:center">Status</th><th style="padding:8px 12px;text-align:right">Action</th>' +
+                  '</tr></thead>' +
+                  '<tbody>' + pkgRowsHtml + '</tbody>' +
+                '</table>' +
+              '</div>'
+            ) : '') +
           '</div>' +
-          '<div style="background:#fff;border:1px solid var(--mv-hairline-2);padding:12px">' +
-            '<div class="ds-label" style="margin-bottom:4px">UK Delivery Address</div>' +
-            '<div style="font-weight:800;font-size:13px">' + qesc(r.company || r.name || '—') + '</div>' +
-            '<div style="font-size:12px;color:var(--mv-ink-75);margin-top:4px">' + qesc(r.line1 || '') + (r.line2 ? (', ' + qesc(r.line2)) : '') + '<br>' + qesc(r.city || '') + ' ' + qesc(r.postcode || '') + '<br>' + qesc(r.country || 'GB') + '</div>' +
-            (r.phone ? ('<div style="font-size:11.5px;color:var(--mv-ink-55);margin-top:4px">Tel: ' + qesc(r.phone) + '</div>') : '') +
-            (r.email ? ('<div style="font-size:11.5px;color:var(--mv-ink-55)">Email: ' + qesc(r.email) + '</div>') : '') +
-          '</div>' +
-          '<div style="background:#fff;border:1px solid var(--mv-hairline-2);padding:12px">' +
-            '<div class="ds-label" style="margin-bottom:4px">Manifest &amp; Customs</div>' +
-            '<div style="font-size:12px;margin-bottom:4px">Incoterms: <b>' + ((docs.usePva || (x.response && x.response.billing && x.response.billing.usePva)) ? '<span style="color:#065f46">DAP · Postponed VAT (CDS Code G)</span>' : ((x.response && x.response.billing && x.response.billing.incoterms === 'DAP') ? 'DAP' : 'DDP (Door-to-Door)')) + '</b></div>' +
-            '<div style="font-size:12px;margin-bottom:4px">Duty / VAT Billing: <b>' + ((docs.usePva || (x.response && x.response.billing && x.response.billing.usePva)) ? ('Customer PVA (' + qesc(docs.ukEori || (x.response && x.response.billing && x.response.billing.ukEori) || r.eoriNumber || 'EORI') + ((docs.ukVat || (x.response && x.response.billing && x.response.billing.ukVat) || r.vatNumber) ? (' / ' + qesc(docs.ukVat || (x.response && x.response.billing && x.response.billing.ukVat) || r.vatNumber)) : '') + ')') : (x.response && x.response.billing && x.response.billing.dutyPaymentType === 'thirdParty' ? ('3rd Party (' + qesc(x.response.billing.dutyAccountNumber || 'Account') + ')') : 'Account (Billed to us)')) + '</b></div>' +
-            '<div style="font-size:12px;margin-bottom:4px">Declared Value: <b>' + (x.goods_value ? ('£' + Number(x.goods_value).toFixed(2)) : '—') + '</b></div>' +
-            '<div style="font-size:12px;margin-bottom:4px">Commercial Invoice: <b>' + (docs.invoice ? '✓ Electronic attached' : 'Paper / Generated') + '</b>' + (x.tracking_number ? (' · <a href="/api/invoice/' + encodeURIComponent(x.tracking_number) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--mv-purple);font-weight:800;text-decoration:none">Open PDF ↗</a>') : '') + '</div>' +
-            '<div style="font-size:12px">Packing Slip: <b>' + (docs.packingSlip ? '✓ Electronic attached' : 'None') + '</b></div>' +
-          '</div>' +
-        '</div>' +
+        '</td>';
+    }
 
-        (pkgs.length ? (
-          '<div style="background:#fff;border:1px solid var(--mv-hairline-2);padding:12px">' +
-            '<div class="ds-label" style="margin-bottom:8px">Package Pieces (' + pkgs.length + ')</div>' +
-            '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
-              '<thead><tr style="border-bottom:1px solid var(--mv-divider);color:var(--mv-ink-55);font-size:10px;text-transform:uppercase">' +
-                '<th style="text-align:left;padding:4px 8px">Piece</th><th style="text-align:left;padding:4px 8px">Tracking</th><th style="text-align:left;padding:4px 8px">Packaging</th><th style="text-align:left;padding:4px 8px">Dimensions</th><th style="text-align:right;padding:4px 8px">Dead Wt</th><th style="text-align:right;padding:4px 8px">Vol Wt</th><th style="text-align:left;padding:4px 8px">Latest Scan &amp; Time</th><th style="text-align:center;padding:4px 8px">Status</th><th style="text-align:right;padding:4px 8px">Actions</th>' +
-              '</tr></thead>' +
-              '<tbody>' + pkgRowsHtml + '</tbody>' +
-            '</table>' +
-          '</div>'
-        ) : '') +
-      '</div>' +
-    '</td>';
+    mainTr.onclick = (ev) => {
+      if (ev.target.closest('button, a, input, select') && !ev.target.closest('.mp-kebab-btn')) return;
+      toggleShipmentDrawer(x.id);
+    };
 
-    mainTr.onclick = () => toggleShipmentDrawer(x.id);
+    tbody.appendChild(mainTr);
+    tbody.appendChild(drawerTr);
+    tbl.appendChild(tbody);
 
-    tb.appendChild(mainTr);
-    tb.appendChild(drawerTr);
-
-    // If active shipment, query live tracking in background to refresh milestone progress in admin view
-    if (x.tracking_number && !isCancelled && x.status !== 'delivered') {
+    // Fetch live UPS scan telemetry & populate dates/timestamps across all reached stages (including delivered!)
+    if (x.tracking_number && !isCancelled && !isSd) {
       setTimeout(async () => {
         try {
           const tRes = await fetch('/api/shipments/' + encodeURIComponent(x.tracking_number) + '/track');
           const tData = await tRes.json();
           if (tData && tData.ok) {
-            const stage = Number(tData.stage) || (tData.isDelivered ? 7 : (tData.isCollected ? 1 : 0));
+            tData.bookedAt = tData.bookedAt || x.created_at;
+            const stage = Number(tData.uiStage) || (tData.isDelivered ? 7 : (Number(tData.stage) > 0 ? Math.min(7, Number(tData.stage) + 1) : (tData.isCollected ? 2 : 1)));
 
             const wrapEl = $('admTimelineWrap_' + x.id);
             if (wrapEl && stage > 0) {
@@ -7559,48 +7733,39 @@ function renderShipments(list) {
             }
             const subEl = $('admJourneySub_' + x.id);
             if (subEl) {
-              subEl.innerHTML = `· <b style="color:var(--mv-ink)">${qesc(tData.stageName || tData.statusDescription || '')}</b>` + (tData.lastLocation ? ` (${qesc(tData.lastLocation)})` : '');
+              subEl.innerHTML = '· ' + qesc(tData.stageName || tData.statusDescription || '') + (tData.lastLocation ? (' (' + qesc(tData.lastLocation) + ')') : '');
             }
             const chipEl = $('admStatusChip_' + x.id);
             if (chipEl && stage > 0) {
-              if (tData.isDelivered) {
-                chipEl.innerHTML = '<span class="mp-status-pill mp-status-mint">Delivered</span>';
-              } else if (stage >= 3) {
-                chipEl.innerHTML = '<span class="mp-status-pill mp-status-amber">' + qesc(tData.stageName || 'In Transit') + '</span>';
-              } else if (tData.isCollected) {
-                chipEl.innerHTML = '<span class="mp-status-pill mp-status-mint">Collected</span>';
-              }
+              const stLbl = tData.isDelivered ? 'Delivered' : (tData.stageName || STAGES[Math.max(0, stage - 1)].name);
+              const pillCls = stage === 6 ? 'mp-status-amber' : 'mp-status-mint';
+              chipEl.innerHTML = '<span class="mp-status-pill ' + pillCls + '">' + qesc(stLbl) + '</span>';
             }
 
-            // Update piece statuses & scan timestamps
             if (Array.isArray(tData.parcels)) {
               tData.parcels.forEach((p, pIdx) => {
                 const pEl = $('admPieceStatus_' + x.id + '_' + pIdx);
                 if (pEl) {
-                  const pCol = p.isDelivered ? 'var(--mv-green)' : (p.stage >= 3 ? 'var(--mv-purple)' : 'var(--mv-ink)');
-                  const pBg = p.isDelivered ? 'rgba(0,200,83,0.1)' : (p.stage >= 3 ? 'rgba(123,47,190,0.08)' : 'var(--mv-surface)');
                   const pTxt = p.stageName || (p.isDelivered ? 'Delivered' : (p.isCollected ? 'In Transit' : (p.statusDescription || 'Active')));
-                  pEl.innerHTML = '<span style="font-size:10px;font-weight:700;color:' + pCol + ';background:' + pBg + ';padding:2px 6px;border-radius:3px" title="' + qesc(p.lastLocation || '') + '">' + qesc(pTxt) + '</span>';
+                  pEl.innerHTML = '<span class="mp-tag mp-tag-teal" title="' + qesc(p.lastLocation || '') + '">' + qesc(pTxt) + '</span>';
                 }
                 const scanEl = $('admPieceScan_' + x.id + '_' + pIdx);
                 if (scanEl) {
-                  if (p.lastScan && p.lastScan.timestamp) {
-                    scanEl.innerHTML = '<div><b style="color:var(--mv-ink);font-size:11px">' + qesc(p.lastScan.shortTimestamp || p.lastScan.timestamp) + '</b></div><div style="font-size:10px;color:var(--mv-ink-55)">📍 ' + qesc(p.lastScan.location || p.lastScan.status || 'In Transit') + '</div>';
+                  if (p.lastScan && (p.lastScan.shortTimestamp || p.lastScan.timestamp)) {
+                    scanEl.innerHTML = '<div><b style="color:#171B2D;font-size:11.5px">' + qesc(p.lastScan.shortTimestamp || p.lastScan.timestamp) + '</b></div><div style="font-size:10.5px;color:#64748B">' + qesc(p.lastScan.location || p.lastScan.status || 'In Transit') + '</div>';
                   } else if (p.activities && p.activities[0]) {
                     const act = p.activities[0];
-                    scanEl.innerHTML = '<div><b style="color:var(--mv-ink);font-size:11px">' + qesc(act.shortTimestamp || act.timestamp || act.date) + '</b></div><div style="font-size:10px;color:var(--mv-ink-55)">📍 ' + qesc(act.location || act.status || '') + '</div>';
-                  } else {
-                    scanEl.innerHTML = '<span style="font-size:11px;color:var(--mv-ink-55)">Awaiting first scan</span>';
+                    scanEl.innerHTML = '<div><b style="color:#171B2D;font-size:11.5px">' + qesc(act.shortTimestamp || act.timestamp || act.date) + '</b></div><div style="font-size:10.5px;color:#64748B">' + qesc(act.location || act.status || '') + '</div>';
                   }
                 }
               });
             }
           }
         } catch (_) {}
-      }, 200);
+      }, 180);
     }
   });
-  $('shipEmpty').textContent = list.length ? '' : 'No booked shipments logged yet.';
+  $('shipEmpty').textContent = '';
 }
 
 function toggleShipmentDrawer(id) {
@@ -7821,19 +7986,19 @@ async function openAdminTrackingModal(trackingNumber) {
     }];
 
     const totalWeight = parcels.reduce((sum, p) => sum + (Number(p.weight) || 0), 0);
-    const stageNum = Number(d.stage) || (isDelivered ? 7 : (isCollected ? 1 : 0));
-    const stageName = d.stageName || (isDelivered ? 'Delivered' : (isCollected ? 'In Transit' : 'Label Created'));
+    const stageNum = Number(d.uiStage) || (isDelivered ? 7 : (Number(d.stage) > 0 ? Math.min(7, Number(d.stage) + 1) : (isCollected ? 2 : 1)));
+    const stageName = d.stageName || (isDelivered ? 'Delivered' : (isCollected ? 'In Transit' : 'Booked'));
     const lastLoc = d.lastLocation || (parcels[0] && parcels[0].lastLocation) || 'UPS Network';
 
     let topBanner = '';
     if (isDelivered) {
       topBanner = `
-        <div style="background:rgba(0,200,83,0.1);border:1.5px solid var(--mv-green);border-radius:10px;padding:12px 16px;margin-bottom:14px;color:var(--mv-green-deep);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div style="background:rgba(29,251,157,0.14);border:1.5px solid #1DFB9D;border-radius:12px;padding:12px 16px;margin-bottom:14px;color:#FDFFFF;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <div>
-            <div style="font-weight:900;font-size:13.5px">✓ Delivered &amp; Signed</div>
-            <div style="font-size:12px;margin-top:2px">Consignment successfully delivered to destination.</div>
+            <div style="font-weight:800;font-size:13.5px;color:#1DFB9D">✓ Delivered &amp; Signed</div>
+            <div style="font-size:12px;color:#DFE0EB;margin-top:2px">Consignment successfully delivered to destination.</div>
           </div>
-          ${d.delivery && d.delivery.receivedBy ? `<div style="font-size:12px;font-weight:800;background:#fff;border:1px solid rgba(0,200,83,0.3);padding:3px 8px;border-radius:6px">Signed by: ${qesc(d.delivery.receivedBy)}</div>` : ''}
+          ${d.delivery && d.delivery.receivedBy ? `<div style="font-size:12px;font-weight:800;background:rgba(15,19,32,0.7);border:1px solid #1DFB9D;color:#1DFB9D;padding:3px 10px;border-radius:9999px">Signed by: ${qesc(d.delivery.receivedBy)}</div>` : ''}
         </div>
       `;
     }
@@ -7869,44 +8034,40 @@ async function openAdminTrackingModal(trackingNumber) {
       const pDelivered = p.isDelivered;
       const pCollected = p.isCollected;
 
-      const actsHtml = acts.length ? acts.map((a, idx) => `
+      const actsHtml = acts.length ? acts.map((a) => `
         <div class="track-v-event">
-          <div class="track-v-node"></div>
-          <div style="background:#f8fafc;border:1px solid var(--mv-hairline-2);border-radius:6px;padding:10px 12px">
+          <div class="track-v-node" style="background:#1DFB9D"></div>
+          <div style="background:rgba(253,255,255,0.06);border:1px solid rgba(223,224,235,0.18);border-radius:10px;padding:10px 12px">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:3px">
-              <div style="font-weight:800;font-size:12.5px;color:var(--mv-ink)">${qesc(a.status || 'Scan Event')}</div>
-              <div style="font-size:11px;font-family:monospace;font-weight:700;color:var(--mv-ink-70);background:#fff;border:1px solid var(--mv-hairline-2);padding:1px 5px;border-radius:3px;white-space:nowrap">
-                ${qesc(a.timestamp || a.dateFormatted || a.date || '')}
+              <div style="font-weight:700;font-size:12.5px;color:#FDFFFF">${qesc(a.status || 'Scan Event')}</div>
+              <div style="font-size:11px;font-family:monospace;font-weight:700;color:#1DFB9D;background:rgba(29,251,157,0.12);border:1px solid rgba(29,251,157,0.35);padding:2px 8px;border-radius:9999px;white-space:nowrap">
+                ${qesc(a.timestamp || a.shortTimestamp || a.dateFormatted || a.date || '')}
               </div>
             </div>
-            ${a.location ? `<div style="font-size:11px;color:var(--mv-ink-55);display:inline-flex;align-items:center;gap:3px">📍 ${qesc(a.location)}</div>` : ''}
+            ${a.location ? `<div style="font-size:11px;color:#9FA2B4">${qesc(a.location)}</div>` : ''}
           </div>
         </div>
-      `).join('') : '<div style="padding:14px;text-align:center;color:var(--mv-ink-55);background:#f8fafc;border:1px solid var(--mv-hairline-2);border-radius:6px">No scan milestones registered yet for this package.</div>';
+      `).join('') : '<div style="padding:14px;text-align:center;color:#9FA2B4;background:rgba(253,255,255,0.04);border:1px solid rgba(223,224,235,0.14);border-radius:10px">No scan milestones registered yet for this package.</div>';
 
       let podSnippet = '';
       if (del.receivedBy || del.location) {
         podSnippet = `
-          <div style="background:var(--mv-surface);border:1px solid var(--mv-hairline-2);border-radius:6px;padding:10px 12px;margin-top:12px;font-size:12px">
-            <div><b>Signed By:</b> ${qesc(del.receivedBy || 'Recipient')} ${del.location ? '(' + qesc(del.location) + ')' : ''}</div>
+          <div style="background:rgba(29,251,157,0.1);border:1px solid rgba(29,251,157,0.35);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:12px;color:#FDFFFF">
+            <div><b style="color:#1DFB9D">Signed By:</b> ${qesc(del.receivedBy || 'Recipient')} ${del.location ? '(' + qesc(del.location) + ')' : ''}</div>
           </div>
         `;
       }
 
-      const pStatusBg = pDelivered ? 'rgba(0,200,83,0.1)' : (pCollected ? '#eff6ff' : 'var(--mv-surface)');
-      const pStatusCol = pDelivered ? 'var(--mv-green-deep)' : (pCollected ? 'var(--mv-purple)' : 'var(--mv-ink-70)');
-      const pStatusBdr = pDelivered ? 'var(--mv-green)' : (pCollected ? 'var(--mv-purple)' : 'var(--mv-hairline-2)');
-
       return `
-        <div style="background:#fff;border:1px solid var(--mv-hairline-2);border-radius:8px;padding:14px;margin-bottom:12px">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--mv-hairline-2);padding-bottom:10px;margin-bottom:12px">
+        <div class="mp-modal-subbox" style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid rgba(223,224,235,0.14);padding-bottom:10px;margin-bottom:12px">
             <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:13px;font-weight:900;color:var(--mv-ink)">Piece ${p.parcelIndex} of ${p.totalParcels}</span>
-              <span style="font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:9999px;background:${pStatusBg};color:${pStatusCol};border:1px solid ${pStatusBdr}">
-                ${pDelivered ? '✓ DELIVERED' : qesc((p.stageName || p.statusDescription || 'IN TRANSIT').toUpperCase())}
+              <span style="font-size:13px;font-weight:800;color:#FDFFFF">Piece ${p.parcelIndex} of ${p.totalParcels}</span>
+              <span class="mp-status-pill ${pDelivered ? 'mp-status-mint' : 'mp-status-amber'}">
+                ${pDelivered ? 'Delivered' : qesc(p.stageName || p.statusDescription || 'In Transit')}
               </span>
             </div>
-            <div style="font-family:monospace;font-size:12.5px;font-weight:800;color:var(--mv-purple)">
+            <div style="font-family:monospace;font-size:12.5px;font-weight:800;color:#1DFB9D">
               <a href="https://www.ups.com/track?tracknum=${encodeURIComponent(p.trackingNumber)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">
                 ${qesc(p.trackingNumber)} ↗
               </a>
@@ -7914,21 +8075,21 @@ async function openAdminTrackingModal(trackingNumber) {
           </div>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));gap:8px;margin-bottom:12px">
-            <div style="background:var(--mv-surface);border:1px solid var(--mv-hairline-2);border-radius:6px;padding:8px 10px">
-              <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--mv-ink-55)">Weight</div>
-              <div style="font-size:12.5px;font-weight:800;color:var(--mv-ink);margin-top:2px">${p.weight ? p.weight + ' kg' : 'Standard'}</div>
+            <div style="background:rgba(15,19,32,0.65);border:1px solid rgba(223,224,235,0.16);border-radius:10px;padding:8px 10px">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9FA2B4">Weight</div>
+              <div style="font-size:12.5px;font-weight:800;color:#FDFFFF;margin-top:2px">${p.weight ? p.weight + ' kg' : 'Standard'}</div>
             </div>
-            <div style="background:var(--mv-surface);border:1px solid var(--mv-hairline-2);border-radius:6px;padding:8px 10px">
-              <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--mv-ink-55)">Latest Location</div>
-              <div style="font-size:12px;font-weight:800;color:var(--mv-ink);margin-top:2px">${qesc(p.lastLocation || (p.lastScan && p.lastScan.location) || 'In Transit')}</div>
+            <div style="background:rgba(15,19,32,0.65);border:1px solid rgba(223,224,235,0.16);border-radius:10px;padding:8px 10px">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9FA2B4">Latest Location</div>
+              <div style="font-size:12px;font-weight:800;color:#FDFFFF;margin-top:2px">${qesc(p.lastLocation || (p.lastScan && p.lastScan.location) || 'In Transit')}</div>
             </div>
-            <div style="background:var(--mv-surface);border:1px solid var(--mv-hairline-2);border-radius:6px;padding:8px 10px">
-              <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--mv-ink-55)">Latest Scan</div>
-              <div style="font-size:11.5px;font-weight:800;font-family:monospace;color:var(--mv-ink);margin-top:2px">${qesc((p.lastScan && p.lastScan.shortTimestamp) || (p.activities && p.activities[0] && p.activities[0].shortTimestamp) || 'Recorded')}</div>
+            <div style="background:rgba(15,19,32,0.65);border:1px solid rgba(223,224,235,0.16);border-radius:10px;padding:8px 10px">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9FA2B4">Latest Scan</div>
+              <div style="font-size:11.5px;font-weight:800;font-family:monospace;color:#1DFB9D;margin-top:2px">${qesc((p.lastScan && p.lastScan.shortTimestamp) || (p.activities && p.activities[0] && p.activities[0].shortTimestamp) || 'Recorded')}</div>
             </div>
           </div>
 
-          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--mv-ink-70);letter-spacing:0.04em;margin-bottom:8px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#9FA2B4;letter-spacing:0.04em;margin-bottom:8px">
             Activity Timeline
           </div>
           <div class="track-v-timeline">
@@ -8602,9 +8763,13 @@ async function openQuotes(){
   await loadQuoteLog($('qSearch').value.trim());
 }
 async function loadQuoteStats(){
-  try{const r=await fetch('/api/quotes/stats');if(!r.ok)return;const s=await r.json();
+  try{
+    const r=await fetch('/api/quotes/stats');
+    if(!r.ok){drawQuoteChart([]);return;}
+    const s=await r.json();
     $('qStatToday').textContent=s.today;$('qStatWeek').textContent=s.week;$('qStatMonth').textContent=s.month;$('qStatTotal').textContent=s.total;
-    drawQuoteChart(s.perDay||[]);}catch(e){}
+    drawQuoteChart(s.perDay||[]);
+  }catch(e){drawQuoteChart([]);}
 }
 function drawQuoteChart(perDay){
   const map={};perDay.forEach(r=>{map[r.d]=r.c;});
@@ -8612,9 +8777,9 @@ function drawQuoteChart(perDay){
   for(let i=29;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const key=d.toISOString().slice(0,10);
     labels.push(d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}));data.push(map[key]||0);}
   if(qchart)qchart.destroy();
-  qchart=new Chart($('qChart'),{type:'bar',data:{labels,datasets:[{label:'Quotes',data,backgroundColor:'#00C853',maxBarThickness:20}]},
+  qchart=new Chart($('qChart'),{type:'bar',data:{labels,datasets:[{label:'Quotes',data,backgroundColor:'#1DFB9D',borderRadius:4,maxBarThickness:18}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-      scales:{y:{beginAtZero:true,ticks:{precision:0,font:{family:'Archivo'}},grid:{color:'rgba(32,30,29,.08)'}},x:{grid:{display:false},ticks:{font:{family:'Archivo'},maxRotation:0,autoSkip:true,maxTicksLimit:10}}}}});
+      scales:{y:{beginAtZero:true,ticks:{precision:0,color:'#9FA2B4',font:{family:'Mulish'}},grid:{color:'rgba(223,224,235,0.10)'}},x:{grid:{display:false},ticks:{color:'#9FA2B4',font:{family:'Mulish'},maxRotation:0,autoSkip:true,maxTicksLimit:10}}}}});
 }
 async function loadQuoteLog(q){
   try {
