@@ -1733,7 +1733,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
   border: 1px solid var(--mv-hairline-2);
 }
 </style>
-<link rel="stylesheet" href="/css/moov-theme.css?v=14"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=15"/>
 </head>
 <body class="mp-shell-body">
 <div class="mv-app mp-shell">
@@ -2687,7 +2687,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                       <input type="text" class="ds-input st-address2" id="sdA1_2" placeholder="Unit, Building, Suite"/>
                     </div>
                   </div>
-                  <div class="sd-inputs-row">
+                  <div class="sd-inputs-row" style="grid-template-columns: 1fr 1fr 1fr">
                     <div>
                       <label class="ds-label" style="font-size:10.5px;margin-bottom:3px">Town / City</label>
                       <input type="text" class="ds-input st-city" id="sdCity1" placeholder="City"/>
@@ -2739,7 +2739,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                       <input type="text" class="ds-input st-address2" id="sdA2_2" placeholder="Unit, Building, Suite"/>
                     </div>
                   </div>
-                  <div class="sd-inputs-row">
+                  <div class="sd-inputs-row" style="grid-template-columns: 1fr 1fr 1fr">
                     <div>
                       <label class="ds-label" style="font-size:10.5px;margin-bottom:3px">Town / City</label>
                       <input type="text" class="ds-input st-city" id="sdCity2" placeholder="City"/>
@@ -5200,7 +5200,7 @@ function addSdDeliveryStation() {
         <input type="text" class="ds-input st-address2" placeholder="Unit, Building, Suite"/>
       </div>
     </div>
-    <div class="sd-inputs-row">
+    <div class="sd-inputs-row" style="grid-template-columns: 1fr 1fr 1fr">
       <div>
         <label class="ds-label" style="font-size:10.5px;margin-bottom:3px">Town / City</label>
         <input type="text" class="ds-input st-city" placeholder="City"/>

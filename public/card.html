@@ -2284,7 +2284,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 }
 </style>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css"/>
-<link rel="stylesheet" href="/css/moov-theme.css?v=13"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=15"/>
 <script src="/vendor/leaflet/leaflet.js"></script>
 </head>
 <body class="mp-shell-body">
@@ -2378,8 +2378,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
           <!-- Left Column: Vehicle & Routing -->
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span class="mp-tag mp-tag-purple">1. Select Vehicle Class</span>
-              <span style="font-size:12px;color:#64748b">Dedicated vehicle — no depot consolidation</span>
+              <div class="mp-step-kicker" style="margin:0"><span class="mp-step-num">1</span><span>Select Vehicle Size</span></div>
+              <span style="font-size:12px;color:#9FA2B4">Dedicated vehicle — no depot consolidation</span>
             </div>
             <input type="hidden" id="sdCustVan" value="SWB"/>
             <div class="sd-van-grid">
@@ -2441,8 +2441,8 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 
             <!-- Side-by-Side Stops Container -->
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span style="font-size:13.5px;font-weight:700;color:#FDFFFF">Route &amp; Timings</span>
-              <button type="button" class="btn-moov-action secondary" onclick="addSdCustDeliveryStation()" style="height:30px;padding:0 14px;font-size:11.5px">
+              <div class="mp-step-kicker" style="margin:0"><span class="mp-step-num">2</span><span>Route &amp; Timings</span></div>
+              <button type="button" class="mp-pill-dark-mint" onclick="addSdCustDeliveryStation()" style="height:30px;padding:0 14px;font-size:11.5px">
                 <span>+ Add Another Drop</span>
               </button>
             </div>
@@ -2474,7 +2474,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                       <input type="text" class="sd-input st-address2" id="sdCustA1_2" placeholder="Unit, Building, Suite"/>
                     </div>
                   </div>
-                  <div class="sd-inputs-row">
+                  <div class="sd-inputs-row" style="grid-template-columns: 1fr 1fr 1fr">
                     <div>
                       <label class="sd-label" style="font-size:10.5px;margin-bottom:3px">Town / City</label>
                       <input type="text" class="sd-input st-city" id="sdCustCity1" placeholder="City"/>
@@ -2526,7 +2526,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                       <input type="text" class="sd-input st-address2" id="sdCustA2_2" placeholder="Unit, Building, Suite"/>
                     </div>
                   </div>
-                  <div class="sd-inputs-row">
+                  <div class="sd-inputs-row" style="grid-template-columns: 1fr 1fr 1fr">
                     <div>
                       <label class="sd-label" style="font-size:10.5px;margin-bottom:3px">Town / City</label>
                       <input type="text" class="sd-input st-city" id="sdCustCity2" placeholder="City"/>

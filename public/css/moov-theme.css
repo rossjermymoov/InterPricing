@@ -690,18 +690,19 @@ body.mp-shell-body {
   font-weight: 700 !important;
 }
 
-/* Nested Sub-Cards Inside Dark Booking Views (.party, .sd-stop-card, .rc-parcel-row, .iparcel) */
+/* Nested Sub-Cards Inside Dark Booking Views (.party, .sd-stop-card, .rc-parcel-row, .iparcel)
+   100% SOLID opaque #1C2237 deep slate-navy so the neon skyline NEVER bleeds through! */
 .mp-workspace .party,
 .mp-workspace .sd-stop-card,
 .mp-workspace .rc-parcel-row,
 .mp-workspace .calc-parcel-row,
 .mp-workspace .iparcel,
 .mp-dark-subcard {
-  background: rgba(255, 255, 255, 0.035) !important;
-  border: 1px solid rgba(29, 251, 157, 0.35) !important;
+  background: #1C2237 !important;
+  border: 1px solid rgba(29, 251, 157, 0.38) !important;
   border-radius: 16px !important;
   padding: 16px 18px !important;
-  box-shadow: none !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22) !important;
   color: #FDFFFF !important;
 }
 .mp-workspace .party .plab,
@@ -752,13 +753,15 @@ body.mp-shell-body {
 .mp-workspace .imp .panel:not(#iresults) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 .mp-workspace .ds-section:not(.mp-white-table-section) .ds-input,
 .mp-workspace .ds-section:not(.mp-white-table-section) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.mp-workspace .sd-stop-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 .mp-workspace .sd-input,
 .mp-dark-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
   height: 34px !important;
   border-radius: 9999px !important;
-  border: 1px solid transparent !important;
-  background-color: rgba(253, 255, 255, 0.20) !important;
+  border: 1px solid rgba(223, 224, 235, 0.16) !important;
+  background-color: #363C50 !important;
   color: #FDFFFF !important;
+  color-scheme: dark;
   font-family: var(--font-family) !important;
   font-size: 12.5px !important;
   font-weight: 500 !important;
@@ -1665,33 +1668,53 @@ button.print:hover:not(:disabled),
   margin-bottom: 16px !important;
 }
 .sd-van-card {
-  background: rgba(253, 255, 255, 0.06) !important;
-  border: 1px solid rgba(223, 224, 235, 0.22) !important;
+  background: #1C2237 !important;
+  border: 1px solid rgba(223, 224, 235, 0.24) !important;
   border-radius: 14px !important;
   padding: 10px 8px !important;
   text-align: center;
   cursor: pointer;
   transition: all 0.15s ease !important;
   color: #FDFFFF !important;
+  min-height: 112px !important;
+  aspect-ratio: auto !important;
+}
+.sd-van-card::after,
+.sd-van-card.selected::after {
+  display: none !important;
+  content: none !important;
 }
 .sd-van-card:hover {
   border-color: #1DFB9D !important;
-  background: rgba(29, 251, 157, 0.08) !important;
+  background: #232B44 !important;
+  transform: translateY(-1px);
 }
 .sd-van-card.selected {
-  background: rgba(29, 251, 157, 0.15) !important;
+  background: #162E34 !important;
   border: 1.5px solid #1DFB9D !important;
-  box-shadow: 0 0 16px rgba(29, 251, 157, 0.22) !important;
+  box-shadow: 0 0 16px rgba(29, 251, 157, 0.24) !important;
 }
 .sd-van-img-wrap {
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: #F8FAFC !important;
   border-radius: 10px !important;
-  padding: 6px !important;
+  padding: 6px 8px !important;
   margin-bottom: 8px !important;
-  height: 46px !important;
+  height: 50px !important;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.sd-stops-grid {
+  margin-bottom: 0 !important;
+  gap: 14px !important;
+}
+.sd-stop-card label {
+  color: #DDE2FF !important;
+  font-family: var(--font-family) !important;
+  text-transform: none !important;
+  letter-spacing: 0.1px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
 }
 .sd-van-name {
   color: #FDFFFF !important;
