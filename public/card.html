@@ -3554,6 +3554,13 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               </div>
             </label>
             <label class="mp-duty-option-card">
+              <input type="radio" name="ibDutyBilling" id="ibDutyReceiver" value="receiver" style="width:16px;height:16px;margin-top:2px;flex-shrink:0"/>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:#FDFFFF">Receiver / Importer Pays Duties &amp; VAT Directly <span class="mp-tag mp-tag-amber" style="margin-left:6px">DDU / EXW / DAP</span></div>
+                <div style="font-size:11.5px;color:#B4B8C8;margin-top:2px">Freight billed to MOOV; UPS collects UK Import VAT &amp; any duty directly from the UK receiver (no PVA, £0 duty/VAT billed to MOOV).</div>
+              </div>
+            </label>
+            <label class="mp-duty-option-card">
               <input type="radio" name="ibDutyBilling" id="ibDutyShipper" value="shipper" checked style="width:16px;height:16px;margin-top:2px;flex-shrink:0"/>
               <div>
                 <div style="font-size:13px;font-weight:700;color:#FDFFFF">Bill Duties &amp; VAT to Our UPS Account <span class="mp-tag mp-tag-purple" style="margin-left:6px">DDP Door-to-Door</span></div>
@@ -3824,8 +3831,9 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               <label>VAT &amp; Incoterms</label>
               <select id="udmCdVatMode">
                 <option value="pva">DAP · Defer VAT to Importer PVA (Code G)</option>
+                <option value="exw">EXW / DDU · Receiver Pays Duties &amp; VAT</option>
+                <option value="dap">DAP / DDU · Receiver Pays Duties &amp; VAT</option>
                 <option value="ddp">DDP · Duties &amp; VAT Prepaid</option>
-                <option value="dap">DAP · Receiver Pays Duties/VAT</option>
               </select>
             </div>
             <div class="f">
@@ -6925,6 +6933,7 @@ async function addPreBookingDocFiles(kind, fileList) {
 function syncIbDutyBillingUi() {
   const isTp = $('ibDutyThirdParty') && $('ibDutyThirdParty').checked;
   const isPva = $('ibDutyPva') && $('ibDutyPva').checked;
+  const isRec = $('ibDutyReceiver') && $('ibDutyReceiver').checked;
   if ($('ibThirdPartyFields')) $('ibThirdPartyFields').style.display = isTp ? 'block' : 'none';
   if ($('ibPvaInfoBox')) $('ibPvaInfoBox').style.display = isPva ? 'block' : 'none';
   if ($('ibVatReqStar')) $('ibVatReqStar').style.display = isPva ? 'inline' : 'none';
@@ -6933,6 +6942,9 @@ function syncIbDutyBillingUi() {
     if (isPva) {
       badge.textContent = 'PVA Mode: DAP · HMRC CDS Code G';
       badge.className = 'mp-tag mp-tag-teal';
+    } else if (isRec) {
+      badge.textContent = 'DDU / EXW: Receiver Pays Duties & VAT';
+      badge.className = 'mp-tag mp-tag-amber';
     } else if (isTp) {
       badge.textContent = '3rd Party Duty Account (DDP)';
       badge.className = 'mp-tag mp-tag-purple';
@@ -7188,7 +7200,9 @@ function initImportBooking() {
       if (obj.importerLegalName && $('ibImporterCompany')) $('ibImporterCompany').value = String(obj.importerLegalName);
       if (obj.ukEori && $('ibUkEori')) $('ibUkEori').value = String(obj.ukEori).replace(/\s+/g, '').toUpperCase();
       if (obj.ukVat && $('ibUkVat')) $('ibUkVat').value = String(obj.ukVat).replace(/\s+/g, '').toUpperCase();
+      const bInc = String(obj.incoterms || '').toUpperCase();
       if (obj.usePva === true && $('ibDutyPva')) { $('ibDutyPva').checked = true; syncIbDutyBillingUi(); }
+      else if (obj.usePva === false && (bInc === 'EXW' || bInc === 'DDU' || bInc === 'DAP') && $('ibDutyReceiver')) { $('ibDutyReceiver').checked = true; syncIbDutyBillingUi(); }
       else if (obj.usePva === false && $('ibDutyShipper')) { $('ibDutyShipper').checked = true; syncIbDutyBillingUi(); }
       ibBookingLineItems = items.map((it, i) => ({
         description: String(it.description || it.name || ''),
@@ -7247,9 +7261,10 @@ async function submitImportBooking() {
   const svcCode = currentBookingService ? currentBookingService.code : '65';
 
   const isPva = Boolean($('ibDutyPva') && $('ibDutyPva').checked);
+  const isReceiverPays = Boolean($('ibDutyReceiver') && $('ibDutyReceiver').checked);
   const dutyPaymentType = isPva
     ? 'pva'
-    : (($('ibDutyThirdParty') && $('ibDutyThirdParty').checked) ? 'thirdParty' : 'shipper');
+    : (isReceiverPays ? 'receiver' : (($('ibDutyThirdParty') && $('ibDutyThirdParty').checked) ? 'thirdParty' : 'shipper'));
   const thirdPartyAcct = ival('ibThirdPartyAcct');
   if (dutyPaymentType === 'thirdParty' && !thirdPartyAcct) {
     errBox.textContent = 'Please enter the 3rd party UPS account number for duty billing.';
@@ -7348,7 +7363,7 @@ async function submitImportBooking() {
     importerLegalName,
     ukEori: customerEori,
     ukVat: customerVat,
-    incoterms: isPva ? 'DAP' : 'DDP',
+    incoterms: isPva ? 'DAP' : (isReceiverPays ? 'EXW' : 'DDP'),
     dutyPaymentType,
     dutyAccountNumber: effectiveDutyAcct,
     dutyPostalCode: effectiveDutyPost,
@@ -7888,9 +7903,11 @@ function applyCustomsJsonPayloadToUdm(rawJson) {
   if (obj.invoiceNumber && $('udmCdInvNum')) $('udmCdInvNum').value = String(obj.invoiceNumber);
   if (obj.currency && $('udmCdCurrency')) $('udmCdCurrency').value = String(obj.currency).toUpperCase();
   if ($('udmCdVatMode')) {
+    const inc = String(obj.incoterms || '').toUpperCase();
     if (obj.usePva === true) $('udmCdVatMode').value = 'pva';
-    else if (String(obj.incoterms || '').toUpperCase() === 'DDP') $('udmCdVatMode').value = 'ddp';
-    else if (obj.usePva === false || String(obj.incoterms || '').toUpperCase() === 'DAP') $('udmCdVatMode').value = 'dap';
+    else if (inc === 'EXW' || inc === 'DDU') $('udmCdVatMode').value = 'exw';
+    else if (inc === 'DDP') $('udmCdVatMode').value = 'ddp';
+    else if (obj.usePva === false || inc === 'DAP') $('udmCdVatMode').value = 'dap';
   }
   if (obj.ukEori && $('udmCdEori')) $('udmCdEori').value = String(obj.ukEori).replace(/\s+/g, '').toUpperCase();
   if (obj.ukVat && $('udmCdVat')) $('udmCdVat').value = String(obj.ukVat).replace(/\s+/g, '').toUpperCase();
@@ -8125,7 +8142,10 @@ function openUploadDocModal(sh) {
   const rcRec = (RC && (RC.receiver || RC.deliveryAddress)) || {};
   if ($('udmCdInvNum')) $('udmCdInvNum').value = docs.invoiceNumber || (tracking !== '—' ? ('INV-' + tracking.slice(-8)) : '');
   if ($('udmCdCurrency')) $('udmCdCurrency').value = docs.currency || 'EUR';
-  if ($('udmCdVatMode')) $('udmCdVatMode').value = docs.usePva ? 'pva' : (String(docs.incoterms || '').toUpperCase() === 'DAP' ? 'dap' : 'ddp');
+  if ($('udmCdVatMode')) {
+    const docInc = String(docs.incoterms || '').toUpperCase();
+    $('udmCdVatMode').value = docs.usePva ? 'pva' : ((docInc === 'EXW' || docInc === 'DDU') ? 'exw' : (docInc === 'DAP' ? 'dap' : 'ddp'));
+  }
   if ($('udmCdEori')) $('udmCdEori').value = docs.ukEori || receiver.eoriNumber || receiver.eori || rcRec.eoriNumber || (RC && RC.eoriNumber) || '';
   if ($('udmCdVat')) $('udmCdVat').value = docs.ukVat || receiver.vatNumber || receiver.vat || rcRec.vatNumber || (RC && RC.vatNumber) || '';
   if ($('udmCdPasteBox')) $('udmCdPasteBox').style.display = 'none';
@@ -8203,7 +8223,7 @@ async function submitUploadDoc() {
   if (activeUdmCustomsMode === 'data') {
     const vatMode = ($('udmCdVatMode') && $('udmCdVatMode').value) || 'pva';
     const usePva = vatMode === 'pva';
-    const incoterms = vatMode === 'ddp' ? 'DDP' : 'DAP';
+    const incoterms = vatMode === 'ddp' ? 'DDP' : (vatMode === 'exw' ? 'EXW' : 'DAP');
     btn.disabled = true;
     btn.textContent = 'Generating Itemized Invoice & Pushing to UPS…';
     $('udmMsg').style.display = 'none';

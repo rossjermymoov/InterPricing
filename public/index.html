@@ -2439,8 +2439,9 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 <label class="ds-label">VAT &amp; Incoterms</label>
                 <select class="ds-select" id="admCdVatMode">
                   <option value="pva">DAP · Defer VAT to Importer PVA (Code G)</option>
+                  <option value="exw">EXW / DDU · Receiver Pays Duties &amp; VAT</option>
+                  <option value="dap">DAP / DDU · Receiver Pays Duties &amp; VAT</option>
                   <option value="ddp">DDP · Duties &amp; VAT Prepaid</option>
-                  <option value="dap">DAP · Receiver Pays Duties/VAT</option>
                 </select>
               </div>
               <div class="ds-field">
@@ -8380,9 +8381,11 @@ function applyCustomsJsonPayloadToAdm(rawJson) {
   if (obj.invoiceNumber && $('admCdInvNum')) $('admCdInvNum').value = String(obj.invoiceNumber);
   if (obj.currency && $('admCdCurrency')) $('admCdCurrency').value = String(obj.currency).toUpperCase();
   if ($('admCdVatMode')) {
+    const inc = String(obj.incoterms || '').toUpperCase();
     if (obj.usePva === true) $('admCdVatMode').value = 'pva';
-    else if (String(obj.incoterms || '').toUpperCase() === 'DDP') $('admCdVatMode').value = 'ddp';
-    else if (obj.usePva === false || String(obj.incoterms || '').toUpperCase() === 'DAP') $('admCdVatMode').value = 'dap';
+    else if (inc === 'EXW' || inc === 'DDU') $('admCdVatMode').value = 'exw';
+    else if (inc === 'DDP') $('admCdVatMode').value = 'ddp';
+    else if (obj.usePva === false || inc === 'DAP') $('admCdVatMode').value = 'dap';
   }
   if (obj.ukEori && $('admCdEori')) $('admCdEori').value = String(obj.ukEori).replace(/\s+/g, '').toUpperCase();
   if (obj.ukVat && $('admCdVat')) $('admCdVat').value = String(obj.ukVat).replace(/\s+/g, '').toUpperCase();
@@ -8565,7 +8568,8 @@ function openAdminUploadDocModal(sh) {
   if ($('admCdInvNum')) $('admCdInvNum').value = docs.invoiceNumber || (trk !== '—' ? ('INV-' + trk.slice(-8)) : '');
   if ($('admCdCurrency')) $('admCdCurrency').value = docs.currency || 'EUR';
   if ($('admCdVatMode')) {
-    $('admCdVatMode').value = docs.usePva ? 'pva' : (String(docs.incoterms || '').toUpperCase() === 'DAP' ? 'dap' : 'ddp');
+    const docInc = String(docs.incoterms || '').toUpperCase();
+    $('admCdVatMode').value = docs.usePva ? 'pva' : ((docInc === 'EXW' || docInc === 'DDU') ? 'exw' : (docInc === 'DAP' ? 'dap' : 'ddp'));
   }
   if ($('admCdEori')) $('admCdEori').value = docs.ukEori || receiver.eoriNumber || receiver.eori || '';
   if ($('admCdVat')) $('admCdVat').value = docs.ukVat || receiver.vatNumber || receiver.vat || '';
@@ -8725,7 +8729,7 @@ if ($('admUdmSubmit')) $('admUdmSubmit').onclick = async () => {
   if (activeAdmCustomsMode === 'data') {
     const vatMode = ($('admCdVatMode') && $('admCdVatMode').value) || 'pva';
     const usePva = vatMode === 'pva';
-    const incoterms = vatMode === 'ddp' ? 'DDP' : 'DAP';
+    const incoterms = vatMode === 'ddp' ? 'DDP' : (vatMode === 'exw' ? 'EXW' : 'DAP');
     btn.disabled = true;
     btn.textContent = 'Generating Itemized Invoice & Pushing to UPS Paperless…';
     $('admUdmMsg').style.display = 'none';

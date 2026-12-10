@@ -984,7 +984,7 @@ function buildShipmentRequest(p) {
       Type: '02', // Duties and Taxes (Customer's UPS account, never MOOV)
       BillThirdParty: btp,
     });
-  } else if (usePva || p.dutyPaymentType === 'receiver' || incoTerms === 'DAP' || incoTerms === 'DDU') {
+  } else if (usePva || p.dutyPaymentType === 'receiver' || incoTerms === 'DAP' || incoTerms === 'DDU' || incoTerms === 'EXW') {
     // Postponed VAT Accounting (PVA) / DAP without a customer UPS account:
     // Transportation (Type 01) is paid by MOOV's UPS account, while omitting Type 02 assigns
     // Importer of Record responsibility to the UK Consignee (ShipTo/SoldTo) instead of MOOV.
