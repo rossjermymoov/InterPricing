@@ -1976,21 +1976,31 @@ button.print:hover:not(:disabled),
   width: 30px;
   height: 30px;
   border-radius: 50% !important;
-  background: #0F2B36 !important;
-  color: #FFFFFF !important;
-  border: 0 !important;
+  background: #171B2D !important;
+  color: #1DFB9D !important;
+  border: 1.35px solid #1DFB9D !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 15px;
-  font-weight: 700;
   padding: 0 !important;
-  transition: transform 0.14s ease, background 0.14s ease;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.mp-kebab-btn svg {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mp-kebab-btn:hover {
-  background: #174454 !important;
-  transform: scale(1.06);
+  background: #202742 !important;
+  box-shadow: 0 0 0 3px rgba(29, 251, 157, 0.18);
+}
+.mp-kebab-btn.is-open,
+.mp-kebab-btn.open {
+  background: #1DFB9D !important;
+  color: #171B2D !important;
+}
+.mp-kebab-btn.is-open svg,
+.mp-kebab-btn.open svg {
+  transform: rotate(180deg);
 }
 
 .mp-orders-footer {
@@ -2802,34 +2812,35 @@ button.print:hover:not(:disabled),
 
 /* Quote Log Expand Button, Route Flags & Sleek Mode Pills */
 .mp-expand-btn {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50% !important;
-  background: #F1F5F9 !important;
-  border: 1.5px solid #CBD5E1 !important;
-  color: #171B2D !important;
+  background: #171B2D !important;
+  border: 1.35px solid #1DFB9D !important;
+  color: #1DFB9D !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0 !important;
-  transition: all 0.16s ease;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 .mp-expand-btn svg {
-  transition: transform 0.18s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mp-expand-btn:hover {
-  background: #171B2D !important;
-  border-color: #1DFB9D !important;
-  color: #1DFB9D !important;
+  background: #202742 !important;
+  box-shadow: 0 0 0 3px rgba(29, 251, 157, 0.18);
 }
-.mp-expand-btn.open {
-  background: #171B2D !important;
+.mp-expand-btn.open,
+.mp-expand-btn.is-open {
+  background: #1DFB9D !important;
   border-color: #1DFB9D !important;
-  color: #1DFB9D !important;
+  color: #171B2D !important;
 }
-.mp-expand-btn.open svg {
-  transform: rotate(90deg);
+.mp-expand-btn.open svg,
+.mp-expand-btn.is-open svg {
+  transform: rotate(180deg);
 }
 
 .mp-route-flags {

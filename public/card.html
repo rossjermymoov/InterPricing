@@ -2284,7 +2284,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 }
 </style>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css"/>
-<link rel="stylesheet" href="/css/moov-theme.css?v=17"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=18"/>
 <script src="/vendor/leaflet/leaflet.js"></script>
 </head>
 <body class="mp-shell-body">
@@ -8688,7 +8688,7 @@ function renderCustomerBookings(shipments) {
         <th style="text-align:center">Item/s</th>
         <th style="text-align:center">ISO</th>
         <th style="text-align:center">Postcode</th>
-        <th style="text-align:center;width:48px">⋮</th>
+        <th style="text-align:center;width:48px"><svg style="display:inline-block;opacity:0.8" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></th>
       </tr>
     </thead>
   `;
@@ -8807,7 +8807,7 @@ function renderCustomerBookings(shipments) {
           <td style="text-align:center"><div class="mp-iso-stack">${renderIsoFlagSvg(focusIso)}<span>${esc(focusIso)}</span></div></td>
           <td style="text-align:center;font-weight:600;white-space:nowrap">${esc(focusPostcode)}</td>
           <td style="text-align:center">
-            <button type="button" class="mp-kebab-btn" onclick="event.stopPropagation(); toggleShipmentCard('${x.id}')" title="Open shipment actions &amp; telemetry">⋮</button>
+            <button type="button" id="kebabBtn_${x.id}" class="mp-kebab-btn${allBookingsCollapsed ? '' : ' is-open'}" aria-expanded="${!allBookingsCollapsed}" onclick="event.stopPropagation(); toggleShipmentCard('${x.id}')" title="Expand shipment actions &amp; telemetry"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
           </td>
         </tr>
         <tr class="booking-card-body" id="cardBody_${x.id}" style="display:${allBookingsCollapsed ? 'none' : 'table-row'}">
@@ -8920,7 +8920,7 @@ function renderCustomerBookings(shipments) {
         </td>
         <td style="text-align:center;font-weight:600;white-space:nowrap">${esc(focusPostcode)}</td>
         <td style="text-align:center">
-          <button type="button" class="mp-kebab-btn" onclick="event.stopPropagation(); toggleShipmentCard('${x.id}')" title="Open tracking, labels &amp; documents">⋮</button>
+          <button type="button" id="kebabBtn_${x.id}" class="mp-kebab-btn${allBookingsCollapsed ? '' : ' is-open'}" aria-expanded="${!allBookingsCollapsed}" onclick="event.stopPropagation(); toggleShipmentCard('${x.id}')" title="Expand tracking, labels &amp; documents"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
         </td>
       </tr>
       <tr class="booking-card-body" id="cardBody_${x.id}" style="display:${allBookingsCollapsed ? 'none' : 'table-row'}">
@@ -9099,12 +9099,17 @@ function toggleShipmentCard(id, event) {
   }
   const body = $('cardBody_' + id);
   const chev = $('bChev_' + id);
+  const kBtn = $('kebabBtn_' + id);
   if (!body) return;
   const isHidden = body.style.display === 'none';
   body.style.display = isHidden ? (body.tagName === 'TR' ? 'table-row' : 'block') : 'none';
   if (chev) {
     if (isHidden) chev.classList.remove('collapsed');
     else chev.classList.add('collapsed');
+  }
+  if (kBtn) {
+    kBtn.classList.toggle('is-open', isHidden);
+    kBtn.setAttribute('aria-expanded', String(isHidden));
   }
 }
 
@@ -9134,6 +9139,10 @@ function toggleCollapseAllBookings() {
   document.querySelectorAll('.booking-chev').forEach(c => {
     if (allBookingsCollapsed) c.classList.add('collapsed');
     else c.classList.remove('collapsed');
+  });
+  document.querySelectorAll('#custBookingsList .mp-kebab-btn').forEach(btn => {
+    btn.classList.toggle('is-open', !allBookingsCollapsed);
+    btn.setAttribute('aria-expanded', String(!allBookingsCollapsed));
   });
 }
 

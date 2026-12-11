@@ -1733,7 +1733,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
   border: 1px solid var(--mv-hairline-2);
 }
 </style>
-<link rel="stylesheet" href="/css/moov-theme.css?v=17"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=18"/>
 </head>
 <body class="mp-shell-body">
 <div class="mv-app mp-shell">
@@ -7466,6 +7466,10 @@ function toggleCollapseAllAdminShipments() {
   document.querySelectorAll('#admShipmentsListWrap .ship-drawer-row').forEach(el => {
     el.style.display = allAdminShipmentsCollapsed ? 'none' : 'table-row';
   });
+  document.querySelectorAll('#admShipmentsListWrap .btn-inspect-shipment').forEach(btn => {
+    btn.classList.toggle('is-open', !allAdminShipmentsCollapsed);
+    btn.setAttribute('aria-expanded', String(!allAdminShipmentsCollapsed));
+  });
 }
 
 async function purgeCancelledAdminShipments() {
@@ -7528,7 +7532,7 @@ function renderShipments(list, skipCacheOverwrite) {
         '<th style="text-align:center">Item/s</th>' +
         '<th style="text-align:center">ISO</th>' +
         '<th style="text-align:center">Postcode</th>' +
-        '<th style="text-align:center;width:46px">⋮</th>' +
+        '<th style="text-align:center;width:48px"><svg style="display:inline-block;opacity:0.8" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1DFB9D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></th>' +
       '</tr>' +
     '</thead>';
   wrap.appendChild(tbl);
@@ -7666,7 +7670,7 @@ function renderShipments(list, skipCacheOverwrite) {
       '<td style="text-align:center"><div class="mp-iso-stack">' + renderAdminIsoSvg(focusIso) + '<span>' + qesc(focusIso) + '</span></div></td>' +
       '<td style="text-align:center;font-weight:600;white-space:nowrap">' + qesc(focusPostcode) + '</td>' +
       '<td style="text-align:center">' +
-        '<button type="button" class="mp-kebab-btn btn-inspect-shipment" data-id="' + x.id + '" title="Open tracking, labels &amp; customs" onclick="event.stopPropagation(); toggleShipmentDrawer(\'' + x.id + '\')">⋮</button>' +
+        '<button type="button" class="mp-kebab-btn btn-inspect-shipment' + (allAdminShipmentsCollapsed ? '' : ' is-open') + '" data-id="' + x.id + '" aria-expanded="' + (!allAdminShipmentsCollapsed) + '" title="Expand shipment tracking, labels &amp; customs" onclick="event.stopPropagation(); toggleShipmentDrawer(\'' + x.id + '\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>' +
       '</td>';
 
     const drawerTr = document.createElement('tr');
@@ -7878,7 +7882,14 @@ function toggleShipmentDrawer(id) {
   const isShown = el.style.display !== 'none';
   el.style.display = isShown ? 'none' : 'table-row';
   const btn = document.querySelector('.btn-inspect-shipment[data-id="' + id + '"]');
-  if (btn && !btn.classList.contains('mp-kebab-btn')) btn.textContent = isShown ? 'Inspect ▾' : 'Close ▴';
+  if (btn) {
+    if (btn.classList.contains('mp-kebab-btn')) {
+      btn.classList.toggle('is-open', !isShown);
+      btn.setAttribute('aria-expanded', String(!isShown));
+    } else {
+      btn.textContent = isShown ? 'Inspect ▾' : 'Close ▴';
+    }
+  }
 }
 
 async function loadCollections() {
@@ -9352,7 +9363,7 @@ function renderQuoteLog(rows){
     tr.style.cursor = 'pointer';
     tr.innerHTML =
       '<td class="c"><button type="button" class="mp-expand-btn" data-qrow="' + rowKey + '" title="View quoted services &amp; breakdown" aria-expanded="false">' +
-        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
       '</button></td>' +
       '<td style="white-space:nowrap;font-size:12px;color:#475569">' + qDT(x.created_at) + '</td>' +
       '<td class="c">' + modeBadge + '</td>' +
