@@ -149,8 +149,6 @@ function buildCardPayload(cfg, card) {
         o.amount = customerFlat;
         o.sell = customerFlat;
         o.baseAmount = stdFlat;
-        o.list = baseList;
-        o.disc = a.disc != null ? Number(a.disc) : 0;
       }
       if (a.region) o.region = a.region;
       if (a.countries) o.countries = a.countries;
@@ -187,10 +185,20 @@ function buildCardPayload(cfg, card) {
     eoriNumber: (conf.deliveryAddress && conf.deliveryAddress.eoriNumber) || conf.eoriNumber || '',
     deliveryAddress: conf.deliveryAddress || null,
     addressBook: Array.isArray(conf.addressBook) ? conf.addressBook : [], // saved sender/supplier addresses
+    savedProducts: Array.isArray(conf.savedProducts) ? conf.savedProducts : [],
+    exportQuotesEnabled: conf.exportQuotesEnabled !== false,
+    importsEnabled: conf.importsEnabled !== false,
     samedayEnabled: conf.samedayEnabled !== false,
-    samedayMarkupPct: conf.samedayMarkupPct != null ? Number(conf.samedayMarkupPct) : (typeof conf.markup === 'number' ? conf.markup : (conf.markup && conf.markup.default != null ? conf.markup.default : 10)),
     returnsEnabled: conf.returnsEnabled !== false,
     importBookingEnabled: conf.importBookingEnabled !== false,
+    allowCustomerDdp: conf.allowCustomerDdp !== false,
+    allowCustomerPva: conf.allowCustomerPva !== false,
+    defaultTab: conf.defaultTab || 'rates',
+    defaultVatMode: conf.defaultVatMode || (conf.allowCustomerDdp !== false ? 'ddp' : (conf.allowCustomerPva !== false ? 'pva' : 'receiver')),
+    defaultCurrency: conf.defaultCurrency || 'EUR',
+    supportEmail: conf.supportEmail || 'service@moovparcel.co.uk',
+    hasPortalLogin: Boolean(conf.portalAuth && conf.portalAuth.enabled !== false && conf.portalAuth.passwordHash),
+    portalUsername: (conf.portalAuth && conf.portalAuth.username) || '',
     services,
     accessorials,
   };

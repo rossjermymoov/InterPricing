@@ -498,6 +498,26 @@ async function getCardByToken(token) {
   const { rows } = await pool.query('SELECT * FROM rate_cards WHERE token = $1', [token]);
   return normalizeCard(rows[0]);
 }
+async function getCardByPortalUsername(username) {
+  if (!pool || !username) return null;
+  const u = String(username).trim().toLowerCase();
+  if (!u) return null;
+  const { rows } = await pool.query(
+    `SELECT * FROM rate_cards
+      WHERE enabled = true
+        AND (
+          lower(trim(coalesce(config->'portalAuth'->>'username', ''))) = $1
+          OR (
+            coalesce(config->'portalAuth'->>'passwordHash', '') <> ''
+            AND lower(trim(coalesce(config->>'email', ''))) = $1
+          )
+        )
+      ORDER BY updated_at DESC
+      LIMIT 1`,
+    [u]
+  );
+  return normalizeCard(rows[0]);
+}
 async function getCardById(id) {
   const { rows } = await pool.query('SELECT * FROM rate_cards WHERE id = $1', [id]);
   return normalizeCard(rows[0]);
@@ -1148,7 +1168,7 @@ async function deleteReturnBooking(id) {
 module.exports = {
   initDb, getConfig, setConfig, getSecret,
   countUsers, getUserByEmail, getUserById, createUser, listUsers, updateUser, deleteUser,
-  createCard, listCards, getCardByToken, getCardById, updateCard, deleteCard,
+  createCard, listCards, getCardByToken, getCardByPortalUsername, getCardById, updateCard, deleteCard,
   createQuoteLog, listQuoteLogs, quoteStats,
   createCollectionRecord, listCollections, getCollectionByPrn, updateCollectionByPrn,
   createShipmentRecord, listShipments, getShipmentById, getShipmentByTracking, updateShipmentStatus, updateShipmentPrn, updateShipmentDocuments,

@@ -233,16 +233,210 @@ app.delete('/api/users/:id', auth.requireAdmin, async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// ---- shareable customer rate cards (admin/sales manage; public views) ----
+// ---- customer portal authentication & config sanitization helpers ----
+function parseCardConf(card) {
+  if (!card || !card.config) return {};
+  if (typeof card.config === 'string') {
+    try {
+      const p = JSON.parse(card.config);
+      return (typeof p === 'string') ? JSON.parse(p) : (p || {});
+    } catch (_) { return {}; }
+  }
+  return card.config || {};
+}
+
+function cardRequiresCustomerLogin(card) {
+  const conf = parseCardConf(card);
+  const pa = conf.portalAuth;
+  return Boolean(pa && pa.enabled !== false && pa.passwordHash);
+}
+
+function hasCardAccess(req, card) {
+  if (!card || card.enabled === false) return false;
+  if (req && req.user) return true; // Authenticated Moov Admin/Sales staff can always preview/manage
+  if (!cardRequiresCustomerLogin(card)) return true;
+  const cs = req && req.customerSession;
+  if (!cs) return false;
+  return Boolean(
+    (card.token && cs.token && String(cs.token) === String(card.token)) ||
+    (card.id != null && cs.cardId != null && Number(cs.cardId) === Number(card.id))
+  );
+}
+
+function replyCustomerLoginRequired(res, card) {
+  return res.status(401).json({
+    ok: false,
+    error: 'Please sign in with your Moov Parcel account credentials to access this portal.',
+    code: 'CUSTOMER_LOGIN_REQUIRED',
+    requiresLogin: true,
+    customer: (card && card.customer) || 'Customer Portal',
+  });
+}
+
+async function prepareCardConfigWithAuth(incomingConfig, existingCard) {
+  const existingConf = parseCardConf(existingCard);
+  const next = Object.assign({}, incomingConfig || {});
+
+  if (next.addressBook === undefined && Array.isArray(existingConf.addressBook)) {
+    next.addressBook = existingConf.addressBook;
+  }
+  if (next.savedProducts === undefined && Array.isArray(existingConf.savedProducts)) {
+    next.savedProducts = existingConf.savedProducts;
+  }
+
+  const prevPa = (existingConf && existingConf.portalAuth && typeof existingConf.portalAuth === 'object')
+    ? existingConf.portalAuth
+    : {};
+  const rawUsername = next.portalUsername !== undefined
+    ? String(next.portalUsername || '').trim()
+    : String(prevPa.username || '').trim();
+  const rawPassword = typeof next.portalPassword === 'string' ? next.portalPassword.trim() : '';
+  const clearPw = Boolean(next.clearPortalPassword);
+
+  let passwordHash = clearPw ? '' : (prevPa.passwordHash || '');
+  if (rawPassword) {
+    if (rawPassword.length < 6) {
+      throw new Error('Customer portal password must be at least 6 characters.');
+    }
+    passwordHash = await auth.hashPassword(rawPassword);
+  }
+
+  const requireLogin = next.requirePortalLogin !== undefined
+    ? Boolean(next.requirePortalLogin)
+    : (rawPassword ? true : (prevPa.enabled !== undefined ? Boolean(prevPa.enabled) : false));
+
+  if (rawUsername || passwordHash) {
+    next.portalAuth = {
+      enabled: Boolean(requireLogin && passwordHash),
+      username: rawUsername,
+      passwordHash,
+      updatedAt: rawPassword ? new Date().toISOString() : (prevPa.updatedAt || new Date().toISOString()),
+    };
+  } else {
+    delete next.portalAuth;
+  }
+
+  delete next.portalPassword;
+  delete next.clearPortalPassword;
+  return next;
+}
+
+function sanitizeCardForAdmin(card) {
+  if (!card) return card;
+  const conf = Object.assign({}, parseCardConf(card));
+  if (conf.portalAuth && typeof conf.portalAuth === 'object') {
+    const hasPassword = Boolean(conf.portalAuth.passwordHash);
+    conf.portalAuth = {
+      enabled: Boolean(conf.portalAuth.enabled !== false && hasPassword),
+      username: conf.portalAuth.username || '',
+      hasPassword,
+      updatedAt: conf.portalAuth.updatedAt || null,
+    };
+  }
+  return Object.assign({}, card, { config: conf });
+}
+
+// Customer Portal Login / Logout / Session endpoints
+app.post('/api/customer/login', async (req, res) => {
+  try {
+    const { username, password, token } = req.body || {};
+    const cleanUser = String(username || '').trim();
+    const cleanPass = String(password || '');
+    if (!cleanUser || !cleanPass) {
+      return res.status(400).json({ ok: false, error: 'Please enter both your username/email and password.' });
+    }
+
+    let card = null;
+    const cleanToken = (token && token !== 'portal' && token !== 'customer-login' && token !== 'card' && token !== 'card.html')
+      ? String(token).trim()
+      : '';
+
+    if (!db.hasDb) {
+      if (cleanUser.toLowerCase() === 'demo' && cleanPass === 'demo1234') {
+        const jwtStr = await auth.signCustomerToken({ cardId: 1, token: 'demo', username: 'demo', customer: 'Demo Customer' });
+        res.cookie(auth.CUST_COOKIE, jwtStr, auth.cookieOptions());
+        return res.json({ ok: true, token: 'demo', customer: 'Demo Customer', username: 'demo' });
+      }
+      return res.status(401).json({ ok: false, error: 'Invalid username or password.' });
+    }
+
+    if (cleanToken) {
+      const byTok = await db.getCardByToken(cleanToken);
+      if (byTok && byTok.enabled !== false) {
+        const bConf = parseCardConf(byTok);
+        const bUser = String((bConf.portalAuth && bConf.portalAuth.username) || bConf.email || '').trim().toLowerCase();
+        if (!bUser || bUser === cleanUser.toLowerCase()) {
+          card = byTok;
+        }
+      }
+    }
+    if (!card) {
+      card = await db.getCardByPortalUsername(cleanUser);
+    }
+
+    if (!card || card.enabled === false) {
+      return res.status(401).json({ ok: false, error: 'Invalid username or password.' });
+    }
+
+    const conf = parseCardConf(card);
+    const pa = conf.portalAuth || {};
+    const expectedUser = String(pa.username || conf.email || '').trim().toLowerCase();
+    if (!pa.passwordHash || (expectedUser && expectedUser !== cleanUser.toLowerCase())) {
+      return res.status(401).json({ ok: false, error: 'Invalid username or password.' });
+    }
+
+    const valid = await auth.checkPassword(cleanPass, pa.passwordHash);
+    if (!valid) {
+      return res.status(401).json({ ok: false, error: 'Invalid username or password.' });
+    }
+
+    const jwtStr = await auth.signCustomerToken({
+      cardId: card.id,
+      token: card.token,
+      username: pa.username || cleanUser,
+      customer: card.customer || '',
+    });
+    res.cookie(auth.CUST_COOKIE, jwtStr, auth.cookieOptions());
+    res.json({
+      ok: true,
+      token: card.token,
+      customer: card.customer || '',
+      username: pa.username || cleanUser,
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message || 'Sign-in failed' });
+  }
+});
+
+app.post('/api/customer/logout', (req, res) => {
+  res.clearCookie(auth.CUST_COOKIE, { path: '/' });
+  res.json({ ok: true });
+});
+
+app.get('/api/customer/session', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    ok: true,
+    authenticated: Boolean(req.customerSession || req.user),
+    isStaffPreview: Boolean(req.user),
+    session: req.customerSession || null,
+  });
+});
+
+// ---- shareable customer rate cards (admin/sales manage; customer login or token views) ----
 app.post('/api/cards', auth.requireAuth, async (req, res) => {
   if (!db.hasDb) return res.status(400).json({ error: 'No database configured' });
   try {
     const { customer, config } = req.body || {};
-    const card = await db.createCard({ customer, config: config || {}, created_by: req.user.id });
-    res.json({ card });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+    const preparedConfig = await prepareCardConfigWithAuth(config || {}, null);
+    const card = await db.createCard({ customer, config: preparedConfig, created_by: req.user.id });
+    res.json({ card: sanitizeCardForAdmin(card) });
+  } catch (e) { res.status(400).json({ error: e.message }); }
 });
-app.get('/api/cards', auth.requireAuth, async (req, res) => {
+app.get('/api/cards', (req, res, next) => {
+  if (db.hasDb && !req.user) return res.status(401).json({ error: 'Not authenticated' });
+  next();
+}, async (req, res) => {
   if (!db.hasDb) {
     return res.json({
       cards: [
@@ -255,26 +449,45 @@ app.get('/api/cards', auth.requireAuth, async (req, res) => {
           views: 1,
           config: {
             title: 'International Rate Card',
+            contactName: 'Operations Team',
+            email: 'demo@moovparcel.co.uk',
+            vatNumber: 'GB123456789',
+            eoriNumber: 'GB123456789000',
             markup: { default: 10 },
             importMarkupPct: 15,
             importBookingEnabled: true,
             samedayEnabled: true,
-            returnsEnabled: true
+            returnsEnabled: true,
+            allowCustomerDdp: true,
+            allowCustomerPva: true,
+            deliveryAddress: {
+              line1: 'Unit 4, Magna Way',
+              city: 'Rotherham',
+              postcode: 'S60 1FE',
+              country: 'GB',
+              vatNumber: 'GB123456789',
+              eoriNumber: 'GB123456789000'
+            }
           }
         }
       ]
     });
   }
-  try { res.json({ cards: await db.listCards() }); } catch (e) { res.status(500).json({ error: e.message }); }
+  try { res.json({ cards: (await db.listCards()).map(sanitizeCardForAdmin) }); } catch (e) { res.status(500).json({ error: e.message }); }
 });
 app.patch('/api/cards/:id', auth.requireAuth, async (req, res) => {
   if (!db.hasDb) return res.status(400).json({ error: 'No database configured' });
   try {
     const id = parseInt(req.params.id, 10);
-    if (!(await db.getCardById(id))) return res.status(404).json({ error: 'Card not found' });
+    const existing = await db.getCardById(id);
+    if (!existing) return res.status(404).json({ error: 'Card not found' });
     const { customer, config, enabled } = req.body || {};
-    res.json({ card: await db.updateCard(id, { customer, config, enabled }) });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+    const preparedConfig = config !== undefined
+      ? await prepareCardConfigWithAuth(config, existing)
+      : undefined;
+    const updated = await db.updateCard(id, { customer, config: preparedConfig, enabled });
+    res.json({ card: sanitizeCardForAdmin(updated) });
+  } catch (e) { res.status(400).json({ error: e.message }); }
 });
 app.delete('/api/cards/:id', auth.requireAuth, async (req, res) => {
   if (!db.hasDb) return res.status(400).json({ error: 'No database configured' });
@@ -321,6 +534,7 @@ app.get('/api/card/:token/ratecard.xlsx', async (req, res) => {
       };
     }
     if (!card || card.enabled === false) return res.status(404).json({ error: 'This rate card is not available.' });
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     const cfg = await db.getConfig();
     const wb = ratecardExporter.buildRateCardWorkbook(cfg, card, {
       includeSurcharges: req.query.surcharges !== 'false',
@@ -386,14 +600,23 @@ app.get('/api/card/:token', async (req, res) => {
             line1: 'Unit 4, Magna Way',
             city: 'Rotherham',
             postcode: 'S60 1FE',
-            country: 'GB'
+            country: 'GB',
+            vatNumber: 'GB123456789',
+            eoriNumber: 'GB123456789000'
           }
         }
       };
     }
     if (!card || card.enabled === false) return res.status(404).json({ error: 'This rate card is not available.' });
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     res.set('Cache-Control', 'no-store');
     const payload = pricing.buildCardPayload(await db.getConfig(), card);
+    payload.viewer = {
+      isStaffPreview: Boolean(req.user),
+      isCustomerAuthenticated: Boolean(req.customerSession),
+      requiresLogin: cardRequiresCustomerLogin(card),
+      username: (req.customerSession && req.customerSession.username) || '',
+    };
     const conf = (card && typeof card.config === 'string')
       ? (() => { try { return JSON.parse(card.config); } catch (_) { return {}; } })()
       : ((card && card.config) || {});
@@ -437,6 +660,7 @@ app.put('/api/card/:token/addressbook', async (req, res) => {
     if (!db.hasDb) return res.status(400).json({ error: 'No database configured' });
     const card = await db.getCardByToken(req.params.token);
     if (!card || card.enabled === false) return res.status(404).json({ error: 'Rate card not available.' });
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     const clean = (s) => String(s == null ? '' : s).replace(/[\r\n]+/g, ' ').slice(0, 120).trim();
     let list = Array.isArray(req.body && req.body.addressBook) ? req.body.addressBook : [];
     list = list.slice(0, 200).map((a) => ({
@@ -444,9 +668,31 @@ app.put('/api/card/:token/addressbook', async (req, res) => {
       line1: clean(a.line1), line2: clean(a.line2), city: clean(a.city), postcode: clean(a.postcode),
       phone: clean(a.phone), email: clean(a.email),
     })).filter((a) => a.company || a.line1 || a.postcode);
-    const config = Object.assign({}, card.config || {}, { addressBook: list });
+    const config = Object.assign({}, parseCardConf(card), { addressBook: list });
     await db.updateCard(card.id, { config });
     res.json({ ok: true, addressBook: list });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.put('/api/card/:token/saved-products', async (req, res) => {
+  try {
+    if (!db.hasDb) return res.json({ ok: true, savedProducts: Array.isArray(req.body && req.body.savedProducts) ? req.body.savedProducts : [] });
+    const card = await db.getCardByToken(req.params.token);
+    if (!card || card.enabled === false) return res.status(404).json({ error: 'Rate card not available.' });
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
+    const clean = (s, max = 105) => String(s == null ? '' : s).replace(/[\r\n]+/g, ' ').slice(0, max).trim();
+    let list = Array.isArray(req.body && req.body.savedProducts) ? req.body.savedProducts : [];
+    list = list.slice(0, 200).map((p) => ({
+      description: clean(p.description, 105),
+      hsCode: clean(String(p.hsCode || '').replace(/[^0-9.]/g, ''), 14),
+      originCountry: clean(p.originCountry || 'GB', 2).toUpperCase() || 'GB',
+      unitValue: Math.max(0, Number(p.unitValue) || 0),
+      weight: Math.max(0.05, Number(p.weight) || 0.5),
+      sku: clean(p.sku, 35),
+    })).filter((p) => p.description && p.hsCode);
+    const config = Object.assign({}, parseCardConf(card), { savedProducts: list });
+    await db.updateCard(card.id, { config });
+    res.json({ ok: true, savedProducts: list });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -464,6 +710,7 @@ app.post('/api/card/:token/returns/quote', async (req, res) => {
     if (!db.hasDb) return res.status(400).json({ error: 'No database configured' });
     const card = await db.getCardByToken(req.params.token);
     if (!card || card.enabled === false) return res.status(404).json({ error: 'Rate card not available.' });
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
 
     const cfg = card.config || {};
     const { shipFrom, sender, receiver, parcels, packages, returnServiceType, goodsValue, value, currency, hsLines, lineItems, reasonForExport, orderRef } = req.body || {};
@@ -582,7 +829,6 @@ app.post('/api/card/:token/returns/quote', async (req, res) => {
                 currency: s.currency || 'GBP',
                 price: finalPrice,
                 base: baseMarkedUp,
-                rawBaseCost: rawBase,
                 fuel: fuelAmount,
                 fuelRatePct: (fuelRate * 100).toFixed(2),
                 surcharges: surchargesTotal,
@@ -648,10 +894,11 @@ app.post('/api/card/:token/returns/book', async (req, res) => {
     if (!db.hasDb) return res.status(400).json({ error: 'No database configured' });
     const card = await db.getCardByToken(token);
     if (!card || card.enabled === false) return res.status(404).json({ error: 'Rate card not available.' });
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
 
     const cfg = card.config || {};
     const {
-      courier, serviceCode, serviceName, sellPrice, costPrice,
+      courier, serviceCode, serviceName, sellPrice,
       sender, receiver, parcels, packages, returnServiceType,
       lineItems, reasonForExport, orderRef, declarationStatement, goodsValue,
       rawQrImage, rawLabelImage
@@ -756,9 +1003,9 @@ app.post('/api/card/:token/returns/book', async (req, res) => {
         packages: compiledPackages.length ? compiledPackages : pkgs,
         total_weight_kg: Math.round(totalWeight * 10) / 10,
         goods_value: Number(goodsValue) || 0,
-        cost_price: Number(costPrice) || shipResult.totalCost || 0,
+        cost_price: shipResult.totalCost || 0,
         sell_price: Number(sellPrice) || null,
-        original_cost_price: Number(costPrice) || shipResult.totalCost || 0,
+        original_cost_price: shipResult.totalCost || 0,
         original_sell_price: Number(sellPrice) || null,
         prn: null,
         label_base64: labelBase64,
@@ -867,7 +1114,7 @@ app.post('/api/card/:token/returns/book', async (req, res) => {
       })),
       total_weight_kg: totalWeight,
       goods_value: 0,
-      cost_price: Number(costPrice) || Number(sellPrice) || 5.0,
+      cost_price: Number(sellPrice) || 5.0,
       sell_price: Number(sellPrice) || 5.75,
       prn: null,
       label_base64: labelBase64,
@@ -1179,11 +1426,15 @@ app.post('/api/import-quote', async (req, res) => {
     // Markup precedence: this customer's card → global import setting → env → 0.
     let markup = null, card = null;
     if (token && db.hasDb) {
-      try {
-        card = await db.getCardByToken(token);
-        const cm = card && card.config && card.config.importMarkupPct;
-        if (cm != null && isFinite(Number(cm))) markup = Number(cm);
-      } catch (_) {}
+      card = await db.getCardByToken(token);
+      if (!card || card.enabled === false) {
+        return res.status(404).json({ enabled: false, error: 'Rate card not available.', services: [] });
+      }
+      if (!hasCardAccess(req, card)) {
+        return replyCustomerLoginRequired(res, card);
+      }
+      const cm = card && card.config && card.config.importMarkupPct;
+      if (cm != null && isFinite(Number(cm))) markup = Number(cm);
     }
     if (markup == null) {
       const p = Number((cfg.settings || {}).importMarkupPct);
@@ -1298,11 +1549,13 @@ app.post('/api/import-quote', async (req, res) => {
   } catch (e) { res.status(502).json({ error: e.message }); }
 });
 
-// PUBLIC: Generate / download official Commercial Invoice (Customs Proforma Invoice)
+// Generate / download official Commercial Invoice (Customs Proforma Invoice)
 app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (req, res) => {
   try {
     const rawTrkParam = String(req.params.tracking || '').trim();
     const trk = rawTrkParam.replace(/\s+/g, '');
+    if (!trk) return res.status(400).send('<h1>Tracking number required</h1>');
+
     let shipment = null;
     let card = null;
 
@@ -1312,14 +1565,9 @@ app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (r
       try { return JSON.parse(val); } catch (_) { return def; }
     };
 
-    const isMalvinaAlias = /malvina|ziou|zoo|veroia|59132/i.test(rawTrkParam);
-
     if (db.hasDb) {
       try {
         shipment = await db.getShipmentByTracking(trk) || await db.getShipmentById(trk);
-        if (!shipment && isMalvinaAlias) {
-          shipment = await db.getShipmentByTracking('Malvina') || await db.getShipmentByTracking('Veroia');
-        }
         if (shipment) {
           if (shipment.card_id) {
             card = await db.getCardById(shipment.card_id);
@@ -1327,17 +1575,20 @@ app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (r
             card = await db.getCardByToken(shipment.token);
           }
         }
-        if (!card) {
-          const cardList = await db.listCards();
-          if (cardList && cardList.length) card = cardList[0];
-        }
       } catch (err) {
         console.error('[invoice route query error]:', err.message);
       }
     }
 
-    const cfg = await db.getConfig();
-    const cardConf = (card && card.config) ? card.config : {};
+    if (db.hasDb && !shipment) {
+      return res.status(404).send('<h1>Commercial Invoice Not Found</h1><p>No booked consignment matches this tracking reference.</p>');
+    }
+
+    if (card && !hasCardAccess(req, card)) {
+      return res.status(401).send('<h1>Sign-In Required</h1><p>Please sign in to your Moov Parcel portal to view customs documents for this consignment.</p>');
+    }
+
+    const cardConf = parseCardConf(card);
     const cardDa = cardConf.deliveryAddress || cardConf.receiver || {};
 
     const recObj = (shipment && shipment.receiver) ? parseJson(shipment.receiver, {}) : {};
@@ -1348,48 +1599,28 @@ app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (r
     const isImportShipment = Boolean(shipment && shipment.mode === 'import');
     const usePva = Boolean(docs.usePva || shipBilling.usePva || shipBilling.dutyPaymentType === 'pva' || req.query.pva === '1');
 
-    const isMalvina = isMalvinaAlias || /malvina|ziou|zoo|veroia|59132/i.test(
-      [
-        sendObj.name,
-        sendObj.contactName,
-        sendObj.city,
-        sendObj.line1,
-        sendObj.email,
-        docs.orderRef,
-        shipment?.customer
-      ].filter(Boolean).join(' ')
-    );
-
-    const isMagdalena = (trk === '1ZH2908X9930138541' || /magdalena|piszczek|brunnen/i.test(
-      [sendObj.name, sendObj.city, trk].filter(Boolean).join(' ')
-    )) && !isMalvina;
-
-    const senderCountry = isMalvina
-      ? 'Greece'
-      : (sendObj.country || sendObj.countryCode || (isMagdalena ? 'Switzerland' : 'Origin Country'));
-    const senderCountryIso = isMalvina
-      ? 'GR'
-      : (sendObj.countryCode || (senderCountry.length === 2 ? senderCountry : countries.nameToIso(senderCountry)) || (isMagdalena ? 'CH' : 'GB')).toUpperCase();
+    const senderCountry = sendObj.country || sendObj.countryCode || 'Origin Country';
+    const senderCountryIso = (sendObj.countryCode || (senderCountry.length === 2 ? senderCountry : countries.nameToIso(senderCountry)) || 'GB').toUpperCase();
 
     const sender = {
-      name: sendObj.name || sendObj.contactName || (isMalvina ? 'Malvina Ziou' : (sendObj.company ? '' : (isMagdalena ? 'Magdalena Piszczek' : 'Customer Shipper'))),
+      name: sendObj.name || sendObj.contactName || (sendObj.company ? '' : 'Sender'),
       company: sendObj.company || '',
-      line1: sendObj.line1 || sendObj.address || sendObj.addressLine1 || sendObj.street || (isMalvina ? 'Ermou 14' : (isMagdalena ? 'Gersauerstrasse 76' : '')),
+      line1: sendObj.line1 || sendObj.address || sendObj.addressLine1 || sendObj.street || '',
       line2: sendObj.line2 || sendObj.addressLine2 || '',
-      city: sendObj.city || sendObj.town || (isMalvina ? 'Veroia' : (isMagdalena ? 'Brunnen' : '')),
-      state: sendObj.state || sendObj.stateProvinceCode || sendObj.county || (isMalvina ? 'Imathia' : (isMagdalena ? 'SZ' : '')),
-      postcode: sendObj.postcode || sendObj.postalCode || sendObj.zip || (isMalvina ? '59132' : (isMagdalena ? '6440' : '')),
+      city: sendObj.city || sendObj.town || '',
+      state: sendObj.state || sendObj.stateProvinceCode || sendObj.county || '',
+      postcode: sendObj.postcode || sendObj.postalCode || sendObj.zip || '',
       country: senderCountry,
       countryCode: senderCountryIso,
-      phone: sendObj.phone || sendObj.telephone || (isMalvina ? '6984186692' : (isMagdalena ? '+49 1551 0037366' : '')),
-      email: sendObj.email || (isMalvina ? 'malvina.1988@hotmail.co' : (isMagdalena ? 'customer@example.com' : '')),
+      phone: sendObj.phone || sendObj.telephone || '',
+      email: sendObj.email || '',
     };
 
     const receiverCountry = recObj.country || cardDa.country || cardConf.country || 'United Kingdom';
     const receiverCountryIso = (recObj.countryCode || cardDa.countryCode || (receiverCountry.length === 2 ? receiverCountry : countries.nameToIso(receiverCountry)) || 'GB').toUpperCase();
 
-    const receiver = isImportShipment ? {
-      name: recObj.name || recObj.contactName || cardDa.name || cardDa.contactName || cardConf.contactName || 'Imports Department',
+    const receiver = {
+      name: recObj.name || recObj.contactName || cardDa.name || cardDa.contactName || cardConf.contactName || (isImportShipment ? 'Imports Department' : 'Returns Department'),
       company: docs.importerLegalName || shipBilling.importerLegalName || recObj.company || cardDa.company || card?.customer || cardConf.customer || shipment?.customer || 'UK Importer',
       line1: recObj.line1 || recObj.address || cardDa.line1 || cardDa.address || cardConf.line1 || cardConf.address || '',
       line2: recObj.line2 || cardDa.line2 || cardConf.line2 || '',
@@ -1402,29 +1633,10 @@ app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (r
       email: recObj.email || cardDa.email || cardConf.email || '',
       eoriNumber: docs.ukEori || shipBilling.ukEori || recObj.eoriNumber || recObj.eori || cardDa.eoriNumber || cardDa.eori || cardConf.eoriNumber || cardConf.eori || '',
       vatNumber: docs.ukVat || shipBilling.ukVat || recObj.vatNumber || recObj.vat || cardDa.vatNumber || cardDa.vat || cardConf.vatNumber || cardConf.vat || '',
-    } : {
-      name: recObj.name || recObj.contactName || cardDa.name || cardDa.contactName || cardConf.contactName || (isMalvina ? 'Vanessa' : 'Returns Department'),
-      company: recObj.company || cardDa.company || card?.customer || cardConf.customer || shipment?.customer || 'Bessette',
-      line1: recObj.line1 || recObj.address || cardDa.line1 || cardDa.address || cardConf.line1 || cardConf.address || '237 Brompton Road',
-      line2: recObj.line2 || cardDa.line2 || cardConf.line2 || '',
-      city: recObj.city || cardDa.city || cardConf.city || 'London',
-      state: recObj.state || recObj.county || cardDa.state || cardDa.county || cardConf.state || 'Greater London',
-      postcode: recObj.postcode || recObj.postalCode || cardDa.postcode || cardConf.postcode || 'SW3 2EP',
-      country: receiverCountry,
-      countryCode: receiverCountryIso,
-      phone: recObj.phone || cardDa.phone || cardConf.phone || '07498991612',
-      email: recObj.email || cardDa.email || cardConf.email || 'returns@bessette.co.uk',
-      eoriNumber: recObj.eoriNumber || recObj.eori || cardDa.eoriNumber || cardDa.eori || cardConf.eoriNumber || cardConf.eori || cfg.eoriNumber || 'GB471791369000',
-      vatNumber: recObj.vatNumber || recObj.vat || cardDa.vatNumber || cardDa.vat || cardConf.vatNumber || cardConf.vat || cfg.vatNumber || 'GB 471 7913 69',
     };
 
-    // Calculate actual export/booking date in UK date format (DD/MM/YYYY)
-    // For Malvina Ziou booked on 5th October 2026, ensure the exact historical date 05/10/2026 is displayed
-    let rawDate = shipment?.created_at || docs.bookingDate || docs.exportDate || docs.invoiceDate || shipment?.pickup_date;
-    if (isMalvina && (!rawDate || String(rawDate).slice(0, 10) === new Date().toISOString().slice(0, 10))) {
-      rawDate = '2026-10-05';
-    }
-    const exportDateUk = invoiceGenerator.formatUkDate ? invoiceGenerator.formatUkDate(rawDate || new Date()) : (rawDate ? String(rawDate).slice(0, 10) : '05/10/2026');
+    const rawDate = shipment?.created_at || docs.bookingDate || docs.exportDate || docs.invoiceDate || shipment?.pickup_date;
+    const exportDateUk = invoiceGenerator.formatUkDate ? invoiceGenerator.formatUkDate(rawDate || new Date()) : (rawDate ? String(rawDate).slice(0, 10) : new Date().toISOString().slice(0, 10));
 
     let rawItems = [];
     if (shipment && Array.isArray(shipment.items) && shipment.items.length) {
@@ -1435,63 +1647,16 @@ app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (r
       rawItems = docs.lineItems;
     }
 
-    if (isMalvina) {
-      // Real consignment items for Malvina Ziou return (booked 5th Oct 2026)
-      rawItems = [
-        {
-          description: 'Faye Shearling Coat - Chocolate XS',
-          sku: '15957733933388',
-          qty: 1,
-          unitValue: 686.00,
-          hsCode: '6202.4010',
-          origin: 'PT',
-          weight: 5.00,
-        },
-        {
-          description: 'Faye Shearling Coat - Black XXS',
-          sku: '15881510650188',
-          qty: 1,
-          unitValue: 686.00,
-          hsCode: '6202.4010',
-          origin: 'PT',
-          weight: 5.00,
-        }
-      ];
-    } else if (isMagdalena) {
-      rawItems = [
-        {
-          description: 'Camisole (Women\'s Silk Camisole Top)',
-          qty: 1,
-          unitValue: 136.00,
-          hsCode: '6206.1000',
-          origin: 'PT',
-          weight: 0.60,
-        },
-        {
-          description: 'Trousers (Women\'s Cotton Trousers)',
-          qty: 1,
-          unitValue: 180.00,
-          hsCode: '6204.6239',
-          origin: 'PT',
-          weight: 0.90,
-        }
-      ];
-    }
-
-    const goodsVal = isMalvina
-      ? 1372.00
-      : (shipment ? Number(shipment.goods_value || 0) : (isMagdalena ? 316.00 : 50.00));
-    const weightVal = isMalvina
-      ? (shipment ? Number(shipment.total_weight_kg || 10.0) : 10.0)
-      : (shipment ? Number(shipment.total_weight_kg || 1.5) : 1.5);
+    const goodsVal = shipment ? Number(shipment.goods_value || docs.declaredValue || 0) : 50.00;
+    const weightVal = shipment ? Number(shipment.total_weight_kg || 1.5) : 1.5;
 
     if (!rawItems.length) {
       rawItems = [
         {
-          description: shipment?.description || docs.description || (isImportShipment ? 'Commercial Merchandise' : 'Returned Retail Merchandise'),
+          description: shipment?.description || docs.description || (isImportShipment ? 'Commercial Consignment' : 'Returned Retail Merchandise'),
           qty: 1,
           unitValue: goodsVal || 50.00,
-          hsCode: docs.hsCode || (isImportShipment ? '9905.0000' : '6204.6200'),
+          hsCode: docs.hsCode || '',
           sku: isImportShipment ? 'ITEM-1' : 'RET-1',
           origin: senderCountryIso,
           weight: weightVal || 1.5,
@@ -1499,15 +1664,15 @@ app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (r
       ];
     }
 
-    const displayTrk = (shipment && shipment.tracking_number) ? shipment.tracking_number : (isMalvina ? (trk.startsWith('1Z') ? trk : '1ZH2908X9911473607') : trk);
-
+    const displayTrk = (shipment && shipment.tracking_number) ? shipment.tracking_number : trk;
     const freightVal = req.query.freight != null
       ? Number(req.query.freight)
-      : Number(shipment?.sell_price || shipment?.cost_price || (trk === '1ZH2908X8833013593' ? 41.28 : (isImportShipment ? 0.00 : 25.00)));
+      : Number(shipment?.sell_price || (isImportShipment ? 0.00 : 25.00));
 
     const effectiveTerms = String(
       req.query.incoterms || docs.incoterms || shipBilling.incoterms || (usePva ? 'DAP' : 'DDP')
     ).toUpperCase();
+    const effectiveCurrency = String(docs.currency || 'GBP').trim().toUpperCase().slice(0, 3) || 'GBP';
 
     const html = invoiceGenerator.generateCommercialInvoiceHtml({
       mode: isImportShipment ? 'import' : (shipment?.mode || 'return'),
@@ -1520,7 +1685,7 @@ app.get(['/api/invoice/:tracking', '/api/shipments/:tracking/invoice'], async (r
       goodsValue: req.query.value != null ? Number(req.query.value) : goodsVal,
       freight: freightVal,
       weight: weightVal,
-      currency: 'GBP',
+      currency: effectiveCurrency,
       reasonForExport: docs.reasonForExport || (isImportShipment ? 'COMMERCIAL IMPORT SALE' : 'RETURN OF GOODS (CUSTOMER RETURN - CPC 61 23 F01)'),
       termsOfSale: effectiveTerms,
       sender,
@@ -1609,6 +1774,7 @@ app.post('/api/card-rate', async (req, res) => {
       }
     }
     if (card && card.enabled === false) return res.json({ enabled: false, services: [] });
+    if (card && !hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     const iso = nameToIso(country);
     if (!iso) return res.json({ enabled: false, services: [] }); // unknown country name → card uses static
 
@@ -1965,6 +2131,7 @@ app.post('/api/collections/cancel', async (req, res) => {
     if (token) {
       card = db.hasDb ? await db.getCardByToken(token) : null;
       if (!card || card.enabled === false) return res.status(404).json({ ok: false, error: 'Rate card not available' });
+      if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     } else if (!req.user) {
       return res.status(401).json({ ok: false, error: 'Authentication required' });
     }
@@ -2002,6 +2169,7 @@ app.post('/api/collections/reschedule', async (req, res) => {
     if (token) {
       const card = db.hasDb ? await db.getCardByToken(token) : null;
       if (!card || card.enabled === false) return res.status(404).json({ ok: false, error: 'Rate card not available' });
+      if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     } else if (!req.user) {
       return res.status(401).json({ ok: false, error: 'Authentication required' });
     }
@@ -2079,6 +2247,7 @@ app.post('/api/collections/create-for-shipment', async (req, res) => {
     if (token) {
       card = db.hasDb ? await db.getCardByToken(token) : null;
       if (!card) return res.status(404).json({ ok: false, error: 'Invalid card token' });
+      if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     } else if (!req.user) {
       return res.status(401).json({ ok: false, error: 'Authorization required.' });
     }
@@ -2261,7 +2430,8 @@ app.post('/api/book-import', async (req, res) => {
     if (token) {
       card = db.hasDb ? await db.getCardByToken(token) : null;
       if (!card || card.enabled === false) return res.status(404).json({ ok: false, error: 'Invalid or inactive card token' });
-      cardConf = (typeof card.config === 'string') ? JSON.parse(card.config || '{}') : (card.config || {});
+      if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
+      cardConf = parseCardConf(card);
       if (cardConf.importBookingEnabled === false) {
         return res.status(403).json({ ok: false, error: 'Online booking is disabled for this rate card (quotations only).' });
       }
@@ -2316,6 +2486,24 @@ app.post('/api/book-import', async (req, res) => {
     const effectiveDutyPaymentType = isPvaMode
       ? 'pva'
       : (dutyPaymentType || (thirdPartyAccountNumber ? 'thirdParty' : 'shipper'));
+
+    // Enforce per-card credit approvals for DDP (duties/VAT billed via Moov account) & PVA when booked by customer
+    if (card && !req.user) {
+      const allowDdp = cardConf.allowCustomerDdp !== false;
+      const allowPva = cardConf.allowCustomerPva !== false;
+      if (isPvaMode && !allowPva) {
+        return res.status(403).json({
+          ok: false,
+          error: 'Postponed VAT Accounting (PVA) is not approved on this account. Please select Receiver Pays Duties & VAT Directly (or contact your Moov Account Manager).',
+        });
+      }
+      if (effectiveDutyPaymentType === 'shipper' && !allowDdp) {
+        return res.status(403).json({
+          ok: false,
+          error: 'DDP duty billing via Moov is not enabled on this account. Please select Receiver Pays Duties & VAT Directly (or PVA if approved), or contact your Moov Account Manager for credit approval.',
+        });
+      }
+    }
 
     const enrichedReceiver = {
       ...receiver,
@@ -2443,12 +2631,12 @@ app.post('/api/book-import', async (req, res) => {
       upsResponse: redactedUpsResponse,
     });
 
+    const isStaff = Boolean(req.user && (req.user.role === 'admin' || req.user.role === 'sales'));
     if (!shipResult.ok) {
       return res.status(400).json({
         ok: false,
         error: shipResult.error || 'UPS failed to book shipment consignment.',
-        auditSummary,
-        ...(req.user && (req.user.role === 'admin' || req.user.role === 'sales') ? { raw: shipResult.raw, request: redactedUpsRequest } : {}),
+        ...(isStaff ? { auditSummary, raw: shipResult.raw, request: redactedUpsRequest } : {}),
       });
     }
 
@@ -2616,8 +2804,10 @@ app.post('/api/book-import', async (req, res) => {
       ukEori: customerEori,
       ukVat: customerVat,
       importerLegalName: effectiveCompanyName,
-      auditSummary,
-      auditUrl: trackingNumber ? ('/api/shipments/' + encodeURIComponent(trackingNumber) + '/audit' + (token ? ('?token=' + encodeURIComponent(token)) : '')) : null,
+      ...(isStaff ? {
+        auditSummary,
+        auditUrl: trackingNumber ? ('/api/shipments/' + encodeURIComponent(trackingNumber) + '/audit') : null,
+      } : {}),
       invoiceUrl: trackingNumber ? ('/api/invoice/' + encodeURIComponent(trackingNumber)) : null,
       packages: compiledPackages.length ? compiledPackages : shipResult.packages,
       documentsAttached: {
@@ -2636,12 +2826,14 @@ app.post('/api/book-import', async (req, res) => {
   }
 });
 
-// DIAGNOSTIC / AUDIT: Inspect exact outgoing UPS Request & incoming UPS Response for a booked shipment (Admin or Card Token)
+// DIAGNOSTIC / AUDIT: Inspect exact outgoing UPS Request & incoming UPS Response for a booked shipment (Moov Admin / Sales ONLY — never exposed to customers)
 app.get('/api/shipments/:tracking/audit', async (req, res) => {
   try {
     const trk = String(req.params.tracking || '').trim();
-    const token = String(req.query.token || '').trim();
     const isAdminOrSales = Boolean(req.user && (req.user.role === 'admin' || req.user.role === 'sales'));
+    if (!isAdminOrSales) {
+      return res.status(401).json({ ok: false, error: 'Moov staff authentication required to inspect raw UPS carrier payloads and buy costs.' });
+    }
 
     // 1. Check in-memory recent audit buffer first
     const memHit = recentImportBookingAudits.find(a => a.trackingNumber === trk || a.id === trk);
@@ -2654,13 +2846,6 @@ app.get('/api/shipments/:tracking/audit', async (req, res) => {
 
     if (!memHit && !dbShip) {
       return res.status(404).json({ ok: false, error: 'No booking audit found for ' + trk });
-    }
-
-    const ownerToken = (dbShip && dbShip.token) || (memHit && memHit.token) || '';
-    if (!isAdminOrSales) {
-      if (!token || !ownerToken || token !== ownerToken) {
-        return res.status(401).json({ ok: false, error: 'Admin login or matching rate card token required to view shipment audit.' });
-      }
     }
 
     const parsedResp = dbShip && typeof dbShip.response === 'string'
@@ -2705,6 +2890,7 @@ app.post('/api/shipments/cancel', async (req, res) => {
     if (token) {
       card = db.hasDb ? await db.getCardByToken(token) : null;
       if (!card) return res.status(404).json({ ok: false, error: 'Invalid card token' });
+      if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     } else if (!req.user) {
       return res.status(401).json({ ok: false, error: 'Authorization required to cancel shipment.' });
     }
@@ -2777,6 +2963,7 @@ app.post('/api/shipments/uncancel', async (req, res) => {
     if (token) {
       card = db.hasDb ? await db.getCardByToken(token) : null;
       if (!card) return res.status(404).json({ ok: false, error: 'Invalid card token' });
+      if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     } else if (!req.user) {
       return res.status(401).json({ ok: false, error: 'Authorization required.' });
     }
@@ -2927,12 +3114,30 @@ app.get('/api/shipments/:tracking/track', async (req, res) => {
   }
 });
 
-// PUBLIC / AUTH: Delete / Remove a specific shipment record (e.g. failed/cancelled test)
+// AUTH / CARD-AUTHORIZED: Delete / Remove a specific cancelled shipment record
 app.all(['/api/shipments/:id/delete', '/api/shipments/delete'], async (req, res) => {
   try {
     const { token, id, trackingNumber, shipmentId } = { ...req.query, ...req.body, ...req.params };
     const target = id || trackingNumber || shipmentId;
     if (!target) return res.status(400).json({ ok: false, error: 'Shipment identifier required to delete.' });
+
+    const isStaff = Boolean(req.user && (req.user.role === 'admin' || req.user.role === 'sales'));
+    if (!isStaff) {
+      if (!token) return res.status(401).json({ ok: false, error: 'Authentication required to delete shipments.' });
+      const card = db.hasDb ? await db.getCardByToken(token) : null;
+      if (!card || card.enabled === false) return res.status(404).json({ ok: false, error: 'Invalid card token.' });
+      if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
+      if (db.hasDb) {
+        const existing = await db.getShipmentById(target) || await db.getShipmentByTracking(target);
+        if (!existing) return res.status(404).json({ ok: false, error: 'Shipment not found.' });
+        if (existing.token && existing.token !== token) {
+          return res.status(403).json({ ok: false, error: 'Unauthorized: shipment does not belong to this account.' });
+        }
+        if (String(existing.status || '').toLowerCase() !== 'cancelled') {
+          return res.status(400).json({ ok: false, error: 'Only cancelled shipments can be removed from history. Void the shipment first.' });
+        }
+      }
+    }
 
     if (db.hasDb) {
       const deleted = await db.deleteShipment(target);
@@ -2955,6 +3160,7 @@ app.post('/api/shipments/purge-cancelled', async (req, res) => {
     if (token) {
       const card = db.hasDb ? await db.getCardByToken(token) : null;
       if (!card) return res.status(404).json({ ok: false, error: 'Invalid card token' });
+      if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     }
     if (db.hasDb) {
       const count = await db.deleteCancelledShipments({ token: token || (isAdmin ? undefined : '__none__') });
@@ -2986,6 +3192,7 @@ app.post('/api/shipments/:id/email-labels', async (req, res) => {
     if (token) {
       card = db.hasDb ? await db.getCardByToken(token) : null;
       if (!card || card.enabled === false) return res.status(404).json({ ok: false, error: 'Rate card not available' });
+      if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     } else if (!req.user) {
       return res.status(401).json({ ok: false, error: 'Authentication required' });
     }
@@ -3042,6 +3249,7 @@ app.post('/api/shipments/:id/documents', async (req, res) => {
     if (token) {
       card = db.hasDb ? await db.getCardByToken(token) : null;
       if (!card || card.enabled === false) return res.status(404).json({ ok: false, error: 'Rate card not available' });
+      if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     } else if (!req.user) {
       return res.status(401).json({ ok: false, error: 'Authentication required' });
     }
@@ -3184,7 +3392,7 @@ app.post('/api/shipments/:id/documents', async (req, res) => {
       uploadedItems,
       formsGroupId: upsDocResult.formsGroupId || null,
       trackingNumbers: allTrackingNumbers,
-      shipment: updatedShipment || shipment,
+      shipment: req.user ? (updatedShipment || shipment) : sanitizeShipmentForCustomer(updatedShipment || shipment),
       message: `${returnedDocIds.length} ${labelMap[docType] || 'Document'} file${returnedDocIds.length === 1 ? '' : 's'} uploaded & linked to UPS Paperless Image Repository (Document ID${returnedDocIds.length === 1 ? '' : 's'}: ${returnedDocIds.join(', ')}).`,
     });
   } catch (e) {
@@ -3223,6 +3431,7 @@ app.post('/api/shipments/:id/customs-data', async (req, res) => {
     if (token) {
       card = db.hasDb ? await db.getCardByToken(token) : null;
       if (!card || card.enabled === false) return res.status(404).json({ ok: false, error: 'Rate card not available' });
+      if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     } else if (!req.user) {
       return res.status(401).json({ ok: false, error: 'Authentication required' });
     }
@@ -3434,7 +3643,7 @@ app.post('/api/shipments/:id/customs-data', async (req, res) => {
       currency: effCurrency,
       fileName: generatedFileName,
       pdfBase64,
-      shipment: updatedShipment || shipment,
+      shipment: req.user ? (updatedShipment || shipment) : sanitizeShipmentForCustomer(updatedShipment || shipment),
       message: `Itemized Commercial Invoice (${validation.items.length} line item${validation.items.length === 1 ? '' : 's'}, ${effCurrency} ${validation.totalValue.toFixed(2)}) generated & pushed to UPS Paperless Image Repository (Doc ID: ${returnedDocIds.join(', ')}).`,
     });
   } catch (e) {
@@ -3661,32 +3870,44 @@ async function calculateVerifiedShipmentPricing(shipment, { actualPackages, addP
   };
 }
 
-// Helper to check authorization for shipment verification (supports user login or card token)
-async function isAuthorizedForShipment(req, shipment) {
-  if (req.user) return true;
-  const token = (req.body && req.body.token) || req.query.token || req.headers['x-card-token'];
-  if (token) {
-    if (shipment.token && String(shipment.token).toLowerCase() === String(token).toLowerCase()) return true;
-    if (shipment.card_id && db.hasDb) {
-      const card = await db.getCardByToken(token);
-      if (card && card.id === shipment.card_id) return true;
+// Sanitize shipment record for customer portal views so internal buy costs, markups & raw UPS billing nodes never leak
+function sanitizeShipmentForCustomer(sh) {
+  if (!sh || typeof sh !== 'object') return sh;
+  const out = Object.assign({}, sh);
+  delete out.cost_price;
+  delete out.original_cost_price;
+  delete out.verification_breakdown;
+  if (out.response) {
+    let resp = out.response;
+    if (typeof resp === 'string') {
+      try { resp = JSON.parse(resp); } catch (_) { resp = null; }
     }
-    if (shipment.customer && db.hasDb) {
-      const card = await db.getCardByToken(token);
-      if (card && String(card.customer).toLowerCase() === String(shipment.customer).toLowerCase()) return true;
+    if (resp && typeof resp === 'object') {
+      const safeResp = {};
+      if (resp.billing) safeResp.billing = resp.billing;
+      if (resp.returnServiceType) safeResp.returnServiceType = resp.returnServiceType;
+      if (resp.driverDispatched != null) safeResp.driverDispatched = resp.driverDispatched;
+      if (resp.qrCodeUrl) safeResp.qrCodeUrl = resp.qrCodeUrl;
+      // Preserve only label graphics inside PackageResults if packages[] didn't already carry them
+      const sr = (resp.shipment && resp.shipment.ShipmentResponse && resp.shipment.ShipmentResponse.ShipmentResults)
+        || (resp.ShipmentResponse && resp.ShipmentResponse.ShipmentResults)
+        || resp.ShipmentResults;
+      if (sr && sr.PackageResults) {
+        safeResp.ShipmentResults = { PackageResults: sr.PackageResults };
+      }
+      out.response = safeResp;
+    } else {
+      delete out.response;
     }
   }
-  return false;
+  return out;
 }
 
-// Live preview calculation for verifying a shipment (supports user login or card token)
-app.post('/api/shipments/:id/verify-preview', async (req, res) => {
+// STAFF ONLY: Live preview calculation for verifying a shipment (never accessible via customer card tokens)
+app.post('/api/shipments/:id/verify-preview', auth.requireAuth, async (req, res) => {
   try {
     const shipment = await db.getShipmentById(req.params.id) || await db.getShipmentByTracking(req.params.id);
     if (!shipment) return res.status(404).json({ ok: false, error: 'Shipment not found' });
-
-    const authed = await isAuthorizedForShipment(req, shipment);
-    if (!authed) return res.status(401).json({ ok: false, error: 'Unauthorized to verify this shipment.' });
 
     const { actualPackages, addPrintedLabel, collectionType } = req.body || {};
     const result = await calculateVerifiedShipmentPricing(shipment, { actualPackages, addPrintedLabel, collectionType });
@@ -3697,14 +3918,11 @@ app.post('/api/shipments/:id/verify-preview', async (req, res) => {
   }
 });
 
-// Commit verification and update billed prices with audit trail (supports user login or card token)
-app.post('/api/shipments/:id/verify', async (req, res) => {
+// STAFF ONLY: Commit verification and update billed prices with audit trail
+app.post('/api/shipments/:id/verify', auth.requireAuth, async (req, res) => {
   try {
     const shipment = await db.getShipmentById(req.params.id) || await db.getShipmentByTracking(req.params.id);
     if (!shipment) return res.status(404).json({ ok: false, error: 'Shipment not found' });
-
-    const authed = await isAuthorizedForShipment(req, shipment);
-    if (!authed) return res.status(401).json({ ok: false, error: 'Unauthorized to verify this shipment.' });
 
     const { actualPackages, addPrintedLabel, collectionType, verifiedBy } = req.body || {};
     const pricing = await calculateVerifiedShipmentPricing(shipment, { actualPackages, addPrintedLabel, collectionType });
@@ -3731,15 +3949,15 @@ app.post('/api/shipments/:id/verify', async (req, res) => {
   }
 });
 
-// CARD TOKEN: List shipments for a specific customer card
 // CARD TOKEN: List shipments for a specific customer card (both International & Same-Day)
 app.get('/api/card/:token/shipments', async (req, res) => {
   try {
     const isDemo = (!db.hasDb && (req.params.token === 'demo' || req.params.token === 'card.html' || req.params.token === 'default'));
     const card = db.hasDb ? await db.getCardByToken(req.params.token) : (isDemo ? { customer: 'Standard Customer', enabled: true } : null);
     if (!card || card.enabled === false) return res.status(404).json({ error: 'Rate card not available' });
-    const intlList = db.hasDb ? await db.listShipments({ token: req.params.token, limit: req.query.limit || 50 }) : [];
-    const sdList = db.hasDb ? await db.listSamedayJobs({ token: req.params.token, limit: req.query.limit || 50 }) : [];
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
+    const intlList = db.hasDb ? await db.listShipments({ token: req.params.token, limit: req.query.limit || 200 }) : [];
+    const sdList = db.hasDb ? await db.listSamedayJobs({ token: req.params.token, limit: req.query.limit || 200 }) : [];
 
     const combined = [
       ...intlList.map(x => ({ ...x, _kind: 'intl' })),
@@ -3877,7 +4095,8 @@ app.get('/api/card/:token/shipments', async (req, res) => {
       );
     }
 
-    res.json({ shipments: combined });
+    const outputList = req.user ? combined : combined.map(sanitizeShipmentForCustomer);
+    res.json({ shipments: outputList });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
@@ -3888,6 +4107,7 @@ app.delete('/api/card/:token/shipments/cancelled', async (req, res) => {
   try {
     const card = db.hasDb ? await db.getCardByToken(req.params.token) : null;
     if (!card || card.enabled === false) return res.status(404).json({ error: 'Rate card not available' });
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     const countIntl = await db.deleteCancelledShipments({ token: req.params.token });
     const countSd = await db.deleteCancelledSamedayJobs({ token: req.params.token });
     res.json({ success: true, count: countIntl + countSd });
@@ -3926,6 +4146,7 @@ app.post('/api/card/:token/sameday/quotes', async (req, res) => {
   try {
     const card = db.hasDb ? await db.getCardByToken(req.params.token) : null;
     if (!card || card.enabled === false) return res.status(404).json({ error: 'Rate card not available' });
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     const conf = card.config || {};
     if (conf.samedayEnabled === false) {
       return res.status(403).json({ error: 'Same-day courier service is not enabled for this customer account.' });
@@ -4014,6 +4235,13 @@ app.post('/api/card/:token/sameday/quotes', async (req, res) => {
       crown_quote_ref: crownResponse.reference || null
     });
 
+    const safeQuote = Object.assign({}, savedQuote);
+    if (!req.user) {
+      delete safeQuote.base_price;
+      delete safeQuote.margin_amount;
+      delete safeQuote.markup_percent;
+    }
+
     res.json({
       success: true,
       quoteId: savedQuote.id,
@@ -4022,7 +4250,7 @@ app.post('/api/card/:token/sameday/quotes', async (req, res) => {
       crownReference: crownResponse.reference || null,
       price: customerPrice,
       distanceMiles: crownResponse.distanceMiles,
-      quote: savedQuote
+      quote: safeQuote
     });
   } catch (err) {
     console.error('Error calculating customer same-day quote:', err);
@@ -4035,6 +4263,7 @@ app.post('/api/card/:token/sameday/jobs', async (req, res) => {
   try {
     const card = db.hasDb ? await db.getCardByToken(req.params.token) : null;
     if (!card || card.enabled === false) return res.status(404).json({ error: 'Rate card not available' });
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
     const conf = card.config || {};
     if (conf.samedayEnabled === false) {
       return res.status(403).json({ error: 'Same-day courier service is not enabled for this customer account.' });
@@ -4127,12 +4356,17 @@ app.post('/api/card/:token/sameday/jobs', async (req, res) => {
 
     sse.broadcast('job_created', savedJob);
 
+    const safeJob = Object.assign({}, savedJob);
+    if (!req.user) {
+      delete safeJob.price;
+    }
+
     res.json({
       success: true,
       jobRef: savedJob.job_ref,
       crownJobRef: savedJob.crown_job_ref || savedJob.job_ref,
       crownReference: savedJob.crown_job_ref || savedJob.job_ref,
-      job: savedJob
+      job: safeJob
     });
   } catch (err) {
     console.error('Error booking customer same-day job:', err);
@@ -4145,6 +4379,7 @@ app.post('/api/card/:token/sameday/jobs/:jobRef/cancel', async (req, res) => {
   try {
     const card = db.hasDb ? await db.getCardByToken(req.params.token) : null;
     if (!card || card.enabled === false) return res.status(404).json({ error: 'Rate card not available' });
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
 
     const job = await db.getSamedayJobByRef(req.params.jobRef);
     if (!job) return res.status(404).json({ error: 'Job not found' });
@@ -4165,10 +4400,13 @@ app.post('/api/card/:token/sameday/jobs/:jobRef/cancel', async (req, res) => {
       job: cancelledJob
     });
 
+    const safeCancelled = Object.assign({}, cancelledJob);
+    if (!req.user) delete safeCancelled.price;
+
     res.json({
       success: true,
       message: `Job ${req.params.jobRef} has been cancelled successfully.`,
-      job: cancelledJob
+      job: safeCancelled
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -4180,6 +4418,7 @@ app.get('/api/card/:token/sameday/jobs/:jobRef', async (req, res) => {
   try {
     const card = db.hasDb ? await db.getCardByToken(req.params.token) : null;
     if (!card || card.enabled === false) return res.status(404).json({ error: 'Rate card not available' });
+    if (!hasCardAccess(req, card)) return replyCustomerLoginRequired(res, card);
 
     const job = await db.getSamedayJobByRef(req.params.jobRef);
     if (!job) return res.status(404).json({ error: 'Job not found' });
@@ -4191,8 +4430,11 @@ app.get('/api/card/:token/sameday/jobs/:jobRef', async (req, res) => {
     const pings = await db.getSamedayGpsPings(req.params.jobRef);
     const latestGps = pings.length > 0 ? pings[pings.length - 1] : null;
 
+    const safeJob = Object.assign({}, job);
+    if (!req.user) delete safeJob.price;
+
     res.json({
-      job,
+      job: safeJob,
       events,
       pings,
       latestGps
@@ -4220,8 +4462,23 @@ app.post('/api/ups-test', auth.requireAdmin, async (req, res) => {
 // PUBLIC: import/export quote page (clean URL; also served as /import-quote by static).
 app.get('/import', (req, res) => res.sendFile(path.join(__dirname, 'public', 'import-quote.html')));
 
-// PUBLIC: branded card page.
-app.get(['/card', '/card.html'], (req, res) => res.redirect('/card/demo'));
+// PUBLIC: customer portal login & branded card page.
+app.get(['/portal', '/customer-login'], (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  if (req.customerSession && req.customerSession.token) {
+    return res.redirect('/card/' + encodeURIComponent(req.customerSession.token));
+  }
+  res.sendFile(path.join(__dirname, 'public', 'card.html'));
+});
+app.get(['/card', '/card.html'], (req, res) => {
+  if (req.customerSession && req.customerSession.token) {
+    return res.redirect('/card/' + encodeURIComponent(req.customerSession.token));
+  }
+  if (!db.hasDb) return res.redirect('/card/demo');
+  return res.redirect('/portal');
+});
 app.get('/card/:token', (req, res) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.set('Pragma', 'no-cache');
