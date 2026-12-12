@@ -458,8 +458,9 @@ app.get('/api/cards', (req, res, next) => {
             importBookingEnabled: true,
             samedayEnabled: true,
             returnsEnabled: true,
-            allowCustomerDdp: true,
-            allowCustomerPva: true,
+            allowCustomerDdp: false,
+            allowCustomerPva: false,
+            defaultVatMode: 'receiver',
             deliveryAddress: {
               line1: 'Unit 4, Magna Way',
               city: 'Rotherham',
@@ -467,6 +468,37 @@ app.get('/api/cards', (req, res, next) => {
               country: 'GB',
               vatNumber: 'GB123456789',
               eoriNumber: 'GB123456789000'
+            }
+          }
+        },
+        {
+          id: 2,
+          token: 'bessette',
+          customer: 'Bessette',
+          enabled: true,
+          created_at: new Date().toISOString(),
+          views: 12,
+          config: {
+            title: 'International Rate Card',
+            contactName: 'Vanessa',
+            email: 'vanessa@shopbessette.com',
+            vatNumber: 'GB471791369',
+            eoriNumber: 'GB471791369000',
+            markup: { default: 10 },
+            importMarkupPct: 25,
+            importBookingEnabled: true,
+            samedayEnabled: true,
+            returnsEnabled: true,
+            allowCustomerDdp: true,
+            allowCustomerPva: true,
+            defaultVatMode: 'pva',
+            deliveryAddress: {
+              line1: '237 Brompton Road',
+              city: 'London',
+              postcode: 'SW3 2EP',
+              country: 'GB',
+              vatNumber: 'GB471791369',
+              eoriNumber: 'GB471791369000'
             }
           }
         }
@@ -582,20 +614,32 @@ app.post('/api/ratecard/export.xlsx', auth.requireAuth, async (req, res) => {
 app.get('/api/card/:token', async (req, res) => {
   try {
     let card = db.hasDb ? await db.getCardByToken(req.params.token) : null;
-    if (!card && (!db.hasDb || req.params.token === 'demo' || req.params.token === 'card.html' || req.params.token === 'default')) {
+    if (!card && (!db.hasDb || req.params.token === 'demo' || req.params.token === 'bessette' || req.params.token === 'card.html' || req.params.token === 'default')) {
+      const isBesDemo = String(req.params.token || '').toLowerCase() === 'bessette';
       card = {
-        id: 1,
+        id: isBesDemo ? 2 : 1,
         token: req.params.token,
-        customer: 'Standard Customer',
+        customer: isBesDemo ? 'Bessette' : 'Standard Customer',
         enabled: true,
         config: {
           title: 'International Rate Card',
           markup: { default: 10 },
-          importMarkupPct: 15,
+          importMarkupPct: isBesDemo ? 25 : 15,
           importBookingEnabled: true,
           samedayEnabled: true,
           returnsEnabled: true,
-          deliveryAddress: {
+          allowCustomerDdp: isBesDemo,
+          allowCustomerPva: isBesDemo,
+          defaultVatMode: isBesDemo ? 'pva' : 'receiver',
+          deliveryAddress: isBesDemo ? {
+            company: 'Bessette',
+            line1: '237 Brompton Road',
+            city: 'London',
+            postcode: 'SW3 2EP',
+            country: 'GB',
+            vatNumber: 'GB471791369',
+            eoriNumber: 'GB471791369000'
+          } : {
             company: 'Moov Customer Warehouse',
             line1: 'Unit 4, Magna Way',
             city: 'Rotherham',
@@ -2482,22 +2526,26 @@ app.post('/api/book-import', async (req, res) => {
       }
     }
 
-    const effectiveIncoterms = isPvaMode ? 'DAP' : String(incoterms || 'DDP').toUpperCase();
+    const isBessetteCard = /\bbessette\b/i.test(String((card && card.customer) || ''));
+    const cardAllowDdp = cardConf.allowCustomerDdp != null ? Boolean(cardConf.allowCustomerDdp) : isBessetteCard;
+    const cardAllowPva = cardConf.allowCustomerPva != null ? Boolean(cardConf.allowCustomerPva) : isBessetteCard;
+    const fallbackIncoterms = (!req.user && card && !cardAllowDdp) ? 'EXW' : 'DDP';
+    const fallbackDutyType = (!req.user && card && !cardAllowDdp) ? 'receiver' : 'shipper';
+
+    const effectiveIncoterms = isPvaMode ? 'DAP' : String(incoterms || fallbackIncoterms).toUpperCase();
     const effectiveDutyPaymentType = isPvaMode
       ? 'pva'
-      : (dutyPaymentType || (thirdPartyAccountNumber ? 'thirdParty' : 'shipper'));
+      : (dutyPaymentType || (thirdPartyAccountNumber ? 'thirdParty' : fallbackDutyType));
 
     // Enforce per-card credit approvals for DDP (duties/VAT billed via Moov account) & PVA when booked by customer
     if (card && !req.user) {
-      const allowDdp = cardConf.allowCustomerDdp !== false;
-      const allowPva = cardConf.allowCustomerPva !== false;
-      if (isPvaMode && !allowPva) {
+      if (isPvaMode && !cardAllowPva) {
         return res.status(403).json({
           ok: false,
           error: 'Postponed VAT Accounting (PVA) is not approved on this account. Please select Receiver Pays Duties & VAT Directly (or contact your Moov Account Manager).',
         });
       }
-      if (effectiveDutyPaymentType === 'shipper' && !allowDdp) {
+      if (effectiveDutyPaymentType === 'shipper' && !cardAllowDdp) {
         return res.status(403).json({
           ok: false,
           error: 'DDP duty billing via Moov is not enabled on this account. Please select Receiver Pays Duties & VAT Directly (or PVA if approved), or contact your Moov Account Manager for credit approval.',

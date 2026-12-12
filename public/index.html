@@ -2034,16 +2034,16 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               <div class="mp-step-kicker"><span class="mp-step-num">4</span><span>Credit Controls &amp; Self-Service Portal Tabs</span></div>
               <p class="ds-blurb" style="font-size:11.5px;margin-bottom:10px">Control whether this customer is approved for DDP / PVA credit on imports, and choose which tabs appear on their portal.</p>
               <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-                <label class="ds-toggle" title="Allow customer to bill import Duties &amp; VAT via Moov account (DDP)"><input type="checkbox" id="editRcAllowCustomerDdp" checked/> <span>Approve DDP (Bill via Moov)</span></label>
-                <label class="ds-toggle" title="Allow customer to defer UK Import VAT to their PVA statement (CDS Code G)"><input type="checkbox" id="editRcAllowCustomerPva" checked/> <span>Approve PVA (VAT Deferral)</span></label>
+                <label class="ds-toggle" title="Allow customer to bill import Duties &amp; VAT via Moov account (DDP)"><input type="checkbox" id="editRcAllowCustomerDdp"/> <span>Approve DDP (Bill via Moov)</span></label>
+                <label class="ds-toggle" title="Allow customer to defer UK Import VAT to their PVA statement (CDS Code G)"><input type="checkbox" id="editRcAllowCustomerPva"/> <span>Approve PVA (VAT Deferral)</span></label>
               </div>
               <div class="ds-grid ds-grid-3" style="gap:10px;margin-bottom:12px">
                 <div class="ds-field-wrap">
                   <label class="ds-label">Default VAT Mode</label>
                   <select id="editRcDefaultVatMode" class="ds-select">
+                    <option value="receiver" selected>Receiver Pays UPS (DDU/DAP)</option>
                     <option value="ddp">DDP (Via Moov)</option>
                     <option value="pva">PVA (VAT Deferral)</option>
-                    <option value="receiver">Receiver Pays UPS (DDU/DAP)</option>
                   </select>
                 </div>
                 <div class="ds-field-wrap">
@@ -3374,16 +3374,16 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
             <div class="mp-step-kicker"><span class="mp-step-num">4</span><span>Credit Controls &amp; Self-Service Portal Tabs</span></div>
             <p class="ds-blurb" style="font-size:12px;margin-bottom:10px">Lock down DDP / PVA import credit options per customer and configure visible self-service tabs.</p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-              <label class="ds-toggle" title="Allow customer to bill import Duties &amp; VAT via Moov account (DDP)"><input type="checkbox" id="rcAllowCustomerDdp" checked/> <span>Approve DDP (Bill via Moov)</span></label>
-              <label class="ds-toggle" title="Allow customer to defer UK Import VAT to their PVA statement (CDS Code G)"><input type="checkbox" id="rcAllowCustomerPva" checked/> <span>Approve PVA (VAT Deferral)</span></label>
+              <label class="ds-toggle" title="Allow customer to bill import Duties &amp; VAT via Moov account (DDP)"><input type="checkbox" id="rcAllowCustomerDdp"/> <span>Approve DDP (Bill via Moov)</span></label>
+              <label class="ds-toggle" title="Allow customer to defer UK Import VAT to their PVA statement (CDS Code G)"><input type="checkbox" id="rcAllowCustomerPva"/> <span>Approve PVA (VAT Deferral)</span></label>
             </div>
             <div class="ds-grid ds-grid-3" style="gap:10px;margin-bottom:12px">
               <div class="ds-field-wrap">
                 <label class="ds-label">Default VAT Mode</label>
                 <select id="rcDefaultVatMode" class="ds-select">
-                  <option value="ddp" selected>DDP (Via Moov)</option>
+                  <option value="receiver" selected>Receiver Pays UPS (DDU/DAP)</option>
+                  <option value="ddp">DDP (Via Moov)</option>
                   <option value="pva">PVA (VAT Deferral)</option>
-                  <option value="receiver">Receiver Pays UPS (DDU/DAP)</option>
                 </select>
               </div>
               <div class="ds-field-wrap">
@@ -6371,9 +6371,10 @@ function renderCardsTable(cards) {
       ? '<span class="mp-rate-pill mp-rate-pill--teal" title="Same-Day dedicated courier enabled">+' + qesc(sdPctVal) + '%</span>'
       : '<span class="mp-rate-pill mp-rate-pill--muted" title="Same-Day tab hidden on customer portal">Off</span>';
 
-    // Credit & Self-Service Readiness pills
-    const allowDdp = (cfg.allowCustomerDdp !== false);
-    const allowPva = (cfg.allowCustomerPva !== false);
+    // Credit & Self-Service Readiness pills (default OFF except Bessette)
+    const isBessetteRow = /\bbessette\b/i.test(String(c.customer || ''));
+    const allowDdp = cfg.allowCustomerDdp != null ? Boolean(cfg.allowCustomerDdp) : isBessetteRow;
+    const allowPva = cfg.allowCustomerPva != null ? Boolean(cfg.allowCustomerPva) : isBessetteRow;
     let creditLabel = 'Receiver Pays Only';
     let creditStyle = 'background:#F1F5F9;color:#475569;border:1px solid #CBD5E1';
     if (allowDdp && allowPva) {
@@ -6551,10 +6552,13 @@ function openEditCardModal(cardId) {
     $('editPortalAuthStatusBadge').style.color = loginActive ? '#1DFB9D' : '#CBD5E1';
   }
 
-  // Credit Approval & Portal Tabs
-  if ($('editRcAllowCustomerDdp')) $('editRcAllowCustomerDdp').checked = (cfg.allowCustomerDdp !== false);
-  if ($('editRcAllowCustomerPva')) $('editRcAllowCustomerPva').checked = (cfg.allowCustomerPva !== false);
-  if ($('editRcDefaultVatMode')) $('editRcDefaultVatMode').value = cfg.defaultVatMode || (cfg.allowCustomerDdp !== false ? 'ddp' : (cfg.allowCustomerPva !== false ? 'pva' : 'receiver'));
+  // Credit Approval & Portal Tabs (default OFF except Bessette)
+  const isBessetteCard = /\bbessette\b/i.test(String(card.customer || ''));
+  const cardAllowDdp = cfg.allowCustomerDdp != null ? Boolean(cfg.allowCustomerDdp) : isBessetteCard;
+  const cardAllowPva = cfg.allowCustomerPva != null ? Boolean(cfg.allowCustomerPva) : isBessetteCard;
+  if ($('editRcAllowCustomerDdp')) $('editRcAllowCustomerDdp').checked = cardAllowDdp;
+  if ($('editRcAllowCustomerPva')) $('editRcAllowCustomerPva').checked = cardAllowPva;
+  if ($('editRcDefaultVatMode')) $('editRcDefaultVatMode').value = cfg.defaultVatMode || (cardAllowPva ? 'pva' : (cardAllowDdp ? 'ddp' : 'receiver'));
   if ($('editRcDefaultCurrency')) $('editRcDefaultCurrency').value = cfg.defaultCurrency || 'EUR';
   if ($('editRcDefaultTab')) $('editRcDefaultTab').value = cfg.defaultTab || 'rates';
   if ($('editRcExportQuotesEnabled')) $('editRcExportQuotesEnabled').checked = (cfg.exportQuotesEnabled !== false);
@@ -6642,9 +6646,9 @@ if ($('editCardSave')) $('editCardSave').onclick = async () => {
     portalUsername: portalUser,
     requirePortalLogin: requireLogin,
     clearPortalPassword: clearPw,
-    allowCustomerDdp: $('editRcAllowCustomerDdp') ? $('editRcAllowCustomerDdp').checked : true,
-    allowCustomerPva: $('editRcAllowCustomerPva') ? $('editRcAllowCustomerPva').checked : true,
-    defaultVatMode: $('editRcDefaultVatMode') ? $('editRcDefaultVatMode').value : 'ddp',
+    allowCustomerDdp: $('editRcAllowCustomerDdp') ? $('editRcAllowCustomerDdp').checked : false,
+    allowCustomerPva: $('editRcAllowCustomerPva') ? $('editRcAllowCustomerPva').checked : false,
+    defaultVatMode: $('editRcDefaultVatMode') ? $('editRcDefaultVatMode').value : 'receiver',
     defaultCurrency: $('editRcDefaultCurrency') ? $('editRcDefaultCurrency').value : 'EUR',
     defaultTab: $('editRcDefaultTab') ? $('editRcDefaultTab').value : 'rates',
     exportQuotesEnabled: $('editRcExportQuotesEnabled') ? $('editRcExportQuotesEnabled').checked : true,
@@ -6748,9 +6752,9 @@ if ($('custCreateBtn')) $('custCreateBtn').onclick = async () => {
     eoriNumber: eoriNum,
     portalUsername: portalUser,
     requirePortalLogin: requireLogin,
-    allowCustomerDdp: $('rcAllowCustomerDdp') ? $('rcAllowCustomerDdp').checked : true,
-    allowCustomerPva: $('rcAllowCustomerPva') ? $('rcAllowCustomerPva').checked : true,
-    defaultVatMode: $('rcDefaultVatMode') ? $('rcDefaultVatMode').value : 'ddp',
+    allowCustomerDdp: $('rcAllowCustomerDdp') ? $('rcAllowCustomerDdp').checked : false,
+    allowCustomerPva: $('rcAllowCustomerPva') ? $('rcAllowCustomerPva').checked : false,
+    defaultVatMode: $('rcDefaultVatMode') ? $('rcDefaultVatMode').value : 'receiver',
     defaultCurrency: $('rcDefaultCurrency') ? $('rcDefaultCurrency').value : 'EUR',
     defaultTab: $('rcDefaultTab') ? $('rcDefaultTab').value : 'rates',
     exportQuotesEnabled: $('rcExportQuotesEnabled') ? $('rcExportQuotesEnabled').checked : true,

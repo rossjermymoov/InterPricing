@@ -191,10 +191,14 @@ function buildCardPayload(cfg, card) {
     samedayEnabled: conf.samedayEnabled !== false,
     returnsEnabled: conf.returnsEnabled !== false,
     importBookingEnabled: conf.importBookingEnabled !== false,
-    allowCustomerDdp: conf.allowCustomerDdp !== false,
-    allowCustomerPva: conf.allowCustomerPva !== false,
+    allowCustomerDdp: conf.allowCustomerDdp != null ? Boolean(conf.allowCustomerDdp) : /\bbessette\b/i.test(String((card && card.customer) || '')),
+    allowCustomerPva: conf.allowCustomerPva != null ? Boolean(conf.allowCustomerPva) : /\bbessette\b/i.test(String((card && card.customer) || '')),
     defaultTab: conf.defaultTab || 'rates',
-    defaultVatMode: conf.defaultVatMode || (conf.allowCustomerDdp !== false ? 'ddp' : (conf.allowCustomerPva !== false ? 'pva' : 'receiver')),
+    defaultVatMode: conf.defaultVatMode || (
+      (conf.allowCustomerPva != null ? Boolean(conf.allowCustomerPva) : /\bbessette\b/i.test(String((card && card.customer) || '')))
+        ? 'pva'
+        : ((conf.allowCustomerDdp != null ? Boolean(conf.allowCustomerDdp) : /\bbessette\b/i.test(String((card && card.customer) || ''))) ? 'ddp' : 'receiver')
+    ),
     defaultCurrency: conf.defaultCurrency || 'EUR',
     supportEmail: conf.supportEmail || 'service@moovparcel.co.uk',
     hasPortalLogin: Boolean(conf.portalAuth && conf.portalAuth.enabled !== false && conf.portalAuth.passwordHash),

@@ -274,6 +274,25 @@ async function initDb() {
   await pool.query(`CREATE INDEX IF NOT EXISTS return_bookings_created_idx ON return_bookings (created_at DESC);`);
 
   await migrateConfig();
+  // One-time credit default migration: DDP & PVA default OFF for all customers except Bessette
+  const migKey = 'migration_ddp_pva_default_off_v1';
+  const migDone = await pool.query('SELECT 1 FROM app_secrets WHERE key = $1', [migKey]);
+  if (migDone.rows.length === 0) {
+    await pool.query(`
+      UPDATE rate_cards
+      SET config = COALESCE(config, '{}'::jsonb) || '{"allowCustomerDdp": true, "allowCustomerPva": true}'::jsonb,
+          updated_at = now()
+      WHERE COALESCE(customer, '') ILIKE '%bessette%'
+    `);
+    await pool.query(`
+      UPDATE rate_cards
+      SET config = COALESCE(config, '{}'::jsonb) || '{"allowCustomerDdp": false, "allowCustomerPva": false, "defaultVatMode": "receiver"}'::jsonb,
+          updated_at = now()
+      WHERE COALESCE(customer, '') NOT ILIKE '%bessette%'
+    `);
+    await pool.query('INSERT INTO app_secrets (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING', [migKey, new Date().toISOString()]);
+    console.log('[db] Applied migration_ddp_pva_default_off_v1 (DDP & PVA defaulted OFF except Bessette)');
+  }
   console.log('[db] schema ready (rate_config, users, app_secrets, rate_cards, quote_logs, collections, shipments, sameday_quotes, sameday_jobs, return_bookings)');
 }
 

@@ -4262,7 +4262,8 @@ function renderToggles() {
   groups.forEach(({ g, name }) => {
     const lab = document.createElement('label');
     lab.className = 'tg';
-    const isChecked = (g === 'ddp' || g === 'residential');
+    const isBessetteCard = Boolean(RC && /\bbessette\b/i.test(String(RC.customer || '')));
+    const isChecked = (g === 'residential') || (g === 'ddp' && (isBessetteCard || (RC && RC.allowCustomerDdp === true && RC.defaultVatMode === 'ddp')));
     lab.innerHTML = '<input type="checkbox" id="tg_' + g + '"' + (isChecked ? ' checked' : '') + '/> ' + name;
     box.appendChild(lab);
     lab.querySelector('input').addEventListener('change', calc);
@@ -7019,10 +7020,11 @@ function prefillReceiver() {
   if (RC && RC.defaultCurrency && $('igoodsCurrency') && !$('igoodsCurrency').dataset.userPicked) {
     $('igoodsCurrency').value = RC.defaultCurrency;
   }
-  const allowPva = !RC || RC.allowCustomerPva !== false;
+  const isBessetteCard = Boolean(RC && /\bbessette\b/i.test(String(RC.customer || '')));
+  const allowPva = RC ? (RC.allowCustomerPva != null ? Boolean(RC.allowCustomerPva) : isBessetteCard) : false;
   if ($('iqPvaCardWrap')) $('iqPvaCardWrap').style.display = allowPva ? '' : 'none';
   if (!allowPva && $('iq_use_pva')) $('iq_use_pva').checked = false;
-  else if (allowPva && RC && RC.defaultVatMode === 'pva' && $('iq_use_pva') && !$('iq_use_pva').dataset.userTouched) {
+  else if (allowPva && (isBessetteCard || (RC && RC.defaultVatMode === 'pva')) && $('iq_use_pva') && !$('iq_use_pva').dataset.userTouched) {
     $('iq_use_pva').checked = true;
   }
   renderVerifiedReceiverSummary();
@@ -7249,18 +7251,19 @@ function openImportBookingModal(code, name, price) {
   initIbLineItems(currentVal);
   renderSavedProductsBars();
 
-  // Enforce per-customer DDP & PVA credit controls (staff preview sees all approved modes)
+  // Enforce per-customer DDP & PVA credit controls (default OFF except Bessette; staff preview sees all modes)
   const isStaff = Boolean(RC && RC.viewer && RC.viewer.isStaffPreview);
-  const allowDdp = isStaff || !RC || RC.allowCustomerDdp !== false;
-  const allowPva = isStaff || !RC || RC.allowCustomerPva !== false;
+  const isBessetteCard = Boolean(RC && /\bbessette\b/i.test(String(RC.customer || '')));
+  const allowDdp = isStaff || (RC ? (RC.allowCustomerDdp != null ? Boolean(RC.allowCustomerDdp) : isBessetteCard) : false);
+  const allowPva = isStaff || (RC ? (RC.allowCustomerPva != null ? Boolean(RC.allowCustomerPva) : isBessetteCard) : false);
   if ($('ibDutyShipperCard')) $('ibDutyShipperCard').style.display = allowDdp ? '' : 'none';
   if ($('ibDutyPvaCard')) $('ibDutyPvaCard').style.display = allowPva ? '' : 'none';
   if ($('ibDutyThirdPartyCard')) $('ibDutyThirdPartyCard').style.display = isStaff ? '' : 'none';
 
-  // Pick safest & approved default VAT settlement mode
+  // Pick safest & approved default VAT settlement mode (defaults to Receiver Pays except Bessette / approved defaults)
   const prefMode = ($('iq_use_pva') && $('iq_use_pva').checked && allowPva)
     ? 'pva'
-    : ((RC && RC.defaultVatMode) || 'ddp');
+    : ((RC && RC.defaultVatMode) || (isBessetteCard ? 'pva' : 'receiver'));
   if (prefMode === 'pva' && allowPva && $('ibDutyPva')) {
     $('ibDutyPva').checked = true;
   } else if (prefMode === 'ddp' && allowDdp && $('ibDutyShipper')) {
@@ -7381,8 +7384,9 @@ function initImportBooking() {
       $('iq_use_pva').dataset.userTouched = '1';
       if ($('iq_use_pva').checked && $('ibDutyPva')) $('ibDutyPva').checked = true;
       else if (!$('iq_use_pva').checked) {
-        const allowDdp = !RC || RC.allowCustomerDdp !== false;
-        if (allowDdp && $('ibDutyShipper')) $('ibDutyShipper').checked = true;
+        const isBessetteCard = Boolean(RC && /\bbessette\b/i.test(String(RC.customer || '')));
+        const allowDdp = RC ? (RC.allowCustomerDdp != null ? Boolean(RC.allowCustomerDdp) : isBessetteCard) : false;
+        if (allowDdp && isBessetteCard && $('ibDutyShipper')) $('ibDutyShipper').checked = true;
         else if ($('ibDutyReceiver')) $('ibDutyReceiver').checked = true;
       }
       syncIbDutyBillingUi();
