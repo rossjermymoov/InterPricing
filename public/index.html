@@ -4582,9 +4582,10 @@ function accVal(a){
     const m = $('accSellMin_'+a.key) ? num('accSellMin_'+a.key) : (a.sellMin != null ? Number(a.sellMin) : (Number(a.min) || 14.35));
     return m;
   }
+  const isDemandOverridden = isSurgeDate() && DEMAND_SURCHARGE_RATES[a.key] != null;
   const sellEl=$('accSell_'+a.key);
-  if(sellEl && sellEl.value!=='' && !isSurgeDate()) return num('accSell_'+a.key);
-  if(a.sell!=null && a.sell!=='' && !isSurgeDate()) return Number(a.sell)||0;
+  if(sellEl && sellEl.value!=='' && !isDemandOverridden) return num('accSell_'+a.key);
+  if(a.sell!=null && a.sell!=='' && !isDemandOverridden) return Number(a.sell)||0;
   return accCost(a);
 }
 

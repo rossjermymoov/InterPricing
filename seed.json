@@ -25046,7 +25046,7 @@
       },
       {
         "key": "lithiumAir",
-        "name": "Lithium Battery (Air — Express Saver)",
+        "name": "Lithium Battery (Air — Express / Express Saver)",
         "list": 73.25,
         "disc": 40,
         "sell": 55,
@@ -25054,7 +25054,8 @@
         "fuelable": false,
         "applyTo": "ups",
         "services": [
-          "ux"
+          "ux",
+          "ue"
         ],
         "basis": "flat",
         "group": "lithium"
