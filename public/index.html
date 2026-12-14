@@ -1733,7 +1733,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
   border: 1px solid var(--mv-hairline-2);
 }
 </style>
-<link rel="stylesheet" href="/css/moov-theme.css?v=19"/>
+<link rel="stylesheet" href="/css/moov-theme.css?v=20"/>
 </head>
 <body class="mp-shell-body">
 <div class="mv-app mp-shell">
@@ -1911,7 +1911,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
 
     <!-- MODAL: EDIT CUSTOMER RATE CARD -->
     <div class="ds-modal-scrim" id="editCardModal" style="display:none">
-      <div class="ds-modal" style="width:1080px;max-width:95vw">
+      <div class="ds-modal" style="width:1380px;max-width:94vw;max-height:92vh">
         <div class="ds-modal-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
           <div>
             <div class="ds-kicker">EDIT RATE CARD &amp; PORTAL ACCESS</div>
@@ -2037,7 +2037,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
                 <label class="ds-toggle" title="Allow customer to bill import Duties &amp; VAT via Moov account (DDP)"><input type="checkbox" id="editRcAllowCustomerDdp"/> <span>Approve DDP (Bill via Moov)</span></label>
                 <label class="ds-toggle" title="Allow customer to defer UK Import VAT to their PVA statement (CDS Code G)"><input type="checkbox" id="editRcAllowCustomerPva"/> <span>Approve PVA (VAT Deferral)</span></label>
               </div>
-              <div class="ds-grid ds-grid-3" style="gap:10px;margin-bottom:12px">
+              <div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,0.85fr) minmax(0,1fr);gap:10px;margin-bottom:12px">
                 <div class="ds-field-wrap">
                   <label class="ds-label">Default VAT Mode</label>
                   <select id="editRcDefaultVatMode" class="ds-select">
@@ -3377,7 +3377,7 @@ a:hover { text-decoration: underline; color: var(--mv-ink); }
               <label class="ds-toggle" title="Allow customer to bill import Duties &amp; VAT via Moov account (DDP)"><input type="checkbox" id="rcAllowCustomerDdp"/> <span>Approve DDP (Bill via Moov)</span></label>
               <label class="ds-toggle" title="Allow customer to defer UK Import VAT to their PVA statement (CDS Code G)"><input type="checkbox" id="rcAllowCustomerPva"/> <span>Approve PVA (VAT Deferral)</span></label>
             </div>
-            <div class="ds-grid ds-grid-3" style="gap:10px;margin-bottom:12px">
+            <div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,0.85fr) minmax(0,1fr);gap:10px;margin-bottom:12px">
               <div class="ds-field-wrap">
                 <label class="ds-label">Default VAT Mode</label>
                 <select id="rcDefaultVatMode" class="ds-select">

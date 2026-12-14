@@ -441,8 +441,7 @@ body.mp-shell-body {
 }
 
 /* ===== FLOATING WORKSPACE CONTAINERS & HERO HEADER ROW ===== */
-.rates-container,
-.mp-workspace .mv-main {
+.rates-container {
   position: relative;
   z-index: 2;
   max-width: 1440px !important;
@@ -450,6 +449,19 @@ body.mp-shell-body {
   margin: 0 auto !important;
   padding: 20px 28px 32px !important;
   background: transparent !important;
+}
+/* Do NOT set z-index on .mv-main itself so fixed .ds-modal-scrim overlays sit above .mp-topbar & .mp-rail */
+.mp-workspace .mv-main {
+  position: relative;
+  max-width: 1440px !important;
+  width: 100%;
+  margin: 0 auto !important;
+  padding: 20px 28px 32px !important;
+  background: transparent !important;
+}
+.mp-workspace .mv-main > :not(.ds-modal-scrim) {
+  position: relative;
+  z-index: 2;
 }
 
 .mp-page-hero {
@@ -2130,9 +2142,9 @@ button.print:hover:not(:disabled),
 
 /* Admin Live Consignment Tracking Wide Spacious Modal */
 #adminTrackingModal .ds-modal {
-  width: 960px !important;
+  width: 1140px !important;
   max-width: 94vw !important;
-  max-height: 88vh !important;
+  max-height: 90vh !important;
 }
 #adminTrackingModal .ds-modal-body {
   padding: 22px 26px !important;
@@ -2187,9 +2199,9 @@ button.print:hover:not(:disabled),
 /* Wide Customs Line-Item Data & Paperless Upload Modals */
 #adminUploadDocModal .ds-modal,
 #uploadDocModal .mp-customs-modal-card {
-  width: 940px !important;
-  max-width: 95vw !important;
-  max-height: 90vh !important;
+  width: 1220px !important;
+  max-width: 94vw !important;
+  max-height: 92vh !important;
 }
 #adminUploadDocModal .ds-modal-body {
   max-height: calc(90vh - 140px) !important;
@@ -3632,7 +3644,39 @@ button.print:hover:not(:disabled),
   cursor: not-allowed;
 }
 
-/* Widescreen 2-Column Cosmic Dark Modals (960px - 1160px) */
+/* Widescreen 2-Column Cosmic Dark Modals (Zero Horizontal Scroll) */
+#editCardModal .ds-modal {
+  width: 1380px !important;
+  max-width: 94vw !important;
+  max-height: 92vh !important;
+}
+#editCardModal .ds-modal-body {
+  max-height: calc(92vh - 140px) !important;
+  padding: 22px 28px !important;
+  overflow-x: hidden !important;
+}
+.ds-modal-body {
+  overflow-x: hidden !important;
+}
+.ds-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.ds-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+.ds-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+.ds-grid > *,
+.ds-field-wrap,
+.mp-dark-subcard,
+.ds-modal .ds-input,
+.ds-modal .ds-select {
+  min-width: 0 !important;
+}
+.ds-modal .ds-select {
+  text-overflow: ellipsis;
+}
 .mp-wide-modal-card {
   background: #151B2D !important;
   color: #FDFFFF !important;
@@ -3640,17 +3684,18 @@ button.print:hover:not(:disabled),
   border-radius: 18px !important;
   width: 95vw !important;
   max-height: 92vh !important;
+  overflow-x: hidden !important;
   overflow-y: auto !important;
   box-shadow: 0 30px 75px rgba(3, 6, 18, 0.82) !important;
 }
 .mp-wide-modal-xl {
-  max-width: 1140px !important;
+  max-width: 1320px !important;
 }
 .mp-wide-modal-lg {
-  max-width: 1020px !important;
+  max-width: 1140px !important;
 }
 .mp-wide-modal-md {
-  max-width: 680px !important;
+  max-width: 720px !important;
 }
 .mp-ib-2col-grid {
   display: grid;
