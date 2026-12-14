@@ -4951,7 +4951,7 @@ function renderToggles(){
     const k = a.group || a.key;
     if(!seen[k]){
       seen[k]=1;
-      groups.push({ key: k, name: a.name });
+      groups.push({ key: k, name: k === 'lithium' ? 'Lithium Battery (DG)' : a.name });
     }
   });
 

@@ -4151,7 +4151,7 @@ function accGeom() {
   };
 }
 
-const ECON_EXCLUDED_KEYS = new Set(['ip', 'disbursement', 'residential', 'saturday', 'signature', 'adultSig', 'directDelivery', 'overMax']);
+const ECON_EXCLUDED_KEYS = new Set(['ip', 'disbursement', 'residential', 'saturday', 'signature', 'adultSig', 'directDelivery', 'overMax', 'lithium', 'lithiumAir', 'lithiumRoad']);
 
 function accHitCount(a, c, pkgInfo, svcKey) {
   const k = String(svcKey || '').toLowerCase();
@@ -4255,7 +4255,7 @@ function renderToggles() {
     .filter(a => a.cond === 'toggle' && a.key !== 'ddp' && a.group !== 'ddp' && (accAmount(a) > 0 || (a.list > 0 && a.disc < 100)))
     .forEach(a => {
       const g = a.group || a.key;
-      if (!seen[g]) { seen[g] = 1; groups.push({ g, name: a.name }); }
+      if (!seen[g]) { seen[g] = 1; groups.push({ g, name: g === 'lithium' ? 'Lithium Battery (DG)' : a.name }); }
     });
   if (!groups.length) { box.style.display = 'none'; return; }
   box.style.display = 'flex';

@@ -25043,6 +25043,36 @@
         "disc": 0,
         "sell": 0.40,
         "fuelable": false
+      },
+      {
+        "key": "lithiumAir",
+        "name": "Lithium Battery (Air — Express Saver)",
+        "list": 73.25,
+        "disc": 40,
+        "sell": 55,
+        "cond": "toggle",
+        "fuelable": false,
+        "applyTo": "ups",
+        "services": [
+          "ux"
+        ],
+        "basis": "flat",
+        "group": "lithium"
+      },
+      {
+        "key": "lithiumRoad",
+        "name": "Lithium Battery (Road — Standard)",
+        "list": 73.25,
+        "disc": 75,
+        "sell": 35,
+        "cond": "toggle",
+        "fuelable": false,
+        "applyTo": "ups",
+        "services": [
+          "us"
+        ],
+        "basis": "flat",
+        "group": "lithium"
       }
     ],
     "accessorials_reference": [
