@@ -5029,10 +5029,33 @@ function calc(){
         rows.push({svc:{key:'ups',name:'UPS Small Package',carrier:'ups',color:UPS_COLOR},loading:true,built:{sell:null}});
       }else if(upsReady&&upsReady.enabled){
         const ALLOWED_UPS=new Set(['ux','us','ue','ups_65','ups_11','ups_07','65','11','07','7','065','011','007']);
+        const CODE_TO_KEY={'65':'ux','065':'ux','ups_65':'ux','11':'us','011':'us','ups_11':'us','07':'ue','7':'ue','007':'ue','ups_07':'ue'};
         (upsReady.services||[]).filter(live=>ALLOWED_UPS.has(live.key)||ALLOWED_UPS.has(String(live.code))).forEach(live=>{
+          const svcKey = CODE_TO_KEY[String(live.code || live.key)] || live.key;
           const isSell = (typeof metric !== 'undefined' ? metric === 'sell' : true);
           const raw = isSell ? (live.sellBase != null ? live.sellBase : live.costBase) : live.costBase;
           const liveSur = (live.accessorials||[]).map(a=>[a.name,a.amt]);
+          let extraCostFuelable = 0, extraSellFuelable = 0;
+          let extraCostNonFuel = 0, extraSellNonFuel = 0;
+
+          ACTIVE.forEach(a=>{
+            if(a.key === 'ddp' || a.group === 'ddp' || a.key === 'dpdRoad' || a.key === 'dpdAir') return;
+            if(a.key === 'residential' || a.group === 'residential') return;
+            const appCarrier = String(a.carrier || a.applyTo || 'all').toLowerCase();
+            if(appCarrier !== 'all' && appCarrier !== 'ups') return;
+            if(a.services && a.services.length && !a.services.includes(svcKey)) return;
+            const sv = Math.round(accVal(a) * 100) / 100;
+            const cv = Math.round(accCost(a) * 100) / 100;
+            if(sv <= 0 && cv <= 0) return;
+            liveSur.push([a.name, sv]);
+            if(a.fuelable){
+              extraCostFuelable += cv;
+              extraSellFuelable += sv;
+            }else{
+              extraCostNonFuel += cv;
+              extraSellNonFuel += sv;
+            }
+          });
 
           if (isInternational) {
             if (!liveSur.some(([n]) => String(n||'').toLowerCase().includes('processing') || String(n||'').toLowerCase().includes('ip'))) {
@@ -5046,13 +5069,14 @@ function calc(){
             }
           }
 
-          const sumSur = liveSur.reduce((t, x) => t + (Number(x[1]) || 0), 0);
+          const baseLiveSur = (live.accessorials||[]).reduce((t, a) => t + (Number(a.amt) || 0), 0)
+            + (isInternational ? liveSur.filter(([n]) => String(n||'').toLowerCase().includes('processing') || String(n||'').toLowerCase().includes('disbursement')).reduce((t, x) => t + (Number(x[1]) || 0), 0) : 0);
           const rawFuelRate = (live.costFuelRate != null) ? live.costFuelRate : ((live.costBase > 0 && live.costFuel > 0) ? (live.costFuel / live.costBase) : 0);
           const sellFuelRate = (live.sellFuelRate != null) ? live.sellFuelRate : rawFuelRate;
-          const costFuel = Math.round((live.costBase + sumSur) * rawFuelRate * 100) / 100;
-          const sellFuel = Math.round((live.sellBase + sumSur) * sellFuelRate * 100) / 100;
-          const costPrice = Math.round((live.costBase + costFuel + sumSur) * 100) / 100;
-          const sellPrice = Math.round((live.sellBase + sellFuel + sumSur) * 100) / 100;
+          const costFuel = Math.round((live.costBase + baseLiveSur + extraCostFuelable) * rawFuelRate * 100) / 100;
+          const sellFuel = Math.round((live.sellBase + baseLiveSur + extraSellFuelable) * sellFuelRate * 100) / 100;
+          const costPrice = Math.round((live.costBase + costFuel + baseLiveSur + extraCostFuelable + extraCostNonFuel) * 100) / 100;
+          const sellPrice = Math.round((live.sellBase + sellFuel + baseLiveSur + extraSellFuelable + extraSellNonFuel) * 100) / 100;
 
           const built={
             live:true, days:live.days, raw,

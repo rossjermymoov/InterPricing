@@ -4682,35 +4682,37 @@ function calc() {
           return false;
         };
         (upsReady.services || []).filter(isAllowedByCard).forEach(live => {
-          const liveSur = (live.accessorials || []).map(a => ({ name: a.name, code: a.code, amt: a.amt, remote: a.remote }));
+          const svcKey = codeMap[String(live.code || live.key)] || live.key;
+          const liveSur = (live.accessorials || []).map(a => ({ name: a.name, code: a.code, amt: a.amt, remote: a.remote, fuelable: true }));
           const coveredKeys = new Set(liveSur.map(a => LIVE_CODE_TO_KEY[String(a.code)]).filter(Boolean));
           const upsCustom = accList()
             .filter(a => a.carrier.toLowerCase() === 'ups')
             .filter(a => !coveredKeys.has(a.key || a.group))
             .map(a => {
-              const cnt = accHitCount(a, c, pkgInfo, live.key);
+              const cnt = accHitCount(a, c, pkgInfo, svcKey);
               if (cnt <= 0) return null;
-              return { name: a.name + (cnt > 1 ? ' (× ' + cnt + ')' : ''), amt: Math.round(accAmount(a) * cnt * 100) / 100 };
+              return { name: a.name + (cnt > 1 ? ' (× ' + cnt + ')' : ''), amt: Math.round(accAmount(a) * cnt * 100) / 100, fuelable: !!a.fuelable };
             })
             .filter(x => x && x.amt > 0);
           const mergedSur = [...liveSur, ...upsCustom];
 
           if (isInternational) {
             if (!mergedSur.some(x => String(x.name || '').toLowerCase().includes('international processing') || String(x.name || '').toLowerCase().includes('ip fee'))) {
-              mergedSur.push({ name: 'International Processing Fee (IP)', amt: 4.30 });
+              mergedSur.push({ name: 'International Processing Fee (IP)', amt: 4.30, fuelable: true });
             }
             if (!mergedSur.some(x => String(x.name || '').toLowerCase().includes('disbursement'))) {
-              mergedSur.push({ name: 'Disbursement fee', amt: 8.00 });
+              mergedSur.push({ name: 'Disbursement fee', amt: 8.00, fuelable: true });
             }
             if (isDdp) {
-              mergedSur.push({ name: 'DDP Forwarding Fee (Included)', amt: 0, ddpIncluded: true });
+              mergedSur.push({ name: 'DDP Forwarding Fee (Included)', amt: 0, ddpIncluded: true, fuelable: false });
             }
           }
 
           const surTotal = mergedSur.reduce((t, x) => t + (Number(x.amt) || 0), 0);
+          const fuelableSurTotal = mergedSur.reduce((t, x) => t + (x.fuelable === false ? 0 : (Number(x.amt) || 0)), 0);
           const rawFuelRate = (live.rawFuelRate != null) ? live.rawFuelRate : ((live.base > 0 && live.fuel > 0) ? (live.fuel / live.base) : 0);
           const fuelRate = (live.fuelRate != null) ? live.fuelRate : rawFuelRate;
-          const fuel = Math.round((live.base + surTotal) * fuelRate * 100) / 100;
+          const fuel = Math.round((live.base + fuelableSurTotal) * fuelRate * 100) / 100;
           const total = Math.round((live.base + fuel + surTotal) * 100) / 100;
           rows.push({
             s: { key: live.key, name: live.name, carrier: 'UPS' },
