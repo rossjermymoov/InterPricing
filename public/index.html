@@ -10431,6 +10431,8 @@ function enhanceAdminSelects(scope) {
       if (!wasOpen) {
         syncFromSelect();
         wrap.classList.add('open');
+        const selOpt = menu.querySelector('.mp-select-opt.selected');
+        if (selOpt) selOpt.scrollIntoView({ block: 'nearest' });
         if (inTable) {
           const rect = trig.getBoundingClientRect();
           menu.style.minWidth = Math.max(rect.width, 120) + 'px';
@@ -10443,8 +10445,14 @@ function enhanceAdminSelects(scope) {
   });
 }
 
-document.addEventListener('click', closeAllAdminSelectMenus);
-window.addEventListener('scroll', closeAllAdminSelectMenus, true);
+document.addEventListener('click', (ev) => {
+  if (ev && ev.target && ev.target.closest && ev.target.closest('.mp-select-menu')) return;
+  closeAllAdminSelectMenus();
+});
+window.addEventListener('scroll', (ev) => {
+  if (ev && ev.target && ev.target.closest && ev.target.closest('.mp-select-menu')) return;
+  closeAllAdminSelectMenus();
+}, true);
 window.addEventListener('resize', closeAllAdminSelectMenus);
 
 enhanceAdminSteppers(document);
